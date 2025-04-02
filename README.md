@@ -1,5 +1,8 @@
 
 # Gofid
+
+Gofid est une application de fidélisation client conçue pour permettre aux supermarchés, restaurants et autres commerces de récompenser leurs clients. Les clients accumulent des points bonus pour chaque achat effectué. L'attribution des points est basée sur le montant des achats, qui est déterminé en scannant la facture. Cette solution vise à renforcer la fidélité des clients tout en offrant une expérience utilisateur simple et efficace.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
