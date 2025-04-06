@@ -169,6 +169,7 @@ export const useStore = create<StoreState>()(
     }
   )
 );
+// ok
 
 // Helper function to calculate user level based on points
 function calculateLevel(points: number): StoreState['user']['level'] {
