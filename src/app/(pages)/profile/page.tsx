@@ -4,7 +4,7 @@ import { useState, useRef } from 'react';
 import Image from 'next/image';
 // import { CameraIcon, EditIcon } from '@/_components/icons';
 import { SocialAccounts as ImportedSocialAccounts } from './_components/social-accounts'; // Ensure this component accepts the editMode prop
-import { ClientSidebar } from '@/components/client/sidebar'; 
+//import { ClientSidebar } from '@/components/client/sidebar'; 
 import { Button } from '@/components/ui/button'; 
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -101,10 +101,8 @@ export default function ClientProfilePage() {
   };
 
   return (
-    <div className="flex min-h-screen">
-      <ClientSidebar />
       
-      <main className="flex-1 ml-0 md:ml-64 p-6">
+      <main className="flex-1 ml-0  p-0">
         <div className="max-w-4xl mx-auto">
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-2xl font-bold text-gray-900">Mon Profil</h1>
@@ -263,6 +261,5 @@ export default function ClientProfilePage() {
           </div>
         </div>
       </main>
-    </div>
   );
 }

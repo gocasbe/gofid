@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
-import { ClientSidebar } from '@/components/client/sidebar';
+//import { ClientSidebar } from '@/components/client/sidebar';
 import { CheckCircle2, Clock, XCircle, ArrowLeft, CreditCard, ShoppingBag } from 'lucide-react';
 
 type Transaction = {
@@ -45,10 +45,8 @@ export default function TransactionDetailPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <ClientSidebar />
       
-      <div className="ml-64 flex-1 p-8">
+      <div className=" flex-1 p-0">
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center gap-4 mb-6">
             <Button 
@@ -139,6 +137,5 @@ export default function TransactionDetailPage() {
           </div>
         </div>
       </div>
-    </div>
   );
 }

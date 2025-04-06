@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
-import { ClientSidebar } from '@/components/client/sidebar';
+//import { ClientSidebar } from '@/components/client/sidebar';
 import { CheckCircle2, Clock, XCircle, Bell, ArrowLeft } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -52,10 +52,7 @@ export default function NotificationDetailPage() {
   const { icon, color, label } = typeDetails[notificationDetails.type];
 
   return (
-    <div className="flex min-h-screen bg-gray-50/50">
-      <ClientSidebar />
-      
-      <main className="flex-1 p-4 md:p-8 ml-0 md:ml-64">
+      <main className="flex-1 p-4 md:p-0 ml-0">
         <div className="max-w-4xl mx-auto">
           <Button 
             variant="ghost" 
@@ -144,6 +141,5 @@ export default function NotificationDetailPage() {
           </Card>
         </div>
       </main>
-    </div>
   );
 }

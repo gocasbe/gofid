@@ -59,8 +59,8 @@ export const useStore = create<StoreState>()(
     (set, get) => ({
       user: {
         id: 'user_123',
-        name: 'Jean Dupont',
-        email: 'jean.dupont@example.com',
+        name: 'Loico',
+        email: 'charlesnjiosseu@gmail.com',
         level: 'gold',
         joinDate: '2023-01-15',
       },

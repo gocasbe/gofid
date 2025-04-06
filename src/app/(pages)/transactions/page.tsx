@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ClientSidebar } from '@/components/client/sidebar';
+//import { ClientSidebar } from '@/components/client/sidebar';
 import { CheckCircle2, Clock, Filter, ArrowRight } from 'lucide-react';
 
 type Transaction = {
@@ -49,10 +49,7 @@ export default function TransactionsPage() {
   };
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-gray-50">
-      <ClientSidebar />
-      
-      <div className="md:ml-64 flex-1 p-4 md:p-8">
+      <div className="flex-1 p-4 md:p-0">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-center md:items-start mb-8 gap-4">
             <div className='text-center md:text-left'>
@@ -142,6 +139,5 @@ export default function TransactionsPage() {
           </div>
         </div>
       </div>
-    </div>
   );
 }

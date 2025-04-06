@@ -11,7 +11,7 @@ export default function ClientLayout({
       <ClientSidebar />
       <div className="flex-1 flex flex-col">
         <Navbar />
-        <main className="flex-1 p-6 ml-64 mt-16">
+        <main className="flex-1 p-6 md:ml-64 mt-16 ">
           {children}
         </main>
       </div>

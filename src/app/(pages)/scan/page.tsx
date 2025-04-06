@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress"; 
 // import { useStore } from "@/store/use-store"; 
 import Link from "next/link";
-import { ClientSidebar } from "@/components/client/sidebar";
+//import { ClientSidebar } from "@/components/client/sidebar";
 import Image from "next/image";
 import { CameraIcon, UploadIcon } from "@radix-ui/react-icons";
 import { Input } from "@/components/ui/input";
@@ -60,10 +60,8 @@ export default function ScanPage() {
   };
 
   return (
-    <div className="flex bg-gray-50 min-h-screen">
-      <ClientSidebar />
 
-      <div className="flex-1 ml-0 md:ml-64 flex flex-col items-center p-4 md:p-8">
+      <div className="flex-1 ml-0  flex flex-col items-center p-4 md:p-8">
         <div className="w-full max-w-xl bg-white shadow-sm rounded-xl p-6 space-y-6">
           <div className="text-center">
             <h1 className="text-2xl md:text-3xl font-bold text-primary">Scanner une facture</h1>
@@ -166,18 +164,19 @@ export default function ScanPage() {
           )}
 
           {/* Actions */}
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col sm:flex-row gap-3 ">
             <Button
               onClick={processReceipt}
               disabled={!acceptedFiles[0]}
               className="flex-1"
               size="lg"
+              // onLoad={() => URL.revokeObjectURL("imageUrl")}
             >
               Valider la facture
             </Button>
 
             {result.amount && (
-              <Link href="/client/scan/success" passHref className="flex-1">
+              <Link href="/scan/success" passHref className="flex-1">
                 <Button className="w-full" variant="secondary" size="lg">
                   Voir le récapitulatif
                 </Button>
@@ -186,7 +185,6 @@ export default function ScanPage() {
           </div>
         </div>
       </div>
-    </div>
   );
 }
 

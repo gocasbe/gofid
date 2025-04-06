@@ -1,4 +1,4 @@
-import { ClientSidebar } from '@/components/client/sidebar';
+//import { ClientSidebar } from '@/components/client/sidebar';
 import { Gift, Trophy, Star, Zap, BadgeCheck } from 'lucide-react';
 import React from 'react';
 
@@ -41,11 +41,8 @@ const RewardsHistoryPage = () => {
     const totalPoints = rewardsHistory.reduce((sum, reward) => sum + reward.points, 0);
 
     return (
-        <div className="flex min-h-screen bg-gradient-to-br from-gray-50 to-primary/5">
-            {/* Sidebar fixe */}
-            <ClientSidebar />
             
-            <div className="ml-64 flex-1 p-8">
+            <div className=" flex-1 p-0 w-full justify-center items-center">
                 <div className="max-w-4xl mx-auto">
                     {/* Header avec total de points */}
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
@@ -115,7 +112,6 @@ const RewardsHistoryPage = () => {
                     </div>
                 </div>
             </div>
-        </div>
     );
 };
 

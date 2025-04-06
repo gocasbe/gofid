@@ -4,11 +4,13 @@ import React from "react";
 interface InputProps {
   width: number;
   height: number;
+  className?: string;
 }
 
-const GofidLogoLongDark: React.FC<InputProps> = ({ width, height }) => {
+const GofidLogoLongDark: React.FC<InputProps> = ({ width, height, className }) => {
   return (
     <svg
+    className={className}
       width={width}
       height={height}
       viewBox="0 0 779 254"
@@ -164,9 +166,10 @@ const GofidLogoLongDark: React.FC<InputProps> = ({ width, height }) => {
     </svg>
   );
 };
-const GofidLogoShortDark: React.FC<InputProps> = ({ width, height }) => {
+const GofidLogoShortDark: React.FC<InputProps> = ({ width, height, className }) => {
   return (
     <svg
+    className={className}
       width={width}
       height={height}
       viewBox="0 0 251 254"
@@ -318,9 +321,10 @@ const GofidLogoShortDark: React.FC<InputProps> = ({ width, height }) => {
     </svg>
   );
 };
-const GofidLogoShortLigth: React.FC<InputProps> = ({ width, height }) => {
+const GofidLogoShortLigth: React.FC<InputProps> = ({ width, height, className }) => {
   return (
     <svg
+    className={className}
       width={width}
       height={height}
       viewBox="0 0 487 501"
@@ -472,9 +476,10 @@ const GofidLogoShortLigth: React.FC<InputProps> = ({ width, height }) => {
     </svg>
   );
 };
-const GofidLogoLongLigth: React.FC<InputProps> = ({ width, height }) => {
+const GofidLogoLongLigth: React.FC<InputProps> = ({ width, height,className }) => {
   return (
     <svg
+    className={className}
       width={width}
       height={height}
       viewBox="0 0 613 254"

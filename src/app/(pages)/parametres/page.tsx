@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ClientSidebar } from '@/components/client/sidebar';
+//import { ClientSidebar } from '@/components/client/sidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch'; // Ensure this file exists at 'src/components/ui/switch.tsx' or update the path accordingly.
@@ -92,10 +92,8 @@ export default function SettingsPage() {
   );
 
   return (
-    <div className="flex min-h-screen">
-      <ClientSidebar />
       
-      <main className="flex-1 ml-0 md:ml-64 p-6">
+      <main className="flex-1 ml-0  p-0">
         <div className="max-w-4xl mx-auto space-y-6">
           <div className="flex justify-between items-center">
             <h1 className="text-2xl font-bold">Paramètres</h1>
@@ -246,6 +244,5 @@ export default function SettingsPage() {
           </div>
         </div>
       </main>
-    </div>
   );
 }

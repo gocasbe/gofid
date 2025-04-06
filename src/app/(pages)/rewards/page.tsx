@@ -2,7 +2,7 @@
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useStore, useRewards, usePoints } from "@/store/use-store";
-import { ClientSidebar } from "@/components/client/sidebar";
+
 import { Gift, Coffee, Percent, Utensils, Zap, BadgeCheck } from "lucide-react";
 import { toast } from "sonner";
 
@@ -80,16 +80,14 @@ export default function RewardsPage() {
   });
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-white">
-      <ClientSidebar />
       
-      <div className="md:ml-64 flex-1 p-4 sm:p-6 md:p-8">
+      <div className="flex-1 p-4 sm:p-6 md:p-8">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
           <div className="flex flex-col md:flex-row justify-between items-center md:items-start mb-8 gap-4">
             <div className="flex flex-col justify-content items-center">
               <h1 className="text-2xl sm:text-3xl font-bold text-dark">Récompenses disponibles</h1>
-              <p className="text-stroke-dark/70 text-sm sm:text-base">Échangez vos points contre des avantages exclusifs</p>
+              <p className="text-stroke-dark/70 text-sm sm:text-base text-center">Échangez vos points contre des avantages exclusifs</p>
             </div>
             <div className="flex items-center gap-4">
               <div className="bg-white px-4 sm:px-6 py-3 rounded-xl shadow-sm border border-stroke flex items-center gap-3">
@@ -183,6 +181,5 @@ export default function RewardsPage() {
           </div>
         </div>
       </div>
-    </div>
   );
 }
