@@ -16,6 +16,10 @@
 // store/use-store.ts
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+type Store = {
+  points: number;
+  addPoints: (amount: number) => void;
+};
 
 
 type User = {
@@ -53,6 +57,7 @@ interface StoreState {
   addTransaction: (transaction: Omit<Transaction, 'id'>) => void;
   resetPoints: () => void;
 }
+
 
 export const useStore = create<StoreState>()(
   persist(
@@ -114,7 +119,8 @@ export const useStore = create<StoreState>()(
           available: true,
         },
       ],
-      addPoints: (amount) => {
+      addPoints: (pts: number) => set((state) => ({ points: state.points + pts })),
+      addPoints3: (amount: number) => {
         const currentPoints = get().points;
         const newLevel = calculateLevel(currentPoints + amount);
         
