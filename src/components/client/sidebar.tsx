@@ -64,10 +64,10 @@ export function ClientSidebar() {
               key={item.name}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 my-0.5 text-sm font-medium transition-colors",
                 pathname === item.href
-                  ? "bg-primary/10 text-primary"
-                  : "hover:bg-gray-100"
+                  ? "bg-[#1E93D1] text-white font-bold"
+                  : "hover:bg-[#1e92d169]"
               )}
             >
               <item.icon className="h-5 w-5" />
@@ -110,8 +110,8 @@ export function ClientSidebar() {
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
                     pathname === item.href
-                      ? "bg-primary/10 text-primary"
-                      : "hover:bg-gray-100"
+                      ? "bg-[#1E93D1] text-primary"
+                      : "hover:bg-[#1E93D1]"
                   )}
                   onClick={() => setIsOpen(false)}
                 >

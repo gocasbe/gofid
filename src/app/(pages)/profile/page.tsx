@@ -62,7 +62,7 @@ export default function ClientProfilePage() {
     email: 'john.doe@example.com',
     phone: '+1 234 567 890',
     profilePhoto: '/images/user/default-profile.png',
-    coverPhoto: '/images/cover/default-cover.png',
+    coverPhoto: '/images/user/default-cover.png',
     bio: 'Développeur web passionné par les nouvelles technologies.',
     location: 'Paris, France'
   });

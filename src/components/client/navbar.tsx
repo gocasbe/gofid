@@ -15,12 +15,12 @@ export function Navbar() {
         <div className="flex items-center gap-4">
           <Link href="/notifications">
             <Button variant="ghost" size="icon" className="hover:bg-gray-100 focus:ring-2 focus:ring-gray-300">
-              <Bell className="h-6 w-6 text-gray-600 hover:text-gray-800" />
+              <Bell className="h-12 w-12 text-gray-600 hover:text-gray-800" />
             </Button>
           </Link>
           <Link href="/profile">
             <Button variant="ghost" size="icon" className="hover:bg-gray-100 focus:ring-2 focus:ring-gray-300">
-              <User className="h-6 w-6 text-gray-600 hover:text-gray-800" />
+              <User className="h-20 w-20 text-gray-600 hover:text-gray-800" />
             </Button>
           </Link>
         </div>
