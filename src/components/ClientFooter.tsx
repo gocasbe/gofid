@@ -5,9 +5,9 @@ import Footer from "@/components/Footer";
 
 export default function ClientFooter() {
   const pathname = usePathname();
-  const isDashboard = pathname.startsWith("/dashboard");
+  const isDashboard = pathname === "/" || pathname === "/login" || pathname === "/register";
 
-  if (isDashboard) return null; // Ne pas afficher le Header sur /dashboard
+  if (!isDashboard) return null; // Ne pas afficher le Header sur /dashboard
 
   return <Footer />;
 }

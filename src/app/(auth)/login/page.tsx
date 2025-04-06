@@ -14,7 +14,8 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form";
-
+import {  toast } from "sonner";
+import { useRouter } from "next/navigation";
 const loginSchema = z.object({
     email: z.string().email("Email invalide"),
     password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
@@ -28,10 +29,15 @@ export default function LoginPage() {
             password: "",
         },
     });
+    const router = useRouter();
 
     const onSubmit = async (values: z.infer<typeof loginSchema>) => {
         console.log(values);
         // TODO: Implement login logic
+        // push ver sle dashborad
+        toast.success("Connexion réussie !");
+        router.push("/dashboard");
+        
     };
 
     return (

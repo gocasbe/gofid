@@ -13,7 +13,7 @@ const config: Config = {
   			foreground: 'hsl(var(--foreground))',
   			primary: {
   				// DEFAULT: 'hsl(var(--primary))',
-          DEFAULT: '#F26142',
+          DEFAULT: '#131b2b',
   				foreground: 'hsl(var(--primary-foreground))'
   			},
   			secondary: {
@@ -21,6 +21,7 @@ const config: Config = {
   				foreground: 'hsl(var(--secondary-foreground))'
   			},
   			success: '#10B981',
+			main: '#131b2b',
   			darkblue: '#0a192f',
   			graypearl: '#F7F8F9',
   			card: {
