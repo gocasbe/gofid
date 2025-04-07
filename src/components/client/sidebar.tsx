@@ -16,7 +16,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { GofidLogoLongLigth } from "../Gofid-logo";
+import {  GofidLogoLongLigth, GofidLogoShortLigth } from "../Gofid-logo";
 const navItems = [
   { name: "Tableau de bord", href: "/dashboard", icon: Home },
   { name: "Scanner", href: "/scan", icon: Scan },
@@ -91,8 +91,9 @@ export function ClientSidebar() {
         <div className="md:hidden fixed inset-0 z-50 bg-black/50">
           <div className="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg">
             <div className="flex items-center justify-between p-4 border-b">
-              <Link href="/" className="flex items-center space-x-2">
-                <GofidLogoLongLigth width={150} height={50} />
+              <Link href="/" className="flex items-center space-x-1">
+                <GofidLogoShortLigth width={100} height={50} />
+                <h2 className="font-bold text-2xl">GoFid</h2>
               </Link>
               <Button
                 onClick={() => setIsOpen(false)}

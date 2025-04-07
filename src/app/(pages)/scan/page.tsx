@@ -31,8 +31,20 @@ export default function ScanPage() {
     },
   });
 
-  const openCamera = () => {
+  const openCamera = async () => {
+    console.log("Open camera...");
+    try {
+      const permission = await navigator.permissions.query({ name: "camera" as PermissionName });
+      if (permission.state === "denied") {
+        alert("L'application n'a pas accès à la caméra. Veuillez autoriser l'accès dans les paramètres.");
+        return;
+      }
+    } catch (error) {
+      console.warn("Impossible de vérifier les permissions de la caméra:", error);
+    }
+
     if (fileInputRef.current) {
+      fileInputRef.current.setAttribute("capture", "environment");
       fileInputRef.current.click();
     }
   };
@@ -168,7 +180,7 @@ export default function ScanPage() {
             <Button
               onClick={processReceipt}
               disabled={!acceptedFiles[0]}
-              className="flex-1"
+              className="flex-1 min-h-16"
               size="lg"
               // onLoad={() => URL.revokeObjectURL("imageUrl")}
             >
@@ -176,8 +188,8 @@ export default function ScanPage() {
             </Button>
 
             {result.amount && (
-              <Link href="/scan/success" passHref className="flex-1">
-                <Button className="w-full" variant="secondary" size="lg">
+              <Link href="/scan/success" passHref className="flex-1 min-h-16">
+                <Button className="w-full min-h-16" variant="secondary" size="lg">
                   Voir le récapitulatif
                 </Button>
               </Link>
