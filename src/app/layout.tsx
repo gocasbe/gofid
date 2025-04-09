@@ -21,6 +21,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr">
+      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
       <body className={`${Inter.className} antialiased`}>
         {children}
         <Toaster />
