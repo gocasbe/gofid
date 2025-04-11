@@ -45,6 +45,7 @@ export default function LogoutPage() {
     const router = useRouter();
 
     useEffect(() => {
+        localStorage.removeItem('authToken'); // Supprime le token d'authentification
         const timeout = setTimeout(() => {
             router.replace('/'); // Utilise `replace` pour empêcher de revenir en arrière
         }, 1500);

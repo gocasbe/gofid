@@ -1,8 +1,9 @@
 "use client";
 import Link from 'next/link';
 import { GofidLogoLongDark } from "@/components/Gofid-logo";
-
+import useAutoLogin from '@/hooks/useAutoLogin';
 export default function LandingPage() {
+ useAutoLogin({ path: "/dashboard" });
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 to-gray-800 text-white">
       {/* Navigation */}

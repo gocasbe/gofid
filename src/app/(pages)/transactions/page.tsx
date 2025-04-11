@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 //import { ClientSidebar } from '@/components/client/sidebar';
 import { CheckCircle2, Clock, Filter, ArrowRight } from 'lucide-react';
-
+import useAutoLogin from "@/hooks/useAutoLogin";
 type Transaction = {
   id: number;
   date: string;
@@ -23,6 +23,7 @@ const mockTransactions: Transaction[] = [
 ];
 
 export default function TransactionsPage() {
+  useAutoLogin({path: "/transactions"});
   const router = useRouter();
   const [filter, setFilter] = useState<'all' | 'validated' | 'pending' | 'rejected'>('all');
 

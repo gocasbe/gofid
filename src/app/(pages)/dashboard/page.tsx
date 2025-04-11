@@ -308,7 +308,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import {  useState } from 'react';
 import { useStore } from "@/store/use-store";
 import {
   Card,
@@ -342,6 +342,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useRouter } from 'next/navigation';
+import useAutoLogin from "@/hooks/useAutoLogin";
 
 const COLORS = ["#5750F1", "#00C49F", "#FFBB28", "#FF8042"];
 
@@ -390,6 +391,7 @@ const categoryData = [
 ];
 
 export default function DashboardPage() {
+  useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
   const { points, user } = useStore();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState({
@@ -400,6 +402,15 @@ export default function DashboardPage() {
   });
   const progressValue = (points / 1000) * 100;
 
+
+  // useEffect(() => {
+  //   const token = localStorage.getItem("authToken");
+  //   if (!token) {
+  //     router.push("/login"); // Rediriger si l'utilisateur n'est pas connecté
+  //   }
+  // }, [router]);
+
+  
   const handleLeaderboardClick = async () => {
     setIsLoading(prev => ({ ...prev, leaderboard: true }));
     await new Promise(resolve => setTimeout(resolve, 1500));

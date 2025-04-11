@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Bell, BellRing, CheckCircle2, Clock, XCircle, ArrowRight } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-
+import useAutoLogin from "@/hooks/useAutoLogin";
 type Notification = {
     id: number;
     title: string;
@@ -66,6 +66,7 @@ const typeColors = {
 };
 
 export default function NotificationsPage() {
+    useAutoLogin({ path: "/notifications" });
     const router = useRouter();
     const [notifications, setNotifications] = useState<Notification[]>(mockNotifications);
     const [filter, setFilter] = useState<'all' | 'unread'>('all');
