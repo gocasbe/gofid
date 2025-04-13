@@ -102,7 +102,7 @@ export default function InvoiceScanner() {
         numero_tva: result.numero_TVA,
         montant: result.total_TTC,
         date_achat: result.date, //|| new Date().toISOString().split("T")[0], // Format YYYY-MM-DD
-        magasin_id: 1, // Exemple d'ID de magasin
+        magasin_id: 2, // Exemple d'ID de magasin
       };
 
       // const data2 = JSON.stringify({
