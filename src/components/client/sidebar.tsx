@@ -3,7 +3,7 @@
 import {
   Home,
   Scan,
-  Gift,
+  // Gift,
   History,
   User,
   Bell,
@@ -20,7 +20,7 @@ import {  GofidLogoLongLigth, GofidLogoShortLigth } from "../Gofid-logo";
 const navItems = [
   { name: "Tableau de bord", href: "/dashboard", icon: Home },
   { name: "Scanner", href: "/scan", icon: Scan },
-  { name: "Récompenses", href: "/rewards", icon: Gift },
+  // { name: "Récompenses", href: "/rewards", icon: Gift },
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Notifications", href: "/notifications", icon: Bell },
   { name: "Profil", href: "/profile", icon: User },
@@ -28,7 +28,7 @@ const navItems = [
 const navItemsMobile = [
   { name: "Tableau de bord", href: "/dashboard", icon: Home },
   { name: "Scanner", href: "/scan", icon: Scan },
-  { name: "Récompenses", href: "/rewards", icon: Gift },
+  // { name: "Récompenses", href: "/rewards", icon: Gift },
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Notifications", href: "/notifications", icon: Bell },
   { name: "Profil", href: "/profile", icon: User },

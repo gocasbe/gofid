@@ -130,6 +130,7 @@ export default function DashboardPage() {
 
         // Mettre à jour l'état avec les données utilisateur
         setUser(response.data.user);
+        localStorage.setItem("userId", response.data.id)
         console.log("Informations utilisateur :", response.data.user);
       } catch (err) {
         console.error(

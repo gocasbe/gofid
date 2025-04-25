@@ -101,6 +101,7 @@ export default function LoginPage() {
       if (response.status === 200) {
         // Si la connexion est réussie, on récupère le token
         const token = response.data.token;
+        localStorage.setItem("userId", response.data.id)
         console.log("Token de connexion :", token);
         // Stocker le token dans le localStorage ou sessionStorage
         localStorage.setItem("authToken", token);
