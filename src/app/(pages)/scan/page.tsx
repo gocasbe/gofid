@@ -102,31 +102,9 @@ export default function InvoiceScanner() {
         numero_tva: result.numero_TVA,
         montant: result.total_TTC,
         date_achat: result.date, //|| new Date().toISOString().split("T")[0], // Format YYYY-MM-DD
-        magasin_id: 2, // Exemple d'ID de magasin
+        magasin_id: 1, // Exemple d'ID de magasin
       };
 
-      // const data2 = JSON.stringify({
-      //   code_facture: "BE20250411",
-      //   numero_tva: "FR12345678901",
-      //   montant: 250.5,
-      //   date_achat: "2025-04-10",
-      //   magasin_id: 1,
-      //   description: {
-      //     produits: [
-      //       {
-      //         nom: "Produit A",
-      //         quantite: 2,
-      //         prix_unitaire: 50.0,
-      //       },
-      //       {
-      //         nom: "Produit B",
-      //         quantite: 1,
-      //         prix_unitaire: 150.5,
-      //       },
-      //     ],
-      //   },
-      // });
-      // Vérification des données avant l'envoi
       if (data.montant < 1) {
         toast.error("Le montant doit être supérieur ou égal à 1€.");
         return;
@@ -162,6 +140,7 @@ export default function InvoiceScanner() {
     }
   };
   // postInvoice();
+
 
   const handleUpload = async () => {
     if (!image) return;
@@ -564,32 +543,7 @@ export default function InvoiceScanner() {
             <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
               <h2 className="font-semibold text-lg mb-4">Validation</h2>
               <div className="space-y-4">
-                {/* <div className="flex justify-between items-center bg-white p-4 rounded-md">
-                  <span className="font-medium">Points à gagner</span>
-                  <span className="text-xl font-bold text-green-600">
-                    {/* {Math.floor(parseFloat( result.montant) / 5)}{" "} 
-                    {result.montant}{" "}
-                    pts
-                  </span>
-                </div> */}
-
-                {/* <Button
-                  onClick={validerFacture}
-                  disabled={!image || loading2}
-                  className="w-full bg-green-600 hover:bg-green-700 text-white py-4 text-lg"
-                >
-                  {loading2 ? (
-                    <div className="flex items-center justify-center gap-2">
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      Validation en cours...
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center gap-2">
-                      <CheckCircle className="w-5 h-5" />
-                      Confirmer et obtenir mes points
-                    </div>
-                  )}
-                </Button> */}
+               
                 <Button
                   onClick={postInvoice}
                   disabled={!result || loading2}
@@ -602,6 +556,7 @@ export default function InvoiceScanner() {
                     </div>
                   ) : (
                     "Obtenir mes points"
+                    
                   )}
                 </Button>
               </div>

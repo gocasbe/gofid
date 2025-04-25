@@ -65,7 +65,7 @@ export default function RegisterPage() {
   
     try {
       // Envoi des données à l'API d'enregistrement
-      const response = await axios.post(`${url}/api/auth/register`, values, {
+      const response = await axios.post(`${process.env.BACKEND_URL}/api/auth/register`, values, {
         headers: {
           "Content-Type": "application/json",
         },

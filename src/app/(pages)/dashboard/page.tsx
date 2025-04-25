@@ -1,315 +1,6 @@
-// 'use client';
+"use client";
 
-// import { useState } from 'react';
-// import { useStore } from "@/store/use-store";
-// import {
-//   Card,
-//   CardContent,
-//   CardHeader,
-//   CardTitle,
-//   CardDescription,
-// } from "@/components/ui/card";
-// import {
-//   Scan,
-//   Gift,
-//   History,
-//   Zap,
-//   Star,
-// } from "lucide-react";
-// import Link from "next/link";
-// import { IconType } from "react-icons";
-// //import { ClientSidebar } from "@/components/client/sidebar";
-// import {
-//   BarChart,
-//   Bar,
-//   XAxis,
-//   YAxis,
-//   CartesianGrid,
-//   Tooltip,
-//   ResponsiveContainer,
-//   PieChart,
-//   Pie,
-//   Cell,
-// } from "recharts";
-// import { Badge } from "@/components/ui/badge";
-// import { Button } from "@/components/ui/button";
-// import { Progress } from "@/components/ui/progress";
-// import { useRouter } from 'next/navigation';
-// // import { toast } from 'sonner';
-
-// const COLORS = ["#5750F1", "#00C49F", "#FFBB28", "#FF8042"];
-
-// function QuickAction({
-//   icon: Icon,
-//   title,
-//   href,
-// }: {
-//   icon: IconType;
-//   title: string;
-//   href: string;
-// }) {
-//   return (
-//     <Link href={href}>
-//       <Card className="hover:scale-105 transition-transform cursor-pointer h-full group hover:shadow-2xl rounded-2xl border border-stroke">
-//         <div className="p-6 flex items-center space-x-4">
-//           <div className="p-4 rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
-//             <Icon className="w-8 h-8 text-primary" />
-//           </div>
-//           <div>
-//             <span className="font-semibold text-lg text-gray-900 dark:text-white">
-//               {title}
-//             </span>
-//             <p className="text-sm text-muted-foreground mt-1">Cliquez pour accéder</p>
-//           </div>
-//         </div>
-//       </Card>
-//     </Link>
-//   );
-// }
-
-// const monthlyData = [
-//   { name: "Jan", points: 120 },
-//   { name: "Fév", points: 210 },
-//   { name: "Mar", points: 180 },
-//   { name: "Avr", points: 280 },
-//   { name: "Mai", points: 190 },
-//   { name: "Jun", points: 320 },
-// ];
-
-// const categoryData = [
-//   { name: "Alimentation", value: 35 },
-//   { name: "Électronique", value: 25 },
-//   { name: "Mode", value: 20 },
-//   { name: "Autres", value: 20 },
-// ];
-
-// export default function DashboardPage() {
-//   const { points, user } = useStore();
-//   const router = useRouter();
-//   const [isLoading, setIsLoading] = useState({
-//     leaderboard: false,
-//     scan: false,
-//     rewards: false,
-//     transactions: false
-//   });
-//   const progressValue = (points / 1000) * 100;
-
-//   const handleLeaderboardClick = async () => {
-//     setIsLoading(prev => ({ ...prev, leaderboard: true }));
-//     // Simuler un chargement
-//     await new Promise(resolve => setTimeout(resolve, 1500));
-//     setIsLoading(prev => ({ ...prev, leaderboard: false }));
-//     router.push('/leaderboard');
-//   };
-
-//   const handleQuickAction = async (action: string) => {
-//     setIsLoading(prev => ({ ...prev, [action]: true }));
-//     // Simuler un chargement
-//     await new Promise(resolve => setTimeout(resolve, 1000));
-//     setIsLoading(prev => ({ ...prev, [action]: false }));
-//     router.push(`/${action}`);
-//   };
-
-//   return (
-   
-
-//       <main className="w-full flex-1 p-4 sm:p-6 md:p-10 bg-white dark:bg-black/10 rounded-tl-3xl">
-//         <div className="max-w-7xl mx-auto space-y-10">
-//           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-//         <div className="flex flex-col justify-between items-start">
-//           <h1 className="text-xl sm:text-2xl md:text-4xl lg:text-5xl font-bold text-gray-800 dark:text-white">
-//             Bonjour, {user.name} 👋
-//           </h1>
-//           <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base">
-//             Voici votre activité récente
-//           </p>
-//         </div>
-//         <div className="flex flex-wrap items-center gap-3">
-//           <Badge variant="outline" className="flex items-center gap-2 px-3 py-2 text-sm">
-//             <Star className="h-5 w-5 text-yellow-500" /> Niveau Gold
-//           </Badge>
-//           <Button 
-//             variant="default" 
-//             size="sm" 
-//             className="px-4 py-2"
-//             onClick={handleLeaderboardClick}
-//             disabled={isLoading.leaderboard}
-//           >
-//             {isLoading.leaderboard ? (
-//           <>
-//             <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-//               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-//               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-//             </svg>
-//             Chargement...
-//           </>
-//             ) : (
-//           'Voir le classement'
-//             )}
-//           </Button>
-//         </div>
-//           </div>
-
-//           {/* Statistiques principales */}
-//           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-//         {[{ title: "Points accumulés", value: points, icon: <Zap />, subtitle: "12% vs mois dernier" },
-//           { title: "Transactions", value: 24, icon: <History />, subtitle: "3 nouvelles cette semaine" },
-//           { title: "Récompenses", value: 5, icon: <Gift />, subtitle: "2 disponibles" },
-//           { title: "Objectif mensuel", value: "70%", icon: null, subtitle: "300 points restants" },
-//         ].map((item, i) => (
-//           <Card key={i} className="shadow-md hover:shadow-xl border border-stroke rounded-xl">
-//             <CardHeader className="flex flex-row items-center justify-between pb-3">
-//           <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-200">
-//             {item.title}
-//           </CardTitle>
-//           {item.icon && item.icon}
-//             </CardHeader>
-//             <CardContent>
-//           <div className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white">{item.value}</div>
-//           <div className="text-sm text-muted-foreground mt-2">{item.subtitle}</div>
-//           {i === 3 && (
-//             <Progress value={progressValue} className="mt-3 h-2 bg-gray-200 dark:bg-gray-700 rounded-full" />
-//           )}
-//             </CardContent>
-//           </Card>
-//         ))}
-//           </div>
-
-//           {/* Graphiques et actions */}
-//           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-//         <div className="lg:col-span-2 space-y-8">
-//           {/* Bar chart */}
-//           <Card className="shadow-md border border-stroke rounded-xl">
-//             <CardHeader>
-//           <CardTitle className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white">
-//             Vos points par mois
-//           </CardTitle>
-//           <CardDescription className="text-sm text-muted-foreground">
-//             Évolution de vos points fidélité
-//           </CardDescription>
-//             </CardHeader>
-//             <CardContent className="h-64 sm:h-80">
-//           <ResponsiveContainer width="100%" height="100%">
-//             <BarChart data={monthlyData}>
-//               <CartesianGrid strokeDasharray="3 3" vertical={false} />
-//               <XAxis dataKey="name" />
-//               <YAxis />
-//               <Tooltip />
-//               <Bar dataKey="points" fill="#5750F1" radius={[4, 4, 0, 0]} />
-//             </BarChart>
-//           </ResponsiveContainer>
-//             </CardContent>
-//           </Card>
-
-//           {/* Pie chart */}
-//           <Card className="shadow-md border border-stroke rounded-xl">
-//             <CardHeader>
-//           <CardTitle className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white">
-//             Répartition par catégorie
-//           </CardTitle>
-//           <CardDescription className="text-sm text-muted-foreground">
-//             Vos achats par type de commerce
-//           </CardDescription>
-//             </CardHeader>
-//             <CardContent className="h-64 sm:h-80">
-//           <ResponsiveContainer width="100%" height="100%">
-//             <PieChart>
-//               <Pie
-//             data={categoryData}
-//             cx="50%"
-//             cy="50%"
-//             innerRadius={60}
-//             outerRadius={80}
-//             paddingAngle={5}
-//             dataKey="value"
-//               >
-//             {categoryData.map((entry, index) => (
-//               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-//             ))}
-//               </Pie>
-//               <Tooltip />
-//             </PieChart>
-//           </ResponsiveContainer>
-//             </CardContent>
-//           </Card>
-//         </div>
-
-//         {/* Actions rapides */}
-//         <div className="space-y-8">
-//           <Card className="shadow-md border border-stroke rounded-xl">
-//             <CardHeader>
-//           <CardTitle className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white">
-//             Actions rapides
-//           </CardTitle>
-//             </CardHeader>
-//             <CardContent className="grid gap-6">
-//           <QuickAction
-//             icon={Scan}
-//             title="Scanner une facture"
-//             href="/scan"
-//           />
-
-//           <Button
-//             variant="outline"
-//             size="lg"
-//             className="h-auto py-4 px-6 justify-start gap-4"
-//             onClick={() => handleQuickAction('rewards')}
-//             disabled={isLoading.rewards}
-//           >
-//             <div className="p-3 rounded-lg bg-primary/10">
-//               <Gift className="w-6 h-6 text-primary" />
-//             </div>
-//             <div className="text-left">
-//               <div className="font-semibold">Échanger des points</div>
-//               <div className="text-sm text-muted-foreground">
-//             {isLoading.rewards ? 'Chargement...' : 'Obtenez des récompenses'}
-//               </div>
-//             </div>
-//             {isLoading.rewards && (
-//               <svg className="animate-spin ml-auto h-5 w-5 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-//             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-//             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-//               </svg>
-//             )}
-//           </Button>
-
-//           <Button
-//             variant="outline"
-//             size="lg"
-//             className="h-auto py-4 px-6 justify-start gap-4"
-//             onClick={() => handleQuickAction('transactions')}
-//             disabled={isLoading.transactions}
-//           >
-//             <div className="p-3 rounded-lg bg-primary/10">
-//               <History className="w-6 h-6 text-primary" />
-//             </div>
-//             <div className="text-left">
-//               <div className="font-semibold">Voir l'historique</div>
-//               <div className="text-sm text-muted-foreground">
-//             {isLoading.transactions ? 'Chargement...' : 'Consultez vos transactions'}
-//               </div>
-//             </div>
-//             {isLoading.transactions && (
-//               <svg className="animate-spin ml-auto h-5 w-5 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-//             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-//             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-//               </svg>
-//             )}
-//           </Button>
-//             </CardContent>
-//           </Card>
-//         </div>
-//           </div>
-//         </div>
-//       </main>
-//   );
-// }
-
-
-'use client';
-
-import {  useState } from 'react';
-import { useStore } from "@/store/use-store";
+import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -317,13 +8,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import {
-  Scan,
-  Gift,
-  History,
-  Zap,
-  Star,
-} from "lucide-react";
+import { Scan, Gift, History, Zap, Star } from "lucide-react";
 import Link from "next/link";
 import { IconType } from "react-icons";
 import {
@@ -341,9 +26,25 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { useRouter } from 'next/navigation';
+import { useRouter } from "next/navigation";
 import useAutoLogin from "@/hooks/useAutoLogin";
-
+import axios from "axios";
+// types/User.ts
+export interface User {
+  id: number;
+  nom: string;
+  prenom: string;
+  email: string;
+  telephone: string | null;
+  type_utilisateur: "ADMIN" | "CLIENT" | string;
+  photo_profil: string | null;
+  actif: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+interface ErrorPageProps {
+  error: string | Error;
+}
 const COLORS = ["#5750F1", "#00C49F", "#FFBB28", "#FF8042"];
 
 function QuickAction({
@@ -366,7 +67,9 @@ function QuickAction({
             <span className="font-semibold text-base sm:text-lg text-gray-900">
               {title}
             </span>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">Cliquez pour accéder</p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+              Cliquez pour accéder
+            </p>
           </div>
         </div>
       </Card>
@@ -392,16 +95,167 @@ const categoryData = [
 
 export default function DashboardPage() {
   useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
-  const { points, user } = useStore();
+  const [points, setPoints] = useState<number | null>(null);
+  const [nbreTrans, setNbreTrans] = useState<number | null>(null);
   const router = useRouter();
   const [isLoading, setIsLoading] = useState({
     leaderboard: false,
     scan: false,
     rewards: false,
-    transactions: false
+    transactions: false,
   });
-  const progressValue = (points / 1000) * 100;
+  const progressValue = points ? (points / 1000) * 100 : 0;
+  const [user, setUser] = useState<User | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        // Récupérer le token JWT depuis le localStorage ou un cookie
+        const token = localStorage.getItem("authToken"); // Ou utilisez un cookie si nécessaire
+
+        if (!token) {
+          throw new Error("Token non disponible");
+        }
+
+        // Effectuer la requête GET vers /api/auth/me
+        const response = await axios.get(
+          `${process.env.BACKEND_URL}/api/auth/me`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`, // Ajouter le token dans les en-têtes
+            },
+          }
+        );
+
+        // Mettre à jour l'état avec les données utilisateur
+        setUser(response.data.user);
+        console.log("Informations utilisateur :", response.data.user);
+      } catch (err) {
+        console.error(
+          "Erreur lors de la récupération des informations utilisateur:",
+          err
+        );
+        if (typeof err === "object" && err !== null && "response" in err) {
+          const errorWithResponse = err as {
+            response?: { data?: { message?: string } };
+          };
+          setError(
+            errorWithResponse.response?.data?.message || "Erreur inconnue"
+          );
+        } else {
+          setError("Erreur inconnue");
+        }
+      }
+    };
+  
+    fetchUser();
+  }, []);
+  useEffect(() => {
+      const fetchNumberTransactions = async () => {
+      try {
+        const response = await axios.get(
+          `${process.env.BACKEND_URL}/api/users/${user?.id}/number_transactions`,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            },
+          }
+        );
+        console.log("Nombre de transactions :", response.data.transactionCount);
+        setNbreTrans(response.data.transactionCount);
+      } catch (error) {
+        console.error(
+          "Erreur lors de la récupération du nombre de transactions:",
+          error
+        );
+      }
+    };
+    const fetchPoints = async () => {
+      try {
+        const response = await axios.get(
+          `${process.env.BACKEND_URL}/api/users/${user?.id}/points`,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            },
+          }
+        );
+        console.log("Points récupérés :", response.data.totalPoints);
+        setPoints(response.data.totalPoints);
+      } catch (error) {
+        console.error("Erreur lors de la récupération des points:", error);
+      }
+    };
+    fetchNumberTransactions();
+    fetchPoints();
+  }, [user]);
+
+
+
+const ErrorPage = ({ error }: ErrorPageProps) => {
+  // Convertir l'erreur en string si elle est de type Error
+  const errorMessage = error instanceof Error ? error.message : error;
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4 py-12">
+      <div className="max-w-md w-full bg-white rounded-lg shadow-lg overflow-hidden">
+        <div className="bg-red-600 h-2"></div>
+        
+        <div className="p-6">
+          <div className="flex items-center justify-center mb-6">
+            <div className="bg-red-100 rounded-full p-3">
+              <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+          </div>
+          
+          <h2 className="text-center text-2xl font-bold text-gray-800 mb-2">Une erreur est survenue</h2>
+          
+          <div className="bg-red-50 border border-red-100 rounded-md p-4 mb-6">
+            <p className="text-red-700 text-sm font-medium break-words">{errorMessage}</p>
+          </div>
+          
+          <button 
+            onClick={() => window.location.reload()} 
+            className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded transition duration-150 ease-in-out"
+          >
+            Réessayer
+          </button>
+        </div>
+        
+        <div className="bg-gray-50 px-6 py-4 border-t border-gray-100">
+          <p className="text-sm text-gray-600 text-center">
+            Si le problème persiste, veuillez contacter le support technique.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Utilisation dans votre code
+if (error) {
+  return <ErrorPage error={error} />;
+}
+
+// Composant de loader plein écran
+const FullScreenLoader = () => {
+  return (
+    <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg p-8 shadow-lg flex flex-col items-center">
+        <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p className="text-lg font-medium text-gray-700">Chargement des informations utilisateur...</p>
+      </div>
+    </div>
+  );
+};
+
+// Utilisation dans votre code
+if (!user) {
+  return <FullScreenLoader />;
+}
 
   // useEffect(() => {
   //   const token = localStorage.getItem("authToken");
@@ -410,18 +264,17 @@ export default function DashboardPage() {
   //   }
   // }, [router]);
 
-  
   const handleLeaderboardClick = async () => {
-    setIsLoading(prev => ({ ...prev, leaderboard: true }));
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    setIsLoading(prev => ({ ...prev, leaderboard: false }));
-    router.push('/leaderboard');
+    setIsLoading((prev) => ({ ...prev, leaderboard: true }));
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    setIsLoading((prev) => ({ ...prev, leaderboard: false }));
+    router.push("/leaderboard");
   };
 
   const handleQuickAction = async (action: string) => {
-    setIsLoading(prev => ({ ...prev, [action]: true }));
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setIsLoading(prev => ({ ...prev, [action]: false }));
+    setIsLoading((prev) => ({ ...prev, [action]: true }));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    setIsLoading((prev) => ({ ...prev, [action]: false }));
     router.push(`/${action}`);
   };
 
@@ -432,45 +285,87 @@ export default function DashboardPage() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6">
           <div>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800">
-              Bonjour, {user.name} 👋
+              Bonjour, {user.nom} 👋
             </h1>
             <p className="text-gray-600 text-sm sm:text-base">
               Voici votre activité récente
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <Badge variant="outline" className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm">
-              <Star className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-500" /> Niveau Gold
+            <Badge
+              variant="outline"
+              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm"
+            >
+              <Star className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-500" /> Niveau
+              Gold
             </Badge>
-            <Button 
-              variant="default" 
-              size="sm" 
+            <Button
+              variant="default"
+              size="sm"
               className="px-3 sm:px-4 py-1 sm:py-2"
               onClick={handleLeaderboardClick}
               disabled={isLoading.leaderboard}
             >
               {isLoading.leaderboard ? (
                 <>
-                  <svg className="animate-spin -ml-1 mr-2 h-3 w-3 sm:h-4 sm:w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  <svg
+                    className="animate-spin -ml-1 mr-2 h-3 w-3 sm:h-4 sm:w-4 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
                   </svg>
                   Chargement...
                 </>
-              ) : 'Voir le classement'}
+              ) : (
+                "Voir le classement"
+              )}
             </Button>
           </div>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+        <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
           {[
-            { title: "Points accumulés", value: points, icon: <Zap className="h-4 w-4 sm:h-5 sm:w-5" />, subtitle: "12% vs mois dernier" },
-            { title: "Transactions", value: 24, icon: <History className="h-4 w-4 sm:h-5 sm:w-5" />, subtitle: "3 nouvelles cette semaine" },
-            { title: "Récompenses", value: 5, icon: <Gift className="h-4 w-4 sm:h-5 sm:w-5" />, subtitle: "2 disponibles" },
-            { title: "Objectif mensuel", value: "70%", icon: null, subtitle: "300 points restants" },
+            {
+              title: "Points accumulés",
+              value: points,
+              icon: <Zap className="h-4 w-4 sm:h-5 sm:w-5" />,
+              subtitle: "0% vs mois dernier",
+            },
+            {
+              title: "Transactions",
+              value: nbreTrans,
+              icon: <History className="h-4 w-4 sm:h-5 sm:w-5" />,
+              subtitle: `${nbreTrans} nouvelle${
+                nbreTrans === 1 ? "" : "s"
+              } cette semaine`,
+            },
+            {
+              title: "Récompenses",
+              value: 0,
+              icon: <Gift className="h-4 w-4 sm:h-5 sm:w-5" />,
+              subtitle: "0 disponibles",
+            },
+            // { title: "Objectif mensuel", value: "70%", icon: null, subtitle: "300 points restants" },
           ].map((item, i) => (
-            <Card key={i} className="shadow-sm hover:shadow-md border border-stroke rounded-lg">
+            <Card
+              key={i}
+              className="shadow-sm hover:shadow-md border border-stroke rounded-lg"
+            >
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-xs sm:text-sm font-medium text-gray-700">
                   {item.title}
@@ -478,10 +373,17 @@ export default function DashboardPage() {
                 {item.icon && item.icon}
               </CardHeader>
               <CardContent>
-                <div className="text-2xl sm:text-3xl font-bold">{item.value}</div>
-                <div className="text-xs sm:text-sm text-muted-foreground mt-1">{item.subtitle}</div>
+                <div className="text-2xl sm:text-3xl font-bold">
+                  {item.value}
+                </div>
+                <div className="text-xs sm:text-sm text-muted-foreground mt-1">
+                  {item.subtitle}
+                </div>
                 {i === 3 && (
-                  <Progress value={progressValue} className="mt-2 h-2 bg-gray-200 rounded-full" />
+                  <Progress
+                    value={progressValue}
+                    className="mt-2 h-2 bg-gray-200 rounded-full"
+                  />
                 )}
               </CardContent>
             </Card>
@@ -508,7 +410,11 @@ export default function DashboardPage() {
                     <XAxis dataKey="name" />
                     <YAxis />
                     <Tooltip />
-                    <Bar dataKey="points" fill="#5750F1" radius={[4, 4, 0, 0]} />
+                    <Bar
+                      dataKey="points"
+                      fill="#5750F1"
+                      radius={[4, 4, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -537,7 +443,10 @@ export default function DashboardPage() {
                       dataKey="value"
                     >
                       {categoryData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={COLORS[index % COLORS.length]}
+                        />
                       ))}
                     </Pie>
                     <Tooltip />
@@ -566,22 +475,42 @@ export default function DashboardPage() {
                   variant="outline"
                   size="lg"
                   className="h-auto py-3 px-4 sm:py-4 sm:px-6 justify-start gap-3 sm:gap-4"
-                  onClick={() => handleQuickAction('rewards')}
+                  onClick={() => handleQuickAction("rewards")}
                   disabled={isLoading.rewards}
                 >
                   <div className="p-2 sm:p-3 rounded-lg bg-primary/10">
                     <Gift className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
                   </div>
                   <div className="text-left">
-                    <div className="font-semibold text-sm sm:text-base">Échanger des points</div>
+                    <div className="font-semibold text-sm sm:text-base">
+                      Échanger des points
+                    </div>
                     <div className="text-xs sm:text-sm text-muted-foreground">
-                      {isLoading.rewards ? 'Chargement...' : 'Obtenez des récompenses'}
+                      {isLoading.rewards
+                        ? "Chargement..."
+                        : "Obtenez des récompenses"}
                     </div>
                   </div>
                   {isLoading.rewards && (
-                    <svg className="animate-spin ml-auto h-4 w-4 sm:h-5 sm:w-5 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    <svg
+                      className="animate-spin ml-auto h-4 w-4 sm:h-5 sm:w-5 text-primary"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      ></path>
                     </svg>
                   )}
                 </Button>
@@ -590,22 +519,42 @@ export default function DashboardPage() {
                   variant="outline"
                   size="lg"
                   className="h-auto py-3 px-4 sm:py-4 sm:px-6 justify-start gap-3 sm:gap-4"
-                  onClick={() => handleQuickAction('transactions')}
+                  onClick={() => handleQuickAction("transactions")}
                   disabled={isLoading.transactions}
                 >
                   <div className="p-2 sm:p-3 rounded-lg bg-primary/10">
                     <History className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
                   </div>
                   <div className="text-left">
-                    <div className="font-semibold text-sm sm:text-base">Voir l'historique</div>
+                    <div className="font-semibold text-sm sm:text-base">
+                      Voir l'historique
+                    </div>
                     <div className="text-xs sm:text-sm text-muted-foreground">
-                      {isLoading.transactions ? 'Chargement...' : 'Consultez vos transactions'}
+                      {isLoading.transactions
+                        ? "Chargement..."
+                        : "Consultez vos transactions"}
                     </div>
                   </div>
                   {isLoading.transactions && (
-                    <svg className="animate-spin ml-auto h-4 w-4 sm:h-5 sm:w-5 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    <svg
+                      className="animate-spin ml-auto h-4 w-4 sm:h-5 sm:w-5 text-primary"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      ></path>
                     </svg>
                   )}
                 </Button>

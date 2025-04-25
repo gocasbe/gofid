@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { CheckCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
+// import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Confetti from "react-confetti";
 import { useSearchParams } from "next/navigation";
@@ -37,19 +37,19 @@ function useWindowSize() {
 function ScanSuccessPage() {
   const searchParams = useSearchParams();
   const points = searchParams.get("points");
-  const router = useRouter();
+  //const router = useRouter();
   const { width, height } = useWindowSize();
   const [showConfetti, setShowConfetti] = useState(true);
   const [countdown, setCountdown] = useState(10);
 
   // Redirection automatique après 10 secondes
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      router.push("/dashboard");
-    }, 10000);
+  // useEffect(() => {
+  //   const timer = setTimeout(() => {
+  //     router.push("/dashboard");
+  //   }, 10000);
 
-    return () => clearTimeout(timer);
-  }, [router]);
+  //   return () => clearTimeout(timer);
+  // }, [router]);
 
   // Compte à rebours
   useEffect(() => {
