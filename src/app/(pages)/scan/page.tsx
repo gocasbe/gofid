@@ -37,9 +37,7 @@ interface InvoiceData {
 export default function InvoiceScanner() {
   useAutoLogin({ path: "/scan" });
 
-  // const { user, loading, error } = useUser();
   const cameraInputRef = useRef<HTMLInputElement>(null);
-
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [ocrText, setOcrText] = useState("");
@@ -102,7 +100,7 @@ export default function InvoiceScanner() {
         numero_tva: result.numero_TVA,
         montant: result.total_TTC,
         date_achat: result.date, //|| new Date().toISOString().split("T")[0], // Format YYYY-MM-DD
-        magasin_id: 2, // Exemple d'ID de magasin
+        magasin_id: 1, // Exemple d'ID de magasin
       };
 
       if (data.montant < 1) {
@@ -117,7 +115,7 @@ export default function InvoiceScanner() {
           headers: {
             Authorization: `Bearer ${token}`, // Ajout du token JWT dans les headers
             "Content-Type": "application/json",
-          },
+          }, 
         }
       );
      
