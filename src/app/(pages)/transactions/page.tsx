@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+//import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -49,7 +49,7 @@ export interface User {
 
 export default function TransactionsPage() {
   useAutoLogin({ path: "/transactions" });
-  const router = useRouter();
+  //const router = useRouter();
   const [filter, setFilter] = useState<
     "all" | "validated" | "pending" | "rejected"
   >("all");
@@ -125,6 +125,10 @@ export default function TransactionsPage() {
 
         // Mettre à jour l'état avec les données des transactions
         setTransactions(response.data.data);
+        // setPointsAwarded(response.data.pointsAwarded);
+       // const dataString = JSON.stringify(response.data.data);
+//router.push(`/transactions/detail?data=${encodeURIComponent(dataString)}`);
+
         console.log("Transactions :", response.data.data);
       } catch (err) {
         console.error(
@@ -264,7 +268,7 @@ export default function TransactionsPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => router.push(`/transactions/${tx.id}`)}
+                       // onClick={() => router.push(`/transactions/${tx.id}`)}
                       >
                         <ArrowRight className="h-4 w-4" />
                       </Button>

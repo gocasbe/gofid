@@ -1,61 +1,64 @@
 'use client';
 
-import { useState, useRef } from 'react';
-import Image from 'next/image';
-import { CameraIcon, EditIcon } from './component/icons';
-import { SocialAccounts as ImportedSocialAccounts } from './component/social-accounts'; // Ensure this component accepts the editMode prop
+//import { useState} from 'react'; 
+//import { useState, useRef } from 'react';
+//import Image from 'next/image';
+// import { CameraIcon, EditIcon } from './component/icons';
+
+//import { EditIcon } from './component/icons';
+//import { SocialAccounts as ImportedSocialAccounts } from './component/social-accounts'; // Ensure this component accepts the editMode prop
 //import { ClientSidebar } from '@/components/client/sidebar'; 
-import { Button } from '@/components/ui/button'; 
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { toast } from 'sonner';
+// import { Button } from '@/components/ui/button'; 
+// import { Input } from '@/components/ui/input';
+// import { Textarea } from '@/components/ui/textarea';
+// import { toast } from 'sonner';
 import useAutoLogin from "@/hooks/useAutoLogin";
 
 
 export default function ClientProfilePage() {
   useAutoLogin({ path: "/profile" });
-  const [data, setData] = useState({
-    name: 'John Doe',
-    email: 'john.doe@example.com',
-    phone: '+1 234 567 890',
-    profilePhoto: '/images/user/default-profile.png',
-    coverPhoto: '/images/user/default-cover.png',
-    bio: 'Développeur web passionné par les nouvelles technologies.',
-    location: 'Paris, France'
-  });
+  // //const [data] = useState({
+  //   name: 'John Doe',
+  //   email: 'john.doe@example.com',
+  //   phone: '+1 234 567 890',
+  //   profilePhoto: '/images/user/default-profile.png',
+  //   coverPhoto: '/images/user/default-cover.png',
+  //   bio: 'Développeur web passionné par les nouvelles technologies.',
+  //   location: 'Paris, France'
+  // });
 
-  const [editMode, setEditMode] = useState(false);
-  const profileInputRef = useRef<HTMLInputElement>(null);
-  const coverInputRef = useRef<HTMLInputElement>(null);
+  //const [editMode, setEditMode] = useState(false);
+  // const profileInputRef = useRef<HTMLInputElement>(null);
+  // const coverInputRef = useRef<HTMLInputElement>(null);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, type, files, value } = e.target as HTMLInputElement;
+  // const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  //   const { name, type, files, value } = e.target as HTMLInputElement;
 
-    if (type === 'file' && files) {
-      const file = files[0];
-      if (file) {
-        if (file.size > 2 * 1024 * 1024) {
-          toast.error('La taille de l\'image ne doit pas dépasser 2MB');
-          return;
-        }
-        return setData(prev => ({
-          ...prev,
-          [name]: URL.createObjectURL(file),
-        }));
-      }
-    }
+  //   if (type === 'file' && files) {
+  //     const file = files[0];
+  //     if (file) {
+  //       if (file.size > 2 * 1024 * 1024) {
+  //         toast.error('La taille de l\'image ne doit pas dépasser 2MB');
+  //         return;
+  //       }
+  //       return setData(prev => ({
+  //         ...prev,
+  //         [name]: URL.createObjectURL(file),
+  //       }));
+  //     }
+  //   }
     
-    setData(prev => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  //   setData(prev => ({
+  //     ...prev,
+  //     [name]: value,
+  //   }));
+  // };
 
-  const handleSave = () => {
-    // Ici vous ajouteriez la logique pour sauvegarder les données
-    toast.success('Profil mis à jour avec succès');
-    setEditMode(false);
-  };
+  // const handleSave = () => {
+  //   // Ici vous ajouteriez la logique pour sauvegarder les données
+  //   toast.success('Profil mis à jour avec succès');
+  //   setEditMode(false);
+  // };
 
   return (
       
@@ -63,7 +66,7 @@ export default function ClientProfilePage() {
         <div className="max-w-4xl mx-auto">
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-2xl font-bold text-gray-900">Mon Profil</h1>
-            {editMode ? (
+            {/* {editMode ? (
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setEditMode(false)}>
                   Annuler
@@ -77,21 +80,21 @@ export default function ClientProfilePage() {
                 <EditIcon className="h-4 w-4" />
                 Modifier le profil
               </Button>
-            )}
+            )} */}
           </div>
 
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             {/* Cover Photo */}
             <div className="relative h-48 bg-gradient-to-r from-blue-50 to-purple-50">
-              <Image
+              {/* <Image
                 src={data.coverPhoto}
                 alt="Photo de couverture"
                 fill
                 className="object-cover"
                 quality={80}
-              />
+              /> */}
               <div className="absolute inset-0 bg-black/20" />
-              <Button
+              {/* <Button
                 variant="secondary"
                 size="sm"
                 className="absolute bottom-4 right-4 gap-2"
@@ -108,11 +111,11 @@ export default function ClientProfilePage() {
                   accept="image/*"
                   title="Sélectionnez une photo de couverture"
                 />
-              </Button>
+              </Button> */}
             </div>
 
             {/* Profile Section */}
-            <div className="px-6 pb-8">
+            {/* <div className="px-6 pb-8">
               <div className="flex flex-col items-center -mt-16 relative">
                 <div className="relative group">
                   <Image
@@ -208,13 +211,13 @@ export default function ClientProfilePage() {
                   </div>
                 )}
               </div>
-            </div>
+            </div> */}
 
             {/* Social Accounts */}
-            <div className="border-t border-gray-200 px-6 py-4">
+            {/* <div className="border-t border-gray-200 px-6 py-4">
               <h3 className="font-medium text-gray-900 mb-3">Réseaux sociaux</h3>
               <ImportedSocialAccounts  />
-            </div>
+            </div> */}
           </div>
         </div>
       </main>

@@ -6,7 +6,7 @@ import {
   // Gift,
   History,
   User,
-  Bell,
+  // Bell,
   Settings,
   X,
   Menu,
@@ -22,7 +22,7 @@ const navItems = [
   { name: "Scanner", href: "/scan", icon: Scan },
   // { name: "Récompenses", href: "/rewards", icon: Gift },
   { name: "Transactions", href: "/transactions", icon: History },
-  { name: "Notifications", href: "/notifications", icon: Bell },
+ // { name: "Notifications", href: "/notifications", icon: Bell },
   { name: "Profil", href: "/profile", icon: User },
 ];
 const navItemsMobile = [
@@ -30,7 +30,7 @@ const navItemsMobile = [
   { name: "Scanner", href: "/scan", icon: Scan },
   // { name: "Récompenses", href: "/rewards", icon: Gift },
   { name: "Transactions", href: "/transactions", icon: History },
-  { name: "Notifications", href: "/notifications", icon: Bell },
+ // { name: "Notifications", href: "/notifications", icon: Bell },
   { name: "Profil", href: "/profile", icon: User },
   { name: "Paramètres", href: "/parametres", icon: Settings },
 ];

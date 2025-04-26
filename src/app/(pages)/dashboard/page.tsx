@@ -6,27 +6,27 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription,
+  // CardDescription,
 } from "@/components/ui/card";
-//import { Scan, Gift, History, Zap, Star } from "lucide-react";
-import { Scan, Gift, History, Star } from "lucide-react";
+// import { Scan, Gift, History, Zap, Star } from "lucide-react";
+import { Scan, Gift, History, Zap} from "lucide-react";
 import Link from "next/link";
 import { IconType } from "react-icons";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
-import { Badge } from "@/components/ui/badge";
+// import {
+//   BarChart,
+//   Bar,
+//   XAxis,
+//   YAxis,
+//   CartesianGrid,
+//   Tooltip,
+//   ResponsiveContainer,
+//   PieChart,
+//   Pie,
+//   Cell,
+// } from "recharts";
+//import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-//import { Progress } from "@/components/ui/progress";
+import { Progress } from "@/components/ui/progress";
 import { useRouter } from "next/navigation";
 import useAutoLogin from "@/hooks/useAutoLogin";
 import axios from "axios";
@@ -46,7 +46,7 @@ export interface User {
 interface ErrorPageProps {
   error: string | Error;
 }
-const COLORS = ["#5750F1", "#00C49F", "#FFBB28", "#FF8042"];
+// const COLORS = ["#5750F1", "#00C49F", "#FFBB28", "#FF8042"];
 
 function QuickAction({
   icon: Icon,
@@ -78,26 +78,26 @@ function QuickAction({
   );
 }
 
-const monthlyData = [
-  { name: "Jan", points: 120 },
-  { name: "Fév", points: 210 },
-  { name: "Mar", points: 180 },
-  { name: "Avr", points: 280 },
-  { name: "Mai", points: 190 },
-  { name: "Jun", points: 320 },
-];
+// const monthlyData = [
+//   { name: "Jan", points: 120 },
+//   { name: "Fév", points: 210 },
+//   { name: "Mar", points: 180 },
+//   { name: "Avr", points: 280 },
+//   { name: "Mai", points: 190 },
+//   { name: "Jun", points: 320 },
+// ];
 
-const categoryData = [
-  { name: "Alimentation", value: 35 },
-  { name: "Électronique", value: 25 },
-  { name: "Mode", value: 20 },
-  { name: "Autres", value: 20 },
-];
+// const categoryData = [
+//   { name: "Alimentation", value: 35 },
+//   { name: "Électronique", value: 25 },
+//   { name: "Mode", value: 20 },
+//   { name: "Autres", value: 20 },
+// ];
 
 export default function DashboardPage() {
   useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
-  //const [points, setPoints] = useState<number | null>(null);
-  //const [nbreTrans, setNbreTrans] = useState<number | null>(null);
+  const [points, setPoints] = useState<number | null>(null);
+  const [nbreTrans, setNbreTrans] = useState<number | null>(null);
   const router = useRouter();
   const [isLoading, setIsLoading] = useState({
     leaderboard: false,
@@ -105,7 +105,7 @@ export default function DashboardPage() {
     rewards: false,
     transactions: false,
   });
-  //const progressValue = points ? (points / 1000) * 100 : 0;
+  const progressValue = points ? (points / 1000) * 100 : 0;
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -165,7 +165,7 @@ export default function DashboardPage() {
           }
         );
         console.log("Nombre de transactions :", response.data.transactionCount);
-        //setNbreTrans(response.data.transactionCount);
+        setNbreTrans(response.data.transactionCount);
       } catch (error) {
         console.error(
           "Erreur lors de la récupération du nombre de transactions:",
@@ -184,7 +184,7 @@ export default function DashboardPage() {
           }
         );
         console.log("Points récupérés :", response.data.totalPoints);
-       // setPoints(response.data.totalPoints);
+        setPoints(response.data.totalPoints);
       } catch (error) {
         console.error("Erreur lors de la récupération des points:", error);
       }
@@ -266,12 +266,12 @@ if (!user) {
   //   }
   // }, [router]);
 
-  const handleLeaderboardClick = async () => {
-    setIsLoading((prev) => ({ ...prev, leaderboard: true }));
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsLoading((prev) => ({ ...prev, leaderboard: false }));
-    router.push("/leaderboard");
-  };
+  // const handleLeaderboardClick = async () => {
+  //   setIsLoading((prev) => ({ ...prev, leaderboard: true }));
+  //   await new Promise((resolve) => setTimeout(resolve, 1500));
+  //   setIsLoading((prev) => ({ ...prev, leaderboard: false }));
+  //   router.push("/leaderboard");
+  // };
 
   const handleQuickAction = async (action: string) => {
     setIsLoading((prev) => ({ ...prev, [action]: true }));
@@ -294,14 +294,14 @@ if (!user) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <Badge
+            {/* <Badge
               variant="outline"
               className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm"
             >
               <Star className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-500" /> Niveau
               Gold
-            </Badge>
-            <Button
+            </Badge> */}
+            {/* <Button
               variant="default"
               size="sm"
               className="px-3 sm:px-4 py-1 sm:py-2"
@@ -335,12 +335,12 @@ if (!user) {
               ) : (
                 "Voir le classement"
               )}
-            </Button>
+            </Button> */}
           </div>
         </div>
 
         {/* Stats Cards */}
-       {/* <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
+        <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
           {[
             {
               title: "Points accumulés",
@@ -390,13 +390,13 @@ if (!user) {
               </CardContent>
             </Card>
           ))}
-        </div> */}
+        </div>
 
         {/* Charts and Quick Actions */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
-          <div className="lg:col-span-2 space-y-4 sm:space-y-6 md:space-y-8">
+        {/* <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8"> */}
+          {/* <div className="lg:col-span-2 space-y-4 sm:space-y-6 md:space-y-8">
             {/* Bar Chart */}
-            <Card className="shadow-sm border border-stroke rounded-lg">
+            {/* <Card className="shadow-sm border border-stroke rounded-lg">
               <CardHeader>
                 <CardTitle className="text-sm sm:text-base font-semibold">
                   Vos points par mois
@@ -420,10 +420,10 @@ if (!user) {
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
-            </Card>
+            </Card> */}
 
             {/* Pie Chart */}
-            <Card className="shadow-sm border border-stroke rounded-lg">
+            {/* <Card className="shadow-sm border border-stroke rounded-lg">
               <CardHeader>
                 <CardTitle className="text-sm sm:text-base font-semibold">
                   Répartition par catégorie
@@ -456,8 +456,8 @@ if (!user) {
                 </ResponsiveContainer>
               </CardContent>
             </Card>
-          </div>
-
+          </div> 
+          
           {/* Quick Actions */}
           <div className="space-y-4 sm:space-y-6 md:space-y-8">
             <Card className="shadow-sm border border-stroke rounded-lg">
@@ -473,7 +473,7 @@ if (!user) {
                   href="/scan"
                 />
 
-                <Button
+                {/* <Button
                   variant="outline"
                   size="lg"
                   className="h-auto py-3 px-4 sm:py-4 sm:px-6 justify-start gap-3 sm:gap-4"
@@ -515,7 +515,7 @@ if (!user) {
                       ></path>
                     </svg>
                   )}
-                </Button>
+                </Button> */}
 
                 <Button
                   variant="outline"
@@ -564,7 +564,7 @@ if (!user) {
             </Card>
           </div>
         </div>
-      </div>
+      {/* </div> */}
     </main>
   );
 }
