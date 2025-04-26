@@ -106,7 +106,7 @@ export default function InvoiceScanner() {
       };
 
       if (data.montant < 1) {
-        toast.error("Le montant doit être supérieur ou égal à 1€.");
+        toast.error("Le montant doit être supérieur ou égal à 1€..");
         return;
       }
 
