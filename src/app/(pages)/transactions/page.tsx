@@ -50,8 +50,11 @@ export interface User {
 export default function TransactionsPage() {
   useAutoLogin({ path: "/transactions" });
   //const router = useRouter();
+  // const [filter, setFilter] = useState<
+  //   "all" | "validated" | "pending" | "rejected"
+  // >("all");
   const [filter, setFilter] = useState<
-    "all" | "validated" | "pending" | "rejected"
+    "all"
   >("all");
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [user, setUser] = useState<User | null>(null);
@@ -126,8 +129,8 @@ export default function TransactionsPage() {
         // Mettre à jour l'état avec les données des transactions
         setTransactions(response.data.data);
         // setPointsAwarded(response.data.pointsAwarded);
-       // const dataString = JSON.stringify(response.data.data);
-//router.push(`/transactions/detail?data=${encodeURIComponent(dataString)}`);
+        // const dataString = JSON.stringify(response.data.data);
+        //router.push(`/transactions/detail?data=${encodeURIComponent(dataString)}`);
 
         console.log("Transactions :", response.data.data);
       } catch (err) {
@@ -212,7 +215,7 @@ export default function TransactionsPage() {
               >
                 Toutes
               </Button>
-              <Button
+              {/* <Button
                 variant={filter === "validated" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setFilter("validated")}
@@ -232,7 +235,7 @@ export default function TransactionsPage() {
                 onClick={() => setFilter("rejected")}
               >
                 Rejetées
-              </Button>
+              </Button> */}
             </div>
           </div>
         </div>
@@ -268,7 +271,7 @@ export default function TransactionsPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                       // onClick={() => router.push(`/transactions/${tx.id}`)}
+                      // onClick={() => router.push(`/transactions/${tx.id}`)}
                       >
                         <ArrowRight className="h-4 w-4" />
                       </Button>

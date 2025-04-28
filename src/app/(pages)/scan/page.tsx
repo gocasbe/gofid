@@ -90,7 +90,7 @@ export default function InvoiceScanner() {
     try {
       const token = localStorage.getItem("authToken"); // Récupérer le token JWT
       if (!token) {
-       toast.error("Utilisateur non authentifié.");
+        toast.error("Utilisateur non authentifié.");
         return;
       }
 
@@ -115,15 +115,15 @@ export default function InvoiceScanner() {
           headers: {
             Authorization: `Bearer ${token}`, // Ajout du token JWT dans les headers
             "Content-Type": "application/json",
-          }, 
+          },
         }
       );
-     
-        console.log("Réponse du serveur :", response.data.pointsAwarded);
-        // setPointsAwarded(response.data.pointsAwarded);
-        router.push(`/scan/success?points=${response.data.pointsAwarded}`);
-      
-     toast.success("Facture soumise avec succès !");
+
+      console.log("Réponse du serveur :", response.data.pointsAwarded);
+      // setPointsAwarded(response.data.pointsAwarded);
+      router.push(`/scan/success?points=${response.data.pointsAwarded}`);
+
+      toast.success("Facture soumise avec succès !");
     } catch (error) {
       if (axios.isAxiosError(error) && error.response) {
         console.error("Erreur du serveur :", error.response.data);
@@ -171,6 +171,7 @@ export default function InvoiceScanner() {
       const parsedResult = cleanJsonResponse(json);
       console.log("Parsed result:", parsedResult);
       setResult(parsedResult);
+      postInvoice();
       setProgress(100);
     } catch (error) {
       console.error("Processing error:", error);
@@ -178,6 +179,7 @@ export default function InvoiceScanner() {
         error instanceof Error ? error.message : "Unknown error occurred"
       );
     } finally {
+
       setLoading(false);
       setTimeout(() => setProgress(0), 2000);
     }
@@ -381,7 +383,7 @@ export default function InvoiceScanner() {
             onClick={handleUpload}
             disabled={!image || loading2}
             className="flex-1 bg-blue-600 hover:bg-blue-700 text-white h-20 md:h-16"
-            // size="lg"
+          // size="lg"
           >
             {loading2 ? (
               <div className="flex items-center gap-2">
@@ -453,7 +455,7 @@ export default function InvoiceScanner() {
           </div>
         )}
 
-        {result && (
+        {/* {result && (
           <div className="space-y-6">
             <div className="bg-green-50 p-6 rounded-lg border border-green-200">
               <h2 className="font-semibold text-lg mb-4">Facture analysée</h2>
@@ -538,8 +540,8 @@ export default function InvoiceScanner() {
               </div>
             </div>
 
-            <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
-              <h2 className="font-semibold text-lg mb-4">Validation</h2>
+            {/* <div className="bg-blue-50 p-6 rounded-lg border border-blue-200"> */}
+        {/* <h2 className="font-semibold text-lg mb-4">Validation</h2>
               <div className="space-y-4">
                
                 <Button
@@ -557,10 +559,10 @@ export default function InvoiceScanner() {
                     
                   )}
                 </Button>
-              </div>
-            </div>
+              </div> */}
+        {/* </div> 
           </div>
-        )}
+        )} */}
       </div>
     </main>
   );
