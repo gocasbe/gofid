@@ -87,7 +87,7 @@ export default function NotificationsPage() {
     };
 
     return (
-            
+             
             <main className="flex-1 p-4 md:p-0 ml-0 ">
                 <div className="max-w-4xl mx-auto">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">

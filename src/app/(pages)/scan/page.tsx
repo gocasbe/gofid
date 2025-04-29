@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import Tesseract from "tesseract.js";
@@ -139,6 +139,12 @@ export default function InvoiceScanner() {
   };
   // postInvoice();
 
+useEffect(() => {
+  if (result) {
+    postInvoice();
+  }
+}, [result]);
+
 
   const handleUpload = async () => {
     if (!image) return;
@@ -171,7 +177,7 @@ export default function InvoiceScanner() {
       const parsedResult = cleanJsonResponse(json);
       console.log("Parsed result:", parsedResult);
       setResult(parsedResult);
-      postInvoice();
+      //postInvoice();
       setProgress(100);
     } catch (error) {
       console.error("Processing error:", error);
