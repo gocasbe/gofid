@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Bell, BellRing, CheckCircle2, Clock, XCircle, ArrowRight } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import useAutoLogin from "@/hooks/useAutoLogin";
+import useAutoLogin from "@/hooks/usecheckLogin";
 type Notification = {
     id: number;
     title: string;
@@ -50,6 +50,8 @@ const mockNotifications: Notification[] = [
         type: 'error'
     },
 ];
+
+
 
 const typeIcons = {
     success: <CheckCircle2 className="h-4 w-4" />,

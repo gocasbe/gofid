@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import axios from "axios";
-import useAutoLogin from "@/hooks/useAutoLogin";
+import useAutoLogin from "@/hooks/usecheckLogin";
 import { toast } from "sonner";
 
 interface InvoiceData {
@@ -35,12 +35,13 @@ interface InvoiceData {
 }
 
 export default function InvoiceScanner() {
+
   useAutoLogin({ path: "/scan" });
 
-  const cameraInputRef = useRef<HTMLInputElement>(null);
-  const [image, setImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [ocrText, setOcrText] = useState("");
+  const cameraInputRef = useRef<HTMLInputElement>(null);   
+  const [image, setImage] = useState<File | null>(null);   
+  const [imagePreview, setImagePreview] = useState<string | null>(null);   
+  const [ocrText, setOcrText] = useState("");   
   const [result, setResult] = useState<InvoiceData | null>(null);
   const [loading2, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);

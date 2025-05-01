@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { GearIcon, BellIcon, LockClosedIcon, GlobeIcon } from '@radix-ui/react-icons';
-import useAutoLogin from "@/hooks/useAutoLogin";
+import useAutoLogin from "@/hooks/usecheckLogin";
 export default function SettingsPage() {
   useAutoLogin({ path: "/parametres" });
   type Settings = {

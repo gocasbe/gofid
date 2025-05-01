@@ -28,7 +28,7 @@ import { IconType } from "react-icons";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useRouter } from "next/navigation";
-import useAutoLogin from "@/hooks/useAutoLogin";
+import useAutoLogin from "@/hooks/usecheckLogin";
 import axios from "axios";
 // types/User.ts
 export interface User {
@@ -46,8 +46,6 @@ export interface User {
 interface ErrorPageProps {
   error: string | Error;
 }
-// const COLORS = ["#5750F1", "#00C49F", "#FFBB28", "#FF8042"];
-
 function QuickAction({
   icon: Icon,
   title,
@@ -78,24 +76,10 @@ function QuickAction({
   );
 }
 
-// const monthlyData = [
-//   { name: "Jan", points: 120 },
-//   { name: "Fév", points: 210 },
-//   { name: "Mar", points: 180 },
-//   { name: "Avr", points: 280 },
-//   { name: "Mai", points: 190 },
-//   { name: "Jun", points: 320 },
-// ];
 
-// const categoryData = [
-//   { name: "Alimentation", value: 35 },
-//   { name: "Électronique", value: 25 },
-//   { name: "Mode", value: 20 },
-//   { name: "Autres", value: 20 },
-// ];
 
 export default function DashboardPage() {
-  useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
+ useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
   const [points, setPoints] = useState<number | null>(null);
   const [nbreTrans, setNbreTrans] = useState<number | null>(null);
   const router = useRouter();

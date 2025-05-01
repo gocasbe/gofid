@@ -5,7 +5,7 @@ import { useStore, useRewards, usePoints } from "@/store/use-store";
 
 import { Gift, Coffee, Percent, Utensils, Zap, BadgeCheck } from "lucide-react";
 import { toast } from "sonner";
-import useAutoLogin from "@/hooks/useAutoLogin";
+import useAutoLogin from "@/hooks/usecheckLogin";
 const rewardData = [
   { 
     id: 'reward_001',

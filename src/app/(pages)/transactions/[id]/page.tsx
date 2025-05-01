@@ -161,6 +161,10 @@
 //   );
 // }
 
+
+
+
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -170,7 +174,7 @@ import { CheckCircle } from "lucide-react";
 // import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Confetti from "react-confetti";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation" ;
 import CountUp from "react-countup";
 import { Suspense } from "react";
 // Hook useWindowSize intégré directement
