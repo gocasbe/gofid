@@ -3,13 +3,14 @@ import axios from 'axios';
 import { axiosConfig, User, UpdateUserInfoPayload, UpdatePasswordPayload } from '../types/types.interface';
 
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL = process.env.BACKEND_URL;
+
 
 export const useAllUsers = () => {
   return useQuery<User[]>({
     queryKey: ['users'],
     queryFn: async () => {
-      const res = await axios.get(`${API_URL}/users`, axiosConfig());
+      const res = await axios.get(`${API_URL}/api/users`, axiosConfig());
       return res.data;
     }
   });
@@ -19,18 +20,18 @@ export const useUserById = (id: string | undefined) => {
   return useQuery<User>({
     queryKey: ['user', id],
     queryFn: async () => {
-      const res = await axios.get(`${API_URL}/users/${id}`, axiosConfig());
+      const res = await axios.get(`${API_URL}/api/users/${id}`, axiosConfig());
       return res.data;
     },
     enabled: !!id
   });
 };
-
+  
 export const useUpdateUserInfo = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, userData }: UpdateUserInfoPayload) =>
-      axios.put(`${API_URL}/users/${id}/update-info`, userData, axiosConfig()),
+      axios.put(`${API_URL}/api/users/${id}/update-info`, userData, axiosConfig()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
     }
@@ -40,7 +41,7 @@ export const useUpdateUserInfo = () => {
 export const useUpdatePassword = () => {
   return useMutation({
     mutationFn: ({ id, passwordData }: UpdatePasswordPayload) =>
-      axios.put(`${API_URL}/users/${id}/password`, passwordData, axiosConfig())
+      axios.put(`${API_URL}/api/users/${id}/password`, passwordData, axiosConfig())
   });
 };
 
@@ -48,7 +49,7 @@ export const useUserTransactionCount = (id: string | undefined) => {
   return useQuery<number>({
     queryKey: ['user', id, 'transactions'],
     queryFn: async () => {
-      const res = await axios.get(`${API_URL}/users/${id}/number_transactions`, axiosConfig());
+      const res = await axios.get(`${API_URL}/api/users/${id}/number_transactions`, axiosConfig());
       return res.data;
     },
     enabled: !!id
@@ -59,7 +60,7 @@ export const useUserPoints = (id: string | undefined) => {
   return useQuery<number>({
     queryKey: ['user', id, 'points'],
     queryFn: async () => {
-      const res = await axios.get(`${API_URL}/users/${id}/points`, axiosConfig());
+      const res = await axios.get(`${API_URL}/api/users/${id}/points`, axiosConfig());
       return res.data;
     },
     enabled: !!id
@@ -79,7 +80,7 @@ export const useTransactionHistory = (id: string | undefined) => {
   return useQuery<TransactionHistoryItem[]>({
     queryKey: ['user', id, 'history'],
     queryFn: async () => {
-      const res = await axios.get(`${API_URL}/users/history/${id}`, axiosConfig());
+      const res = await axios.get(`${API_URL}/api/users/history/${id}`, axiosConfig());
       return res.data;
     },
     enabled: !!id

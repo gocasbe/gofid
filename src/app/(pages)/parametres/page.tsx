@@ -116,12 +116,12 @@ export default function SettingsPage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="fr">Français</SelectItem>
-                      <SelectItem value="en">English</SelectItem>
-                      <SelectItem value="es">Español</SelectItem>
+                      {/* <SelectItem value="en">English</SelectItem>
+                      <SelectItem value="es">Español</SelectItem> */}
                     </SelectContent>
                   </Select>
                 </div>
-                <div>
+                {/* <div>
                   <Label htmlFor="timezone">Fuseau horaire</Label>
                   <Select
                     value={settings.timezone}
@@ -136,7 +136,7 @@ export default function SettingsPage() {
                       <SelectItem value="Asia/Tokyo">Tokyo (UTC+9)</SelectItem>
                     </SelectContent>
                   </Select>
-                </div>
+                </div> */}
               </div>
             </SettingsSection>
 
@@ -227,12 +227,12 @@ export default function SettingsPage() {
                   >
                     Clair
                   </Button>
-                  <Button
+                  {/* <Button
                     variant={settings.appearance === 'dark' ? 'default' : 'outline'}
                     onClick={() => handleChange('appearance', 'dark')}
                   >
                     Sombre
-                  </Button>
+                  </Button> */}
                   <Button
                     variant={settings.appearance === 'system' ? 'default' : 'outline'}
                     onClick={() => handleChange('appearance', 'system')}

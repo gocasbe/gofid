@@ -6,129 +6,105 @@ import { CameraIcon, EditIcon } from './component/icons';
 import { SocialAccounts as ImportedSocialAccounts } from './component/social-accounts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-// import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { useUpdateUserInfo } from '@/services/user.api';
 import { User } from '@/types/types.interface';
 import axios from 'axios';
 
 export default function ClientProfilePage() {
-
-
-
-
   const [editMode, setEditMode] = useState(false);
   const [data, setData] = useState<User | null>({} as User | null);
+  const [profilePreview, setProfilePreview] = useState<string>('');
+  const [profileFile, setProfileFile] = useState<File | null>(null);
+
   const profileInputRef = useRef<HTMLInputElement>(null);
-  const coverInputRef = useRef<HTMLInputElement>(null);
+
+  // Récupération des données utilisateur à l'ouverture de la page
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        // Récupérer le token JWT depuis le localStorage ou un cookie
-        const token = localStorage.getItem("authToken"); // Ou utilisez un cookie si nécessaire
+        const token = localStorage.getItem('authToken');
+        if (!token) throw new Error('Token non disponible');
 
-        if (!token) {
-          throw new Error("Token non disponible");
-        }
+        const response = await axios.get(`${process.env.BACKEND_URL}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
-        // Effectuer la requête GET vers /api/auth/me
-        const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/auth/me`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`, // Ajouter le token dans les en-têtes
-            },
-          }
-        );
-
-        // Mettre à jour l'état avec les données utilisateur
         setData(response.data?.user);
-        localStorage.setItem("userId", response.data?.id);
-        console.log("Informations utilisateur :", response.data?.user);
+        setProfilePreview(response.data?.user?.photo_profil || '');
+        localStorage.setItem('userId', response.data?.id);
       } catch (err) {
-        console.error(
-          "Erreur lors de la récupération des informations utilisateur:",
-          err
-        );
-        if (typeof err === "object" && err !== null && "response" in err) {
-          const errorWithResponse = err as {
-            response?: { data?: { message?: string } };
-          };
-          setError(
-            errorWithResponse.response?.data?.message || "Erreur inconnue"
-          );
-        } else {
-          setError("Erreur inconnue");
-        }
+        console.error('Erreur lors de la récupération des informations utilisateur:', err);
+        setError('Impossible de récupérer les données utilisateur.');
       }
     };
 
     fetchUser();
   }, []);
 
-
-  // ================================= Queries ==========================================================
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { mutate: updateUserInfo, isPending, isSuccess } = useUpdateUserInfo();
 
-  const handleSave = () => {
-    updateUserInfo(                     
-    
-      { id: data?.id?.toString() || '', userData: { nom: data?.nom, prenom: data?.prenom, email: data?.email, telephone: data?.telephone, photo_profil: data?.photo_profil } },
+  // Sauvegarde du profil avec upload si l’image est changée
+  const handleSave = async () => {
+    let uploadedUrl = data?.photo_profil;
+
+    if (profileFile) {
+      const formData = new FormData();
+      formData.append('file', profileFile);
+
+      try {
+        const uploadRes = await axios.post(`${process.env.BACKEND_URL}/api/upload/post`, formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+
+        uploadedUrl = uploadRes.data.url; // URL publique Drive
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      } catch (uploadErr) {
+        toast.error("Erreur lors du téléversement de l'image");
+        return;
+      }
+    }
+    updateUserInfo(
+      {
+        id: typeof data?.id === 'string' ? parseInt(data.id, 10) : data?.id || 0,
+        userData: {
+          nom: data?.nom,
+          prenom: data?.prenom,
+          telephone: data?.telephone,
+          photo_profil: uploadedUrl,
+        },
+      },
       {
         onSuccess: () => {
-          console.log('Données mises à jour avec succès !');
           toast.success('Profil mis à jour avec succès');
           setEditMode(false);
+          setProfileFile(null);
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         onError: (error: any) => {
           console.error('Erreur lors de la mise à jour :', error);
-        }
+          toast.error("Erreur lors de la mise à jour du profil.");
+        },
       }
     );
   };
-  //=================================================================================================
 
+  // Gestion du changement d’image ou de texte
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, type, files } = e.target;
 
-
-  // useEffect(() => {
-  //   if (user) {
-  //     setData({
-  //       nom: user.nom,
-  //       prenom: user.prenom,
-  //       email: user.email,
-  //       telephone: user.telephone,
-  //       type_utilisateur: user.type_utilisateur,
-  //       actif: user.actif,
-  //       createdAt: user.createdAt,
-  //       updatedAt: user.updatedAt,
-  //       profilePhoto: user.photo_profil || '/default-profile.png'
-  //     });
-  //   }
-  // }, [user]);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, type, value } = e.target as HTMLInputElement | HTMLTextAreaElement;
-
-    if (type === 'file') {
-      const input = e.target as HTMLInputElement;
-      const files = input.files;
-      if (files) {
-        const file = files[0];
-        if (file) {
-          if (file.size > 2 * 1024 * 1024) {
-            toast.error('La taille de l\'image ne doit pas dépasser 2MB');
-            return;
-          }
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          setData((prev: any) => ({
-            ...prev,
-            [name]: URL.createObjectURL(file),
-          }));
-        }
+    if (type === 'file' && files?.[0]) {
+      const file = files[0];
+      if (file.size > 2 * 1024 * 1024) {
+        toast.error("L'image dépasse 2 Mo");
+        return;
       }
+
+      setProfileFile(file);
+      setProfilePreview(URL.createObjectURL(file));
     } else {
+      const value = e.target.value;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       setData((prev: any) => ({
         ...prev,
@@ -137,19 +113,18 @@ export default function ClientProfilePage() {
     }
   };
 
-
-
-  // if (loading) return <p>Chargement...</p>;
-
   return (
     <main className="flex-1 ml-0 p-0">
       <div className="max-w-4xl mx-auto">
+        {/* En-tête avec titre et bouton modifier */}
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold text-gray-900">Mon Profil</h1>
           {editMode ? (
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setEditMode(false)}>Annuler</Button>
-              <Button onClick={handleSave}>Enregistrer</Button>
+              <Button onClick={handleSave} disabled={isPending}>
+                {isPending ? 'Sauvegarde...' : 'Enregistrer'}
+              </Button>
             </div>
           ) : (
             <Button onClick={() => setEditMode(true)} className="gap-2">
@@ -159,110 +134,77 @@ export default function ClientProfilePage() {
           )}
         </div>
 
+        {/* Carte principale */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          {/* Couverture */}
-          <div className="relative h-48 bg-gradient-to-r from-blue-50 to-purple-50">
-            {data?.photo_profil && (
-              <Image
-                src={data?.photo_profil}
-                alt="Photo de couverture"
-                fill
-                className="object-cover"
-              />
-            )}
-            <div className="absolute inset-0 bg-black/20" />
-            <Button
-              variant="secondary"
-              size="sm"
-              className="absolute bottom-4 right-4 gap-2"
-              onClick={() => coverInputRef.current?.click()}
-            >
-              <CameraIcon className="h-4 w-4" />
-              Modifier
-              <input
-                type="file"
-                name="coverPhoto"
-                ref={coverInputRef}
-                className="hidden"
-                onChange={handleChange}
-                accept="image/*"
-              />
-            </Button>
-          </div>
 
-          {/* Profil */}
-          <div className="px-6 pb-8">
-            <div className="flex flex-col items-center -mt-16 relative">
+          {/* Couverture avec dégradé */}
+          <div className="h-40 w-full bg-gradient-to-r from-blue-600 to-purple-500 relative">
+            {/* Photo de profil centrée */}
+            <div className="absolute -bottom-16 left-1/2 transform -translate-x-1/2">
               <div className="relative group">
                 <Image
-                  src={data?.photo_profil || '/default-profile.png'}
+                  src={profilePreview || '/images/default-profile.png'}
                   width={128}
                   height={128}
-                  className="rounded-full border-4 border-white shadow-lg"
+                  className="rounded-full border-4 border-white shadow-lg object-cover"
                   alt="Photo de profil"
                 />
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  className="absolute bottom-0 right-0 rounded-full w-10 h-10"
-                  onClick={() => profileInputRef.current?.click()}
-                >
-                  <CameraIcon className="h-5 w-5" />
-                  <input
-                    type="file"
-                    name="profilePhoto"
-                    ref={profileInputRef}
-                    className="hidden"
-                    onChange={handleChange}
-                    accept="image/*"
-                  />
-                </Button>
+                {editMode && (
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    className="absolute bottom-0 right-0 rounded-full w-10 h-10"
+                    onClick={() => profileInputRef.current?.click()}
+                  >
+                    <CameraIcon className="h-5 w-5" />
+                    <input
+                      type="file"
+                      name="profilePhoto"
+                      ref={profileInputRef}
+                      className="hidden"
+                      onChange={handleChange}
+                      accept="image/*"
+                    />
+                  </Button>
+                )}
               </div>
+            </div>
+          </div>
 
-              {editMode ? (
-                <div className="w-full mt-6 space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">Prénom</label>
-                      <Input name="prenom" value={data?.prenom} onChange={handleChange} />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">Nom</label>
-                      <Input name="nom" value={data?.nom} onChange={handleChange} />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">Email</label>
-                      <Input name="email" type="email" value={data?.email} onChange={handleChange} />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">Téléphone</label>
-                      <Input name="telephone" value={data?.telephone} onChange={handleChange} />
-                    </div>
-                  </div>
-                  {/* <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">Localisation</label>
-                    <Input name="location" value={data?.location} onChange={handleChange} />
+          {/* Infos utilisateur */}
+          <div className="px-6 pt-20 pb-8">
+            {editMode ? (
+              <div className="w-full mt-6 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">Prénom</label>
+                    <Input name="prenom" value={data?.prenom || ''} onChange={handleChange} />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">Bio</label>
-                    <Textarea name="bio" value={data?.bio} onChange={handleChange} rows={3} />
-                  </div> */}
-                </div>
-              ) : (
-                <div className="text-center mt-4">
-                  <h2 className="text-xl font-bold text-gray-900">{`${data?.prenom} ${data?.nom}`}</h2>
-                  {/* 
-                   */}
-                  <div className="flex flex-wrap justify-center gap-4 mt-3 text-sm text-gray-500">
-                    <span>{data?.email}</span>
-                    <span>{data?.telephone}</span>
-                    {/* <span>{data?.}</span> */}
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">Nom</label>
+                    <Input name="nom" value={data?.nom || ''} onChange={handleChange} />
                   </div>
                 </div>
-              )}
-            </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">Email</label>
+                    <Input disabled name="email" type="email" value={data?.email || ''} />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">Téléphone</label>
+                    <Input name="telephone" value={data?.telephone || ''} onChange={handleChange} />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center mt-4">
+                <h2 className="text-xl font-bold text-gray-900">{`${data?.prenom} ${data?.nom}`}</h2>
+                <div className="flex flex-wrap justify-center gap-4 mt-3 text-sm text-gray-500">
+                  <span>{data?.email}</span>
+                  <span>{data?.telephone}</span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Réseaux sociaux */}
@@ -275,8 +217,8 @@ export default function ClientProfilePage() {
     </main>
   );
 }
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function setError(_arg0: string) {
-  throw new Error('Function not implemented.');
-}
 
+// Gestion des erreurs de chargement utilisateur
+function setError(_arg0: string) {
+  console.error(_arg0);
+}

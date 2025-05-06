@@ -3,7 +3,7 @@
 //const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const axiosConfig = () => {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('AuthToken') : null;
+  const token = typeof window !== 'undefined' ? localStorage.getItem('authToken') : null;
   return {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -252,7 +252,7 @@ export type InvoiceStatus = 'EN_ATTENTE' | 'VALIDEE' | 'ANNULEE';
 export type StoreStatus = 'ACTIF' | 'INACTIF' | 'EN_ATTENTE';
 
 export interface UpdateUserInfoPayload {
-  id: string;
+  id: number;
   userData: Partial<User>;
 }
 

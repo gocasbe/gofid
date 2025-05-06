@@ -82,66 +82,10 @@ export default function InvoiceScanner() {
     }
   };
 
-  const postInvoice = async () => {
-    if (!result) {
-      toast.error("Aucune donnée extraite pour soumettre la facture.");
-      return;
-    }
 
-    try {
-      const token = localStorage.getItem("authToken"); // Récupérer le token JWT
-      if (!token) {
-        toast.error("Utilisateur non authentifié.");
-        return;
-      }
-
-      // Compléter les données avec les informations extraites de `result`
-      const data = {
-        code_facture: Math.floor(10000000 + Math.random() * 90000000), // Génère un numéro random à 8 chiffres
-        numero_tva: result.numero_TVA,
-        montant: result.total_TTC,
-        date_achat: result.date, //|| new Date().toISOString().split("T")[0], // Format YYYY-MM-DD
-        magasin_id: 2, // Exemple d'ID de magasin
-      };
-
-      if (data.montant < 1) {
-        toast.error("Le montant doit être supérieur ou égal à 1€..");
-        return;
-      }
-
-      const response = await axios.post(
-        `${url}/api/invoices/scan`,
-        data,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`, // Ajout du token JWT dans les headers
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      console.log("Réponse du serveur :", response.data.pointsAwarded);
-      // setPointsAwarded(response.data.pointsAwarded);
-      router.push(`/scan/success?points=${response.data.pointsAwarded}`);
-
-      toast.success("Facture soumise avec succès !");
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response) {
-        console.error("Erreur du serveur :", error.response.data);
-        toast.error(`Erreur : ${error.response.data.message}`);
-      } else if (error instanceof Error) {
-        console.error("Erreur réseau ou autre :", error.message);
-        toast.error("Erreur réseau ou autre.");
-      } else {
-        console.error("Erreur inconnue :", error);
-        toast.error("Erreur inconnue.");
-      }
-    }
-  };
-  // postInvoice();
 
 useEffect(() => {
-  if (result) {
+  if (result != null) {
     postInvoice();
   }
 }, [result]);
@@ -298,7 +242,63 @@ useEffect(() => {
   //     setLoading(false);
   //   }
   // };
+  const postInvoice = async () => {
+    if (!result) {
+      toast.error("Aucune donnée extraite pour soumettre la facture.");
+      return;
+    }
 
+    try {
+      const token = localStorage.getItem("authToken"); // Récupérer le token JWT
+      if (!token) {
+        toast.error("Utilisateur non authentifié.");
+        return;
+      }
+
+      // Compléter les données avec les informations extraites de `result`
+      const data = {
+        code_facture: Math.floor(10000000 + Math.random() * 90000000), // Génère un numéro random à 8 chiffres
+        numero_tva: result.numero_TVA,
+        montant: result.total_TTC,
+        date_achat: result.date, //|| new Date().toISOString().split("T")[0], // Format YYYY-MM-DD
+        magasin_id: 1, // Exemple d'ID de magasin
+      };
+
+      if (data.montant < 1) {
+        toast.error("Le montant doit être supérieur ou égal à 1€..");
+        return;
+      }
+
+      const response = await axios.post(
+        `${url}/api/invoices/scan`,
+        data,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`, // Ajout du token JWT dans les headers
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      console.log("Réponse du serveur :", response.data.pointsAwarded);
+      // setPointsAwarded(response.data.pointsAwarded);
+      router.push(`/scan/success?points=${response.data.pointsAwarded}`);
+
+      toast.success("Facture soumise avec succès !");
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response) {
+        console.error("Erreur du serveur :", error.response.data);
+        toast.error(`Erreur : ${error.response.data.message}`);
+      } else if (error instanceof Error) {
+        console.error("Erreur réseau ou autre :", error.message);
+        toast.error("Erreur réseau ou autre.");
+      } else {
+        console.error("Erreur inconnue :", error);
+        toast.error("Erreur inconnue.");
+      }
+    }
+  };
+  // postInvoice();
   return (
     <main className="max-w-2xl mx-auto p-4 space-y-6">
       <h1 className="text-3xl font-bold text-center mb-8">
@@ -389,12 +389,12 @@ useEffect(() => {
           <Button
             onClick={handleUpload}
             disabled={!image || loading2}
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white h-20 md:h-16"
+            className="flex bg-blue-600 hover:bg-blue-700 text-white items-center gap-2 sm:hidden md:h-16 h-16"
           // size="lg"
           >
             {loading2 ? (
               <div className="flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-10 h-10 animate-spin" />
                 Veuillez patienter ...
               </div>
             ) : (
