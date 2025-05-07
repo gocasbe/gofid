@@ -367,11 +367,12 @@ useEffect(() => {
           }}
         />
 
-        <div className="flex flex-col sm:flex-row gap-4 w-full">
+        <div className="flex flex-col  w-full gap-2 md:gap-4">
+          
           <Button
             variant="outline"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 md:h-16 h-16"
+            className="flex items-center gap-2 md:h-16 sm:h-12 w-full"
           >
             <Upload className="w-4 h-4" />
             Importer une image
@@ -380,7 +381,7 @@ useEffect(() => {
           <Button
             variant="default"
             onClick={() => cameraInputRef.current?.click()}
-            className="flex items-center gap-2 sm:hidden md:h-16 h-16"
+            className="flex items-center gap-2 hhidden md:h-16 sm:h-12 w-full"
           >
             <Scan className="w-4 h-4" />
             Utiliser la caméra
@@ -389,7 +390,7 @@ useEffect(() => {
           <Button
             onClick={handleUpload}
             disabled={!image || loading2}
-            className="flex bg-blue-600 hover:bg-blue-700 text-white items-center gap-2 sm:hidden md:h-16 h-16"
+            className="flex bg-blue-600 hover:bg-blue-700 text-white items-center gap-2 hhidden md:h-16 sm:h-12 w-full"
           // size="lg"
           >
             {loading2 ? (

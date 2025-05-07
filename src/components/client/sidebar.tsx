@@ -17,7 +17,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { GofidLogoLongLigth, GofidLogoShortLigth } from "../Gofid-logo";
-
+import { useAuth } from "@/services/auth.apis";
 const navItems = [
   { name: "Tableau de bord", href: "/dashboard", icon: Home },
   { name: "Scanner", href: "/scan", icon: Scan },
@@ -34,6 +34,14 @@ const navItemsMobile = [
 ];
 
 export function ClientSidebar() {
+
+// Utiliser le hook useAuth pour récupérer les informations de l'utilisateur
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const { mutate, data, isPending, isError } = useAuth();
+
+ useEffect(() => {
+    mutate(); // déclenche la requête quand le composant est monté
+  }, []);
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -54,6 +62,8 @@ export function ClientSidebar() {
     // Nettoyer le listener
     return () => window.removeEventListener('resize', checkScreenSize);
   }, []);
+
+
 
   return (
     <>
@@ -77,18 +87,20 @@ export function ClientSidebar() {
         
         <div className="flex items-center space-x-2">
           <div className="relative flex items-center bg-gray-100 rounded-full h-10 w-10">
-            <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full p-0">
+            <Button onClick={()=>{setIsOpen(true)}} variant="ghost" size="icon" className="h-10 w-10 rounded-full p-0">
               <Search className="h-5 w-5 text-gray-500" />
             </Button>
           </div>
-          
+            <Link href="/notifications">
           <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full p-0">
             <Bell className="h-5 w-5" />
-          </Button>
+          </Button></Link>
           
-          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full p-0">
-            <User className="h-5 w-5" />
-          </Button>
+            <Link href="/profile">
+            <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full p-0">
+              <User className="h-5 w-5" />
+            </Button>
+            </Link>
         </div>
       </header>
 
@@ -196,7 +208,14 @@ export function ClientSidebar() {
                 </div>
                 <div>
                   <p className="font-medium text-sm">Utilisateur</p>
-                  <p className="text-xs text-gray-500">utilisateur@example.com</p>
+                  {isPending && <p className="text-xs text-gray-500">Chargement...</p>}
+                  {isError && <p className="text-xs text-red-500">Erreur de chargement</p>}
+                  {!isPending && !isError && (
+                    <p className="text-xs text-gray-500">
+                      {data?.data?.user?.email || "Email non disponible"}
+                    </p>
+                  )}
+                  {/* <p className="text-xs text-gray-500">utilisateur@example.com</p> */}
                 </div>
               </div>
             </div>

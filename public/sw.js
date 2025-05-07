@@ -1,1 +1,101 @@
-if(!self.define){let e,s={};const a=(a,t)=>(a=new URL(a+".js",t).href,s[a]||new Promise((s=>{if("document"in self){const e=document.createElement("script");e.src=a,e.onload=s,document.head.appendChild(e)}else e=a,importScripts(a),s()})).then((()=>{let e=s[a];if(!e)throw new Error(`Module ${a} didn’t register its module`);return e})));self.define=(t,i)=>{const n=e||("document"in self?document.currentScript.src:"")||location.href;if(s[n])return;let r={};const c=e=>a(e,n),u={module:{uri:n},exports:r,require:c};s[n]=Promise.all(t.map((e=>u[e]||c(e)))).then((e=>(i(...e),r)))}}define(["./workbox-4754cb34"],(function(e){"use strict";importScripts(),self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"/_next/app-build-manifest.json",revision:"fd653a8976ccaa9e4ceb7093a8dc3227"},{url:"/_next/static/2akrlNEOCJuWLOEGFt90r/_buildManifest.js",revision:"c155cce658e53418dec34664328b51ac"},{url:"/_next/static/2akrlNEOCJuWLOEGFt90r/_ssgManifest.js",revision:"b6652df95db52feb4daf4eca35380933"},{url:"/_next/static/chunks/0e5ce63c-ec327660746281be.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/117-cd62ebb94245fd7f.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/145-341a23cf8abb9837.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/155-77035a41e7815687.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/262-d8ccc350f5713a4b.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/341-1175acd879537c37.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/438-936b8a2762b492b7.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/464-c1854185773ee448.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/479-b53efa92ecfb5948.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/569-fba94dcba7175a8f.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/648-7f33aa40c31597de.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/690-7a2eb35804e67888.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/693-434a7d384f6cd0e7.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/90-c27fbfe5a96783dd.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/95-09ea6fb6da4f8178.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/967-e6436fb7931731b8.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/99-2007d3f59dff471f.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(auth)/layout-d6d747acae36369d.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(auth)/login/page-d726737c2aa354d7.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(auth)/register/page-0e9104cbd47669ab.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/dashboard/page-caec48d1042d4c95.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/layout-55626200d6a0281c.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/logout/page-0f326d3f310613c7.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/notifications/%5Bid%5D/page-2e11ae8c16271511.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/notifications/page-b316f30c7c743597.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/parametres/page-58d73cd5cbc427f0.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/profile/page-07d3df567dbb221a.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/rewards/history/page-b261e9b46d6c05f7.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/rewards/page-5577e86dad0211b7.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/scan/page-52307dbdbe8fac1b.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/scan/success/page-59f2b1172997ab7d.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/transactions/%5Bid%5D/page-1b71bd89c5795439.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/(pages)/transactions/page-ea136b97cf9b79c7.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/_not-found/page-c4c6c93d2a42eec3.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/layout-74197d73c24fb830.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/app/page-1abdc0bd4cbe7d48.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/fd9d1056-1023ea6cdb49bbc3.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/framework-f66176bb897dc684.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/main-a010af81c115e16b.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/main-app-b0753258ab7dd7b9.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/pages/_app-72b849fbd24ac258.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/pages/_error-7ba65e1336b92748.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/chunks/polyfills-42372ed130431b0a.js",revision:"846118c33b2c0e922d7b3a7676f81f6f"},{url:"/_next/static/chunks/webpack-b70443c2f233f440.js",revision:"2akrlNEOCJuWLOEGFt90r"},{url:"/_next/static/css/13b8e6213be16d1d.css",revision:"13b8e6213be16d1d"},{url:"/_next/static/css/b3702cef203eef6d.css",revision:"b3702cef203eef6d"},{url:"/_next/static/media/cc27cf3ff100ea21-s.p.ttf",revision:"0a77e23a8fdbe6caefd53cb04c26fabc"},{url:"/file.svg",revision:"d09f95206c3fa0bb9bd9fefabfd0ea71"},{url:"/globe.svg",revision:"2aaafa6a49b6563925fe440891e32717"},{url:"/images/Linkd.svg",revision:"06be259998b61dcb3214ac0aeb08c7a7"},{url:"/images/default-profile.png",revision:"2d7e0945e2671280efb9c4b00934acc0"},{url:"/images/git.png",revision:"696586cb9a71d115bbd05b4f980ba48c"},{url:"/images/linkedin.png",revision:"c9dc3c1cec6bbe6afbcc9d4cb120ed9a"},{url:"/images/logo copy.svg",revision:"f087fda39091a3709ed1571c48e788cc"},{url:"/images/logo.png",revision:"62b4cbe1943119d4759b223bedede8df"},{url:"/images/logo.svg",revision:"f6e6f321d2e21dd17d075af9ca7ac21c"},{url:"/images/mail.svg",revision:"98b62ec001d939545e5c9abbcbfcd1bf"},{url:"/images/png2svg.zip",revision:"3e719d645b307f944085c6848dd7b82b"},{url:"/images/png2svg/Group 3.svg",revision:"c3a1194f3394d9d7ead92a301c016214"},{url:"/images/user/default-cover.png",revision:"4dc27e4394c3f5ed20af2905b7f0385e"},{url:"/images/user/default-profile.png",revision:"4028cf163f8c9c80001b343c8704e42b"},{url:"/manifest.json",revision:"0dedc64380f4666c53a004c367718ac1"},{url:"/next.svg",revision:"8e061864f388b47f33a1c3780831193e"},{url:"/vercel.svg",revision:"c0af2f507b369b085b35ef4bbe3bcf1e"},{url:"/window.svg",revision:"a2760511c65806022ad20adf74370ff3"}],{ignoreURLParametersMatching:[]}),e.cleanupOutdatedCaches(),e.registerRoute("/",new e.NetworkFirst({cacheName:"start-url",plugins:[{cacheWillUpdate:async({request:e,response:s,event:a,state:t})=>s&&"opaqueredirect"===s.type?new Response(s.body,{status:200,statusText:"OK",headers:s.headers}):s}]}),"GET"),e.registerRoute(/^https:\/\/fonts\.(?:gstatic)\.com\/.*/i,new e.CacheFirst({cacheName:"google-fonts-webfonts",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:31536e3})]}),"GET"),e.registerRoute(/^https:\/\/fonts\.(?:googleapis)\.com\/.*/i,new e.StaleWhileRevalidate({cacheName:"google-fonts-stylesheets",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:604800})]}),"GET"),e.registerRoute(/\.(?:eot|otf|ttc|ttf|woff|woff2|font.css)$/i,new e.StaleWhileRevalidate({cacheName:"static-font-assets",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:604800})]}),"GET"),e.registerRoute(/\.(?:jpg|jpeg|gif|png|svg|ico|webp)$/i,new e.StaleWhileRevalidate({cacheName:"static-image-assets",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\/_next\/image\?url=.+$/i,new e.StaleWhileRevalidate({cacheName:"next-image",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:mp3|wav|ogg)$/i,new e.CacheFirst({cacheName:"static-audio-assets",plugins:[new e.RangeRequestsPlugin,new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:mp4)$/i,new e.CacheFirst({cacheName:"static-video-assets",plugins:[new e.RangeRequestsPlugin,new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:js)$/i,new e.StaleWhileRevalidate({cacheName:"static-js-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:css|less)$/i,new e.StaleWhileRevalidate({cacheName:"static-style-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\/_next\/data\/.+\/.+\.json$/i,new e.StaleWhileRevalidate({cacheName:"next-data",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:json|xml|csv)$/i,new e.NetworkFirst({cacheName:"static-data-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute((({url:e})=>{if(!(self.origin===e.origin))return!1;const s=e.pathname;return!s.startsWith("/api/auth/")&&!!s.startsWith("/api/")}),new e.NetworkFirst({cacheName:"apis",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:16,maxAgeSeconds:86400})]}),"GET"),e.registerRoute((({url:e})=>{if(!(self.origin===e.origin))return!1;return!e.pathname.startsWith("/api/")}),new e.NetworkFirst({cacheName:"others",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute((({url:e})=>!(self.origin===e.origin)),new e.NetworkFirst({cacheName:"cross-origin",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:3600})]}),"GET")}));
+/**
+ * Copyright 2018 Google Inc. All Rights Reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// If the loader is already loaded, just stop.
+if (!self.define) {
+  let registry = {};
+
+  // Used for `eval` and `importScripts` where we can't get script URL by other means.
+  // In both cases, it's safe to use a global var because those functions are synchronous.
+  let nextDefineUri;
+
+  const singleRequire = (uri, parentUri) => {
+    uri = new URL(uri + ".js", parentUri).href;
+    return registry[uri] || (
+      
+        new Promise(resolve => {
+          if ("document" in self) {
+            const script = document.createElement("script");
+            script.src = uri;
+            script.onload = resolve;
+            document.head.appendChild(script);
+          } else {
+            nextDefineUri = uri;
+            importScripts(uri);
+            resolve();
+          }
+        })
+      
+      .then(() => {
+        let promise = registry[uri];
+        if (!promise) {
+          throw new Error(`Module ${uri} didn’t register its module`);
+        }
+        return promise;
+      })
+    );
+  };
+
+  self.define = (depsNames, factory) => {
+    const uri = nextDefineUri || ("document" in self ? document.currentScript.src : "") || location.href;
+    if (registry[uri]) {
+      // Module is already loading or loaded.
+      return;
+    }
+    let exports = {};
+    const require = depUri => singleRequire(depUri, uri);
+    const specialDeps = {
+      module: { uri },
+      exports,
+      require
+    };
+    registry[uri] = Promise.all(depsNames.map(
+      depName => specialDeps[depName] || require(depName)
+    )).then(deps => {
+      factory(...deps);
+      return exports;
+    });
+  };
+}
+define(['./workbox-e43f5367'], (function (workbox) { 'use strict';
+
+  importScripts();
+  self.skipWaiting();
+  workbox.clientsClaim();
+  workbox.registerRoute("/", new workbox.NetworkFirst({
+    "cacheName": "start-url",
+    plugins: [{
+      cacheWillUpdate: async ({
+        request,
+        response,
+        event,
+        state
+      }) => {
+        if (response && response.type === 'opaqueredirect') {
+          return new Response(response.body, {
+            status: 200,
+            statusText: 'OK',
+            headers: response.headers
+          });
+        }
+        return response;
+      }
+    }]
+  }), 'GET');
+  workbox.registerRoute(/.*/i, new workbox.NetworkOnly({
+    "cacheName": "dev",
+    plugins: []
+  }), 'GET');
+
+}));
+//# sourceMappingURL=sw.js.map
