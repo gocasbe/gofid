@@ -233,17 +233,71 @@ export interface PaginatedResponse<T> {
 }
 
 
+// export interface Notification {
+//   id: number;
+//   message: string;
+//   statut: 'LU' | 'NON_LU';
+//   utilisateur_id: number;
+//   magasin_id: number;
+//   createdAt: Date;
+//   magasin?: {
+//     id: number;
+//     nom: string;
+//   };
+// }
+export type NotificationType = 'SYSTEM' | 'STORE' | 'REWARD' | 'TRANSACTION';
+
 export interface Notification {
   id: number;
-  message: string;
-  statut: 'LU' | 'NON_LU';
   utilisateur_id: number;
-  magasin_id: number;
+  titre: string;
+  message: string;
+  date_envoi: Date;
+  date_lecture?: Date | null;
+  type_notification: NotificationType;
+  lien?: string | null;
+  lue: boolean;
   createdAt: Date;
-  magasin?: {
-    id: number;
-    nom: string;
-  };
+  updatedAt: Date;
+  utilisateur?: UserN;
+  magasin?: StoreN;
+}
+
+export interface UserN {
+  id: number;
+  nom: string;
+  prenom: string;
+  email: string;
+}
+
+export interface StoreN {
+  id: number;
+  nom: string;
+}
+
+export interface CreateNotificationPayload {
+  utilisateur_id: number;
+  titre: string;
+  message: string;
+  type_notification: NotificationType;
+  lien?: string;
+}
+
+export interface UpdateNotificationStatusPayload {
+  id: number;
+  lue: boolean;
+}
+
+// Réponses API
+export interface NotificationResponse {
+  message: string;
+  notification: Notification;
+}
+
+export interface NotificationsResponse {
+  notifications: Notification[];
+  total?: number;  // Pour la pagination
+  unread?: number; // Nombre de notifications non lues
 }
 
 // Types utilitaires

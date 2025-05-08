@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Toaster } from "sonner";
-import ClientFooter from "@/components/ClientFooter";
+//import ClientFooter from "@/components/ClientFooter";
 import Providers from "./provider";
 import "./globals.css";
 const Inter = localFont({
@@ -32,7 +32,7 @@ export default function RootLayout({
         <Providers>
           {children}
         </Providers>
-        <ClientFooter />
+        {/* <ClientFooter /> */}
       </body>
     </html>
   );

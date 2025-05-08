@@ -117,8 +117,10 @@ useEffect(() => {
       if (!res.ok) {
         throw new Error(`API error: ${res.status}`);
       }
+      
 
       const { json } = await res.json();
+      console.log("Texte OCR reçu :", json);
       const parsedResult = cleanJsonResponse(json);
       console.log("Parsed result:", parsedResult);
       setResult(parsedResult);

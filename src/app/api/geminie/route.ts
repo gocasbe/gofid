@@ -45,20 +45,32 @@ Retourne uniquement un JSON propre sans explication.
 
     // Extraction de la réponse textuelle générée par le modèle
     const response = result.response.text(); // Format texte, à parser si nécessaire
+const content = result.response.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+// Log pour debug
+console.log("Réponse Gemini:", content);
+return NextResponse.json({ json: content });
 
     // Retourne la réponse sous forme de JSON
     return NextResponse.json({ json: response });
-  } catch (error) {
-    // Gestion des erreurs et retour d'une réponse avec un statut 500
-    console.error("Erreur Gemini :", error);
-    return NextResponse.json(
-      {
-        error: "Erreur Gemini",
-        message: error instanceof Error ? error.message : String(error),
-      },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+  // Gestion des erreurs
+   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   if (typeof error === "object" && error !== null && "status" in error && (error as any).status === 429) {
+    return NextResponse.json({
+      error: 'Quota exceeded. Please wait and try again later.',
+      retryAfter: '30s'
+    }, { status: 429 });
   }
+    
+  console.error("Erreur Gemini :", error);
+  return NextResponse.json(
+    {
+      error: "Erreur Gemini",
+      message: error instanceof Error ? error.message : JSON.stringify(error),
+    },
+    { status: 500 }
+  );
+}
 }
 
 

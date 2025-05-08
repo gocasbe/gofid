@@ -20,6 +20,9 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import axios from "axios";
+import { useToast } from "@/hooks/use-toast";
+
+// Schéma de validation avec Zod ================
 const loginSchema = z.object({
   email: z.string().email("Email invalide"),
   mot_de_passe: z
@@ -27,16 +30,15 @@ const loginSchema = z.object({
     .min(8, "Le mot de passe doit contenir au moins 8 caractères"),
 });
 
-export default function LoginPage() {
-  const form = useForm<z.infer<typeof loginSchema>>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: "",
-      mot_de_passe: "",
-    },
-  });
-  const router = useRouter();
 
+
+
+// Fonction de connexion
+export default function LoginPage() {
+  
+  // variables ==============================================
+  const router = useRouter();
+const { toast } = useToast();
   // const onSubmit = async (values: z.infer<typeof loginSchema>) => {
   //   try {
   //     console.log(values);
@@ -53,10 +55,23 @@ export default function LoginPage() {
   } = useForm();
   const [loading, setLoading] = useState(false);
 
+
+
+  // Fonctions ========================================================
+  const form = useForm<z.infer<typeof loginSchema>>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      mot_de_passe: "",
+    },
+  });
+
+  // onsubmit
   const onSubmit = async (values: z.infer<typeof loginSchema>) => {
     await onSubmitLogin(values); // Utilisez la fonction onSubmitLogin définie ci-dessus
   };
 
+  // Fonction de soumission du formulaire
   const onSubmitLogin = async (values: {
     email: string;
     mot_de_passe: string;
@@ -66,27 +81,7 @@ export default function LoginPage() {
 
     try {
       const token = localStorage.getItem("authToken");
-      // if (token) {
-      //   // Si le token existe déjà, on peut rediriger l'utilisateur
-      //   router.push("/dashboard"); // Rediriger vers la page d'accueil ou une page protégée
-      //   return;
-      // }
-      // // Vérifier si le token est valide
-      // const response2 = await axios.get(`${url}/api/auth/me`, {
-      //   headers: {
-      //     Authorization: `Bearer ${token}`,
-      //   },
-      // });
-      // if (response2.status === 200) {
-      //   console.log('Informations utilisateur :', response2.data.user);
-      //   // Si le token est valide, rediriger l'utilisateur
-      //   router.push("/dashboard");
-      //   return;
-      // }
-      // Si le token n'existe pas, on procède à la connexion
-      // Afficher un message de chargement
-      // toast.loading("Connexion en cours...");
-      // Envoi des données à l'API de connexion
+     
       const response = await axios.post(
         `${process.env.BACKEND_URL}/api/auth/login`,
         values,
@@ -107,23 +102,38 @@ export default function LoginPage() {
         localStorage.setItem("authToken", token);
 
         // Afficher un message de succès
-        toast.success("Connexion réussie !");
+        toast({
+          variant: "default",
+          title: "Connexion réussie",
+          description: "Vous êtes connecté avec succès.",
+          className: "bg-green-500 text-white",
+        });
         router.push("/dashboard"); // Utilisez la page vers laquelle vous souhaitez rediriger
       } else {
         // Si une erreur survient (mauvais identifiants, etc.), afficher un message d'erreur
-        toast.error(response.data.message || "Une erreur est survenue.");
+        toast({
+          variant: "destructive",
+          title: "Erreur de connexion",
+          description: response.data.message || "Une erreur est survenue.",
+          // color: "red",
+        });
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Erreur lors de la connexion :", error);
-      toast.error(
-        error.response?.data?.message || "Une erreur interne est survenue."
-      );
+      toast({
+        variant: "destructive",
+        title: "Erreur de connexion",
+        description: error.response?.data?.message || "Une erreur interne est survenue.",
+        // color: "red",
+      });
     } finally {
       setLoading(false); // Masquer le loader après l'opération
     }
   };
 
+
+  // Affichage ==========================================================
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 to-gray-800 text-white flex items-center justify-center px-6">
       <div className="w-full max-w-md bg-gray-800 p-8 rounded-xl shadow-lg">

@@ -17,7 +17,12 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { GofidLogoLongLigth, GofidLogoShortLigth } from "../Gofid-logo";
-import { useAuth } from "@/services/auth.apis";
+import { useAuth, useLogout } from "@/services/auth.apis";
+import { useToast } from '@/hooks/use-toast';
+
+
+
+// definition des éléments de navigation ==========================================
 const navItems = [
   { name: "Tableau de bord", href: "/dashboard", icon: Home },
   { name: "Scanner", href: "/scan", icon: Scan },
@@ -32,14 +37,27 @@ const navItemsMobile = [
   { name: "Profil", href: "/profile", icon: User },
   { name: "Paramètres", href: "/parametres", icon: Settings },
 ];
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const adminItems = [
+  { name: "Tableau de bord", href: "/dashboard", icon: Home },
+  { name: "Transactions", href: "/transactions", icon: History },
+  { name: "Notifications", href: "/notifications", icon: Bell },
+  { name: "Profil", href: "/profile", icon: User },
+  { name: "Paramètres", href: "/parametres", icon: Settings },
 
+  { name: "Programmes de fidélité", href: "/loyalty-programs", icon: Scan },
+  { name: "Gestion des utilisateurs", href: "/user-management", icon: Scan },
+  { name: "Déconnexion", href: "/logout", icon: X },
+]
+// 
 export function ClientSidebar() {
 
-// Utiliser le hook useAuth pour récupérer les informations de l'utilisateur
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const { mutate, data, isPending, isError } = useAuth();
-
- useEffect(() => {
+  // Utiliser le hook useAuth pour récupérer les informations de l'utilisateur
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { mutate, data, isPending, isError } = useAuth();
+  const { mutate: logout, isPending: isLoggingOut } = useLogout();
+  const { toast } = useToast();
+  useEffect(() => {
     mutate(); // déclenche la requête quand le composant est monté
   }, []);
   const pathname = usePathname();
@@ -52,13 +70,13 @@ const { mutate, data, isPending, isError } = useAuth();
     const checkScreenSize = () => {
       setIsMobile(window.innerWidth < 768);
     };
-    
+
     // Vérifier immédiatement
     checkScreenSize();
-    
+
     // Ajouter un listener pour les changements de taille
     window.addEventListener('resize', checkScreenSize);
-    
+
     // Nettoyer le listener
     return () => window.removeEventListener('resize', checkScreenSize);
   }, []);
@@ -78,29 +96,29 @@ const { mutate, data, isPending, isError } = useAuth();
           >
             <Menu className="h-5 w-5" />
           </Button>
-          
+
           <Link href="/" className="flex items-center">
             <GofidLogoShortLigth width={30} height={30} />
             <span className="font-bold text-lg ml-1">GoFid</span>
           </Link>
         </div>
-        
+
         <div className="flex items-center space-x-2">
           <div className="relative flex items-center bg-gray-100 rounded-full h-10 w-10">
-            <Button onClick={()=>{setIsOpen(true)}} variant="ghost" size="icon" className="h-10 w-10 rounded-full p-0">
+            <Button onClick={() => { setIsOpen(true) }} variant="ghost" size="icon" className="h-10 w-10 rounded-full p-0">
               <Search className="h-5 w-5 text-gray-500" />
             </Button>
           </div>
-            <Link href="/notifications">
-          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full p-0">
-            <Bell className="h-5 w-5" />
-          </Button></Link>
-          
-            <Link href="/profile">
+          <Link href="/notifications">
+            <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full p-0">
+              <Bell className="h-5 w-5" />
+            </Button></Link>
+
+          <Link href="/profile">
             <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full p-0">
               <User className="h-5 w-5" />
             </Button>
-            </Link>
+          </Link>
         </div>
       </header>
 
@@ -116,8 +134,8 @@ const { mutate, data, isPending, isError } = useAuth();
             </span>
           </Link>
         </div>
-        
-        <nav className="flex-1 overflow-y-auto p-2">
+        {/* ============================Navigation items POUR LE CLIENT============================ */}
+        {data?.data?.user?.type_utilisateur === "CLIENT" && (<nav className="flex-1 overflow-y-auto p-2">
           {navItems.map((item) => (
             <Link
               key={item.name}
@@ -134,9 +152,41 @@ const { mutate, data, isPending, isError } = useAuth();
               <span className="hidden lg:block">{item.name}</span>
             </Link>
           ))}
-        </nav>
-        
+        </nav>)}
+
+        {/* ====================== NAVIGATION ITEMS POUR L'ADMIN===================== */}
+        {data?.data?.user?.type_utilisateur === "ADMIN" && (<nav className="flex-1 overflow-y-auto p-2">
+          {adminItems.map((item) => (
+            <Link
+              key={item.name}
+              href={item.href}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 my-0.5 text-sm font-medium transition-colors",
+                pathname === item.href
+                  ? "bg-[#1E93D1] text-white font-bold"
+                  : "hover:bg-[#1e92d169]",
+                "lg:justify-start justify-center"
+              )}
+            >
+              <item.icon className="h-5 w-5" />
+              <span className="hidden lg:block">{item.name}</span>
+            </Link>
+          ))}
+        </nav>)}
+
+
+        {/* ============================Navigation items POUR LE CLIENT============================ */}
         <div className="p-4 border-t">
+          <Button
+            onClick={() => logout()}
+            variant="destructive"
+            className="w-5/6 mb-3 hover:bg-red-800 flex items-center"
+            disabled={isLoggingOut}
+          >
+            <X className="h-5 w-5 mr-2" />
+            {isLoggingOut ? "Déconnexion..." : "Déconnexion"}
+          </Button>
+          <div className="p-1 border-t">  </div>
           <Link
             href="/parametres"
             className={cn(
@@ -168,20 +218,20 @@ const { mutate, data, isPending, isError } = useAuth();
                 <X className="h-5 w-5" />
               </Button>
             </div>
-            
+
             <div className="p-4 border-b">
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                   <Search className="h-4 w-4 text-gray-500" />
                 </div>
-                <input 
-                  type="search" 
-                  className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm" 
-                  placeholder="Rechercher..." 
+                <input
+                  type="search"
+                  className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  placeholder="Rechercher..."
                 />
               </div>
             </div>
-            
+
             <nav className="p-2 overflow-y-auto max-h-[calc(100vh-180px)]">
               {navItemsMobile.map((item) => (
                 <Link
@@ -200,8 +250,28 @@ const { mutate, data, isPending, isError } = useAuth();
                 </Link>
               ))}
             </nav>
-            
+
             <div className="absolute bottom-0 left-0 right-0 p-4 border-t bg-white">
+              {/* / bouton de deconnexion */}
+
+
+              <Button
+                onClick={() => {
+                  logout();
+                  toast({
+                    variant: 'default',
+                    title: 'Déconnexion',
+                    description: "Vous avez été déconnecté.",
+                    className: "bg-green-500 text-white",
+                  });
+                }}
+                variant="destructive"
+                className="w-full mb-3"
+                disabled={isLoggingOut}
+              >
+                {isLoggingOut ? "Déconnexion..." : "Déconnexion"}
+              </Button>
+
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
                   <User className="h-5 w-5 text-gray-700" />

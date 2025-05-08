@@ -1,7 +1,10 @@
+'use client'
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { API_URL, axiosConfig } from '@/lib/axios-config';
+import { useToast } from '@/hooks/use-toast';
 
+import { useRouter } from 'next/navigation';
 interface LoginPayload {
   email: string;
   mot_de_passe: string;
@@ -29,6 +32,7 @@ interface AuthResponse {
     updatedAt: string;
   };
 }
+
 // 🔐 Connexion
 export const useLogin = () => {
   return useMutation({
@@ -45,12 +49,26 @@ export const useRegister = () => {
 };
 // 🚪 Déconnexion
 export const useLogout = () => {
-  const queryClient = useQueryClient();
+    const { toast } = useToast();
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const router = useRouter();
+    const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => axios.post(`${API_URL}/api/auth/logout`, axiosConfig()),
+    mutationFn: () => {
+      console.log("Déconnexion réussie");
+      
+      return Promise.resolve("Déconnexion réussie");
+    },
     onSuccess: () => {
+       toast({
+        variant: 'default',
+        title: 'Déconnexion ',
+        description: 'Déconnexion réussie.',
+        // className: "bg-green-500 text-white",
+      });
       queryClient.clear();
       localStorage.removeItem('authToken');
+      //router.push('/login');
     }
   });
 };
