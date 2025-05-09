@@ -100,6 +100,7 @@ const { toast } = useToast();
         console.log("Token de connexion :", token);
         // Stocker le token dans le localStorage ou sessionStorage
         localStorage.setItem("authToken", token);
+        localStorage.setItem("userId", response.data.id);
 
         // Afficher un message de succès
         toast({

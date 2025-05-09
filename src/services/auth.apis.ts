@@ -20,7 +20,7 @@ interface RegisterPayload {
 }
 interface AuthResponse {
   user: {
-    id: string;
+    id: number;
     nom: string;
     prenom: string;
     email: string;
@@ -68,7 +68,7 @@ export const useLogout = () => {
       });
       queryClient.clear();
       localStorage.removeItem('authToken');
-      //router.push('/login');
+      router.push('/login');
     }
   });
 };
@@ -105,7 +105,7 @@ export const useAuth = () => {
 
 // interface AuthResponse {
 //   user: {
-//     id: string;
+//     id: number;
 //     nom: string;
 //     prenom: string;
 //     email: string;

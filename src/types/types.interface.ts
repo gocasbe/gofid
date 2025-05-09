@@ -69,36 +69,75 @@ export interface UserPasswordUpdate {
 
 
 
+// export interface Store {
+//   id: number;
+//   nom: string;
+//   adresse: string;
+//   telephone: string;
+//   email: string;
+//   logo?: string;
+//   description?: string;
+//   admin_id: number;
+//   actif: boolean;
+//   createdAt: Date;
+//   updatedAt: Date;
+//   admin?: User;
+//   loyaltyProgram?: LoyaltyProgram;
+// }
+
+// export interface LoyaltyProgram {
+//   id: number;
+//   magasin_id: number;
+//   nom: string;
+//   description: string;
+//   taux_conversion: number; // euros vers points
+//   seuil_palier: number;
+//   bonus_palier: number;
+//   actif: boolean;
+//   date_debut: Date;
+//   date_fin?: Date;
+//   createdAt: Date;
+//   updatedAt: Date;
+//   store?: Store;
+// }
+//interface pour les stores
+export interface LoyaltyProgram {
+  id: number;
+  montant_declenchement: string;
+  points_attribues: number;
+  date_debut: string;
+  date_fin: string;
+  actif: boolean;
+}
+
 export interface Store {
   id: number;
   nom: string;
   adresse: string;
+  code_postal: string;
+  ville: string;
+  pays: string;
   telephone: string;
   email: string;
-  logo?: string;
-  description?: string;
+  logo: string | null;
   admin_id: number;
   actif: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-  admin?: User;
-  loyaltyProgram?: LoyaltyProgram;
+  createdAt: string;
+  updatedAt: string;
+  loyaltyProgram: LoyaltyProgram | null;
 }
-
-export interface LoyaltyProgram {
-  id: number;
-  magasin_id: number;
+// DTOs (Data Transfer Objects)
+export interface StoreCreateDTO {
   nom: string;
-  description: string;
-  taux_conversion: number; // euros vers points
-  seuil_palier: number;
-  bonus_palier: number;
+  adresse: string;
+  code_postal: string;
+  ville: string;
+  pays: string;
+  telephone: string;
+  email: string;
+  logo?: string | null;
+  admin_id: number;
   actif: boolean;
-  date_debut: Date;
-  date_fin?: Date;
-  createdAt: Date;
-  updatedAt: Date;
-  store?: Store;
 }
 
 export interface Invoice {
@@ -159,16 +198,8 @@ export interface Reward {
   store?: Store;
 }
 
-// DTOs (Data Transfer Objects)
-export interface StoreCreateDTO {
-  nom: string;
-  adresse: string;
-  telephone: string;
-  email: string;
-  logo?: string;
-  description?: string;
-  admin_id: number;
-}
+
+
 
 export interface LoyaltyProgramCreateDTO {
   nom: string;

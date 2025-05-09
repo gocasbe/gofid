@@ -92,6 +92,8 @@ import { useEffect, useState } from 'react';
 import { Trash2, Eye, Bell, InfoIcon, AlertCircle, CheckCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+
+
 export default function NotificationsPage() {
   const {
     data: notificationsData,

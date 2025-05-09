@@ -11,7 +11,8 @@ export const useAllUsers = () => {
     queryKey: ['users'],
     queryFn: async () => {
       const res = await axios.get(`${API_URL}/api/users`, axiosConfig());
-      return res.data;
+      // Assurez-vous que la réponse contient bien un tableau
+      return res.data?.users || res.data || []; // Adaptez selon la structure de votre API
     }
   });
 };

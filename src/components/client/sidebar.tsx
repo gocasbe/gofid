@@ -42,12 +42,13 @@ const adminItems = [
   { name: "Tableau de bord", href: "/dashboard", icon: Home },
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Notifications", href: "/notifications", icon: Bell },
-  { name: "Profil", href: "/profile", icon: User },
-  { name: "Paramètres", href: "/parametres", icon: Settings },
+ { name: "Scanner", href: "/scan", icon: Scan },
+  // { name: "Paramètres", href: "/parametres", icon: Settings },
 
-  { name: "Programmes de fidélité", href: "/loyalty-programs", icon: Scan },
-  { name: "Gestion des utilisateurs", href: "/user-management", icon: Scan },
-  { name: "Déconnexion", href: "/logout", icon: X },
+  { name: "Programmes de fidélité", href: "/admin/fidelite", icon: Scan },
+  { name: "Gestion des utilisateurs", href: "/admin/users", icon: Scan },
+   { name: "Profil", href: "/admin/profile", icon: User },
+  // { name: "Déconnexion", href: "/logout", icon: X },
 ]
 // 
 export function ClientSidebar() {
@@ -179,8 +180,8 @@ export function ClientSidebar() {
         <div className="p-4 border-t">
           <Button
             onClick={() => logout()}
-            variant="destructive"
-            className="w-5/6 mb-3 hover:bg-red-800 flex items-center"
+            variant="secondary"
+            className="w-5/6 mb-3 hover:bg-red-400 flex items-center"
             disabled={isLoggingOut}
           >
             <X className="h-5 w-5 mr-2" />
@@ -265,8 +266,8 @@ export function ClientSidebar() {
                     className: "bg-green-500 text-white",
                   });
                 }}
-                variant="destructive"
-                className="w-full mb-3"
+                variant="secondary"
+                className="w-full mb-3 hover:bg-red-400 flex items-center justify-center"
                 disabled={isLoggingOut}
               >
                 {isLoggingOut ? "Déconnexion..." : "Déconnexion"}

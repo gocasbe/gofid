@@ -1,35 +1,44 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  // CardDescription,
+  CardDescription,
 } from "@/components/ui/card";
-// import { Scan, Gift, History, Zap, Star } from "lucide-react";
-import { Scan, Gift, History, Zap} from "lucide-react";
+import { 
+  Scan, 
+  Gift, 
+  History, 
+  Zap, 
+  Star, 
+  Bell, 
+  ChevronRight, 
+  TrendingUp, 
+  Calendar, 
+  Award,
+  Sparkles,
+  ArrowUpRight,
+  Settings,
+  User,
+  BarChart4,
+  Shield
+} from "lucide-react";
 import Link from "next/link";
 import { IconType } from "react-icons";
-// import {
-//   BarChart,
-//   Bar,
-//   XAxis,
-//   YAxis,
-//   CartesianGrid,
-//   Tooltip,
-//   ResponsiveContainer,
-//   PieChart,
-//   Pie,
-//   Cell,
-// } from "recharts";
-//import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useRouter } from "next/navigation";
 import useAutoLogin from "@/hooks/usecheckLogin";
 import axios from "axios";
+import QRDisplay from "@/components/QRDisplay";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
 // types/User.ts
 export interface User {
   id: number;
@@ -43,32 +52,78 @@ export interface User {
   createdAt: string;
   updatedAt: string;
 }
+
 interface ErrorPageProps {
   error: string | Error;
 }
+
 function QuickAction({
   icon: Icon,
   title,
+  description,
   href,
+  color = "primary",
 }: {
   icon: IconType;
   title: string;
+  description: string;
   href: string;
+  color?: string;
 }) {
+  const [isHovered, setIsHovered] = useState(false);
+
+  const colorClasses = {
+    primary: {
+      bg: "bg-primary/10",
+      hover: "group-hover:bg-primary/20",
+      text: "text-primary",
+    },
+    blue: {
+      bg: "bg-blue-100",
+      hover: "group-hover:bg-blue-200",
+      text: "text-blue-600",
+    },
+    purple: {
+      bg: "bg-purple-100",
+      hover: "group-hover:bg-purple-200",
+      text: "text-purple-600",
+    },
+    green: {
+      bg: "bg-green-100",
+      hover: "group-hover:bg-green-200",
+      text: "text-green-600",
+    },
+    amber: {
+      bg: "bg-amber-100",
+      hover: "group-hover:bg-amber-200",
+      text: "text-amber-600",
+    },
+  };
+
+  const colorClass = colorClasses[color as keyof typeof colorClasses] || colorClasses.primary;
+
   return (
-    <Link href={href} className="block h-full">
-      <Card className="hover:scale-[1.02] transition-transform cursor-pointer h-full group hover:shadow-lg rounded-xl border border-stroke">
-        <div className="p-4 sm:p-6 flex items-center gap-3 sm:gap-4">
-          <div className="p-3 sm:p-4 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-            <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-primary" />
+    <Link 
+      href={href} 
+      className="block h-full"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <Card className="hover:scale-[1.02] transition-all duration-300 cursor-pointer h-full group hover:shadow-lg rounded-xl border border-stroke overflow-hidden">
+        <div className="p-4 sm:p-6 flex items-center gap-3 sm:gap-4 relative">
+          <div className={`p-3 sm:p-4 rounded-lg ${colorClass.bg} ${colorClass.hover} transition-colors duration-300`}>
+            <Icon className={`w-6 h-6 sm:w-8 sm:h-8 ${colorClass.text}`} />
           </div>
-          <div>
+          <div className="flex-1">
             <span className="font-semibold text-base sm:text-lg text-gray-900">
               {title}
             </span>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Cliquez pour accéder
+              {description}
             </p>
+          </div>
+          <div className={`transition-all duration-300 ${isHovered ? 'translate-x-0 opacity-100' : 'translate-x-2 opacity-0'}`}>
+            <ChevronRight className={`w-5 h-5 ${colorClass.text}`} />
           </div>
         </div>
       </Card>
@@ -76,10 +131,9 @@ function QuickAction({
   );
 }
 
-
-
 export default function DashboardPage() {
- useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
+  useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
+  // variables =======================================================
   const [points, setPoints] = useState<number | null>(null);
   const [nbreTrans, setNbreTrans] = useState<number | null>(null);
   const router = useRouter();
@@ -89,10 +143,29 @@ export default function DashboardPage() {
     rewards: false,
     transactions: false,
   });
+  const [isPageLoaded, setIsPageLoaded] = useState(false);
+  const [selectedTab, setSelectedTab] = useState("overview");
+
   const progressValue = points ? (points / 1000) * 100 : 0;
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notifications, setNotifications] = useState(3); // Exemple de notifications
+  const [showNotificationPanel, setShowNotificationPanel] = useState(false);
 
+  // Animation delay function
+  const getAnimationDelay = (index: number) => {
+    return `${100 + (index * 100)}ms`;
+  };
+
+  // Effet pour activer les animations après chargement de la page
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsPageLoaded(true);
+    }, 100);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // effet pour récupérer les informations utilisateur========================================
   useEffect(() => {
     const fetchUser = async () => {
       try {
@@ -137,11 +210,15 @@ export default function DashboardPage() {
   
     fetchUser();
   }, []);
+
+  // effet pour récupérer le nombre de transactions et les points =========================================
   useEffect(() => {
-      const fetchNumberTransactions = async () => {
+    if (!user?.id) return;
+    
+    const fetchNumberTransactions = async () => {
       try {
         const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/users/${user?.id}/number_transactions`,
+          `${process.env.BACKEND_URL}/api/users/${user.id}/number_transactions`,
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
@@ -157,10 +234,11 @@ export default function DashboardPage() {
         );
       }
     };
+    
     const fetchPoints = async () => {
       try {
         const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/users/${user?.id}/points`,
+          `${process.env.BACKEND_URL}/api/users/${user.id}/points`,
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
@@ -173,90 +251,84 @@ export default function DashboardPage() {
         console.error("Erreur lors de la récupération des points:", error);
       }
     };
+    
     fetchNumberTransactions();
     fetchPoints();
-  }, [user]);
+  }, [user?.id]);
 
+  // Exemple de données récentes pour les transactions
+  const recentTransactions = [
+    { id: 1, merchant: "Café Express", date: "09/05/2025", amount: "15,50 €", points: 15 },
+    { id: 2, merchant: "Supermarché Bio", date: "07/05/2025", amount: "45,20 €", points: 45 },
+    { id: 3, merchant: "Librairie Page", date: "04/05/2025", amount: "29,99 €", points: 30 }
+  ];
 
+  // Page d'erreur================================================
+  const ErrorPage = ({ error }: ErrorPageProps) => {
+    // Convertir l'erreur en string si elle est de type Error
+    const errorMessage = error instanceof Error ? error.message : error;
 
-const ErrorPage = ({ error }: ErrorPageProps) => {
-  // Convertir l'erreur en string si elle est de type Error
-  const errorMessage = error instanceof Error ? error.message : error;
-
-  return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full bg-white rounded-lg shadow-lg overflow-hidden">
-        <div className="bg-red-600 h-2"></div>
-        
-        <div className="p-6">
-          <div className="flex items-center justify-center mb-6">
-            <div className="bg-red-100 rounded-full p-3">
-              <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-              </svg>
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4 py-12">
+        <div className="max-w-md w-full bg-white rounded-lg shadow-lg overflow-hidden">
+          <div className="bg-red-600 h-2"></div>
+          
+          <div className="p-6">
+            <div className="flex items-center justify-center mb-6">
+              <div className="bg-red-100 rounded-full p-3">
+                <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+              </div>
             </div>
+            
+            <h2 className="text-center text-2xl font-bold text-gray-800 mb-2">Une erreur est survenue</h2>
+            
+            <div className="bg-red-50 border border-red-100 rounded-md p-4 mb-6">
+              <p className="text-red-700 text-sm font-medium break-words">{errorMessage}</p>
+            </div>
+            
+            <button 
+              onClick={() => window.location.reload()} 
+              className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded transition duration-150 ease-in-out"
+            >
+              Réessayer
+            </button>
           </div>
           
-          <h2 className="text-center text-2xl font-bold text-gray-800 mb-2">Une erreur est survenue</h2>
-          
-          <div className="bg-red-50 border border-red-100 rounded-md p-4 mb-6">
-            <p className="text-red-700 text-sm font-medium break-words">{errorMessage}</p>
+          <div className="bg-gray-50 px-6 py-4 border-t border-gray-100">
+            <p className="text-sm text-gray-600 text-center">
+              Si le problème persiste, veuillez contacter le support technique.
+            </p>
           </div>
-          
-          <button 
-            onClick={() => window.location.reload()} 
-            className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded transition duration-150 ease-in-out"
-          >
-            Réessayer
-          </button>
-        </div>
-        
-        <div className="bg-gray-50 px-6 py-4 border-t border-gray-100">
-          <p className="text-sm text-gray-600 text-center">
-            Si le problème persiste, veuillez contacter le support technique.
-          </p>
         </div>
       </div>
-    </div>
-  );
-};
+    );
+  };
 
-// Utilisation dans votre code
-if (error) {
-  return <ErrorPage error={error} />;
-}
+  // Utilisation dans votre code
+  if (error) {
+    return <ErrorPage error={error} />;
+  }
 
-// Composant de loader plein écran
-const FullScreenLoader = () => {
-  return (
-    <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-8 shadow-lg flex flex-col items-center">
-        <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-        <p className="text-lg font-medium text-gray-700">Chargement des informations utilisateur...</p>
+  // Composant de loader plein écran=========================================================
+  const FullScreenLoader = () => {
+    return (
+      <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+        <div className="bg-white rounded-lg p-8 shadow-lg flex flex-col items-center">
+          <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-4"></div>
+          <p className="text-lg font-medium text-gray-700">Chargement des informations utilisateur...</p>
+        </div>
       </div>
-    </div>
-  );
-};
+    );
+  };
 
-// Utilisation dans votre code
-if (!user) {
-  return <FullScreenLoader />;
-}
+  // Utilisation dans votre code============================================================
+  if (!user) {
+    return <FullScreenLoader />;
+  }
 
-  // useEffect(() => {
-  //   const token = localStorage.getItem("authToken");
-  //   if (!token) {
-  //     router.push("/login"); // Rediriger si l'utilisateur n'est pas connecté
-  //   }
-  // }, [router]);
-
-  // const handleLeaderboardClick = async () => {
-  //   setIsLoading((prev) => ({ ...prev, leaderboard: true }));
-  //   await new Promise((resolve) => setTimeout(resolve, 1500));
-  //   setIsLoading((prev) => ({ ...prev, leaderboard: false }));
-  //   router.push("/leaderboard");
-  // };
-
+  // Fonction pour gérer les actions rapides==================================================
   const handleQuickAction = async (action: string) => {
     setIsLoading((prev) => ({ ...prev, [action]: true }));
     await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -264,99 +336,217 @@ if (!user) {
     router.push(`/${action}`);
   };
 
+  // Fonction pour basculer le panneau de notifications
+  const toggleNotificationPanel = () => {
+    setShowNotificationPanel(!showNotificationPanel);
+  };
+
+  // Définition du niveau utilisateur basé sur les points
+  const getUserLevel = () => {
+    if (!points) return { level: "Bronze", color: "text-amber-600", bg: "bg-amber-100" };
+    if (points < 100) return { level: "Bronze", color: "text-amber-600", bg: "bg-amber-100" };
+    if (points < 500) return { level: "Silver", color: "text-gray-500", bg: "bg-gray-100" };
+    return { level: "Gold", color: "text-yellow-500", bg: "bg-yellow-100" };
+  };
+
+  const userLevel = getUserLevel();
+
+  // Notifications fictives
+  const mockNotifications = [
+    { id: 1, title: "Nouvelle récompense disponible", message: "Vous pouvez maintenant échanger vos points contre une réduction de 10%", time: "Il y a 1 heure" },
+    { id: 2, title: "Transaction confirmée", message: "Votre transaction chez Café Express a été confirmée", time: "Il y a 1 jour" },
+    { id: 3, title: "Bienvenue sur la plateforme", message: "Découvrez toutes les fonctionnalités de notre application", time: "Il y a 2 jours" }
+  ];
+
   return (
-    <main className="w-full flex-1 p-4 sm:p-6 md:p-8 lg:p-10 bg-white rounded-tl-none lg:rounded-tl-3xl">
+    <main className="w-full flex-1 p-4 sm:p-6 md:p-8 lg:p-10 bg-gradient-to-b from-gray-50 to-white rounded-tl-none lg:rounded-tl-3xl">
       <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 md:space-y-10">
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6">
-          <div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800">
-              Bonjour, {user.nom} 👋
-            </h1>
-            <p className="text-gray-600 text-sm sm:text-base">
-              Voici votre activité récente
-            </p>
+        <div 
+          className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 transition-all duration-700 ${isPageLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
+        >
+          <div className="flex-1">
+            <div className="flex items-center gap-3 mb-2">
+                <div className="flex items-center gap-4">
+                <Avatar className="w-14 h-14 border-2 border-primary shadow-md">
+                  <AvatarImage src={user.photo_profil || ""} alt={user.nom} />
+                  <AvatarFallback className="bg-primary/10 text-primary font-bold text-lg">
+                    {user.photo_profil && user.photo_profil.startsWith("http") ? (
+                      <Image src={user.photo_profil} alt={user.nom} width={56} height={56} />
+                    ) : (
+                      user.nom.charAt(0).toUpperCase()
+                    )}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 flex items-center">
+                  <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                    Bonjour, {user.nom}
+                  </span>
+                  <span className="ml-2 animate-wave">👋</span>
+                  </h1>
+                  <p className="text-gray-600 text-sm sm:text-base">
+                  Voici votre activité récente
+                  </p>
+                </div>
+                </div>
+              {/* <div>
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 flex items-center">
+                  <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                    Bonjour, {user.nom}
+                  </span>
+                  <span className="ml-2 animate-wave">👋</span>
+                </h1>
+                <p className="text-gray-600 text-sm sm:text-base">
+                  Voici votre activité récente
+                </p>
+              </div> */}
+            </div>
+            <div className="mt-3 border-l-4 border-primary shadow-sm">
+              <p className="text-gray-600 font-medium text-sm sm:text-base italic p-4 rounded-r-lg bg-gray-50">
+                {user.type_utilisateur === "CLIENT"
+                  ? "Merci de votre fidélité ! Continuez à accumuler des points en effectuant des transactions et profitez de nos récompenses exclusives."
+                  : "Bienvenue sur le tableau de bord administrateur. Gérez les utilisateurs, suivez les transactions et optimisez les performances de la plateforme."}
+              </p>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            {/* <Badge
-              variant="outline"
-              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm"
-            >
-              <Star className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-500" /> Niveau
-              Gold
-            </Badge> */}
-            {/* <Button
-              variant="default"
-              size="sm"
-              className="px-3 sm:px-4 py-1 sm:py-2"
-              onClick={handleLeaderboardClick}
-              disabled={isLoading.leaderboard}
-            >
-              {isLoading.leaderboard ? (
-                <>
-                  <svg
-                    className="animate-spin -ml-1 mr-2 h-3 w-3 sm:h-4 sm:w-4 text-white"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    ></circle>
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    ></path>
-                  </svg>
-                  Chargement...
-                </>
-              ) : (
-                "Voir le classement"
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <div className="flex flex-col items-center">
+              <QRDisplay userId={String(user.id)} />
+              <Badge 
+                variant="outline" 
+                className={`flex items-center gap-1 mt-2 px-2 py-1 ${userLevel.color} ${userLevel.bg} border-none`}
+              >
+                <Star className="h-3 w-3" /> Niveau {userLevel.level}
+              </Badge>
+            </div>
+            {/* <div className="relative">
+              <Button
+                variant="outline"
+                size="icon"
+                className="relative p-2 bg-white rounded-full shadow-sm hover:shadow-md transition-all duration-300"
+                onClick={toggleNotificationPanel}
+              >
+                <Bell size={20} className="text-gray-700" />
+                {notifications > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full animate-pulse">
+                    {notifications}
+                  </span>
+                )}
+              </Button>
+              
+              {showNotificationPanel && (
+                <div className="absolute top-12 right-0 w-80 sm:w-96 bg-white rounded-lg shadow-lg border border-gray-100 z-50 overflow-hidden">
+                  <div className="p-3 bg-primary/5 border-b border-gray-100 flex justify-between items-center">
+                    <h3 className="font-semibold text-gray-800">Notifications</h3>
+                    <Badge variant="secondary" className="font-normal">{mockNotifications.length} nouvelles</Badge>
+                  </div>
+                  <div className="max-h-80 overflow-y-auto">
+                    {mockNotifications.map((notif, index) => (
+                      <div 
+                        key={notif.id} 
+                        className="p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150 cursor-pointer"
+                      >
+                        <div className="flex justify-between items-start">
+                          <h4 className="font-medium text-sm text-gray-800">{notif.title}</h4>
+                          <span className="text-xs text-gray-500">{notif.time}</span>
+                        </div>
+                        <p className="text-xs text-gray-600 mt-1">{notif.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="p-2 bg-primary/5 border-t border-gray-100 text-center">
+                    <Button variant="link" className="text-xs text-primary w-full">Voir toutes les notifications</Button>
+                  </div>
+                </div>
               )}
-            </Button> */}
+            </div> */}
           </div>
         </div>
 
+        {/* Navigation Tabs */}
+        <div 
+          className={`transition-all duration-700 delay-100 ${isPageLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
+        >
+          {/* <div className="flex gap-1 sm:gap-2 border-b border-gray-200 overflow-x-auto no-scrollbar">
+            {[
+              { id: "overview", label: "Vue d'ensemble", icon: <BarChart4 className="w-4 h-4 mr-1" /> },
+              { id: "transactions", label: "Transactions", icon: <History className="w-4 h-4 mr-1" /> },
+              { id: "rewards", label: "Récompenses", icon: <Gift className="w-4 h-4 mr-1" /> },
+              { id: "profile", label: "Profil", icon: <User className="w-4 h-4 mr-1" /> },
+              user.type_utilisateur === "ADMIN" && { id: "admin", label: "Administration", icon: <Shield className="w-4 h-4 mr-1" /> },
+            ].filter(Boolean).map((tab) => (
+              <Button
+                key={tab?.id || undefined}
+                variant="ghost"
+                className={`rounded-none border-b-2 px-3 py-2 ${
+                  selectedTab === tab?.id
+                    ? "border-primary text-primary font-medium"
+                    : "border-transparent text-gray-600 hover:text-gray-800 hover:border-gray-300"
+                }`}
+                onClick={() => setSelectedTab(tab?.id || "")}
+              >
+                <div className="flex items-center">
+                  {tab?.icon}
+                  <span>{tab?.label}</span>
+                </div>
+              </Button>
+            ))}
+          </div> */}
+        </div>
+
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
+        <div 
+          className={`grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6 transition-all duration-700 delay-200 ${isPageLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
+        >
           {[
             {
               title: "Points accumulés",
-              value: points,
-              icon: <Zap className="h-4 w-4 sm:h-5 sm:w-5" />,
-              subtitle: "0% vs mois dernier",
+              value: points || 0,
+              icon: <Zap className="h-4 w-4 sm:h-5 sm:w-5 text-purple-500" />,
+              subtitle: `${progressValue.toFixed(0)}% de votre objectif`,
+              color: "from-purple-500 to-blue-500",
+              progress: progressValue
             },
             {
               title: "Transactions",
-              value: nbreTrans,
-              icon: <History className="h-4 w-4 sm:h-5 sm:w-5" />,
-              subtitle: `${nbreTrans} nouvelle${
-                nbreTrans === 1 ? "" : "s"
-              } cette semaine`,
+              value: nbreTrans || 0,
+              icon: <History className="h-4 w-4 sm:h-5 sm:w-5 text-blue-500" />,
+              subtitle: `${nbreTrans} nouvelle${nbreTrans === 1 ? "" : "s"} cette semaine`,
+              color: "from-blue-500 to-cyan-500",
+              change: "+5%"
             },
             {
               title: "Récompenses",
               value: 0,
-              icon: <Gift className="h-4 w-4 sm:h-5 sm:w-5" />,
+              icon: <Gift className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500" />,
               subtitle: "0 disponibles",
+              color: "from-amber-500 to-yellow-500",
+              badge: "Bientôt disponible"
             },
-            // { title: "Objectif mensuel", value: "70%", icon: null, subtitle: "300 points restants" },
           ].map((item, i) => (
             <Card
               key={i}
-              className="shadow-sm hover:shadow-md border border-stroke rounded-lg"
+              className="shadow-sm hover:shadow-md border border-stroke rounded-lg overflow-hidden group transition-all duration-300 hover:scale-[1.01]"
+              style={{ transitionDelay: getAnimationDelay(i) }}
             >
+              <div className={`h-1 bg-gradient-to-r ${item.color}`}></div>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs sm:text-sm font-medium text-gray-700">
+                <CardTitle className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                  {item.icon}
                   {item.title}
                 </CardTitle>
-                {item.icon && item.icon}
+                {item.change && (
+                  <span className="text-xs font-medium px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 flex items-center">
+                    {item.change}
+                    <TrendingUp className="ml-1 w-3 h-3" />
+                  </span>
+                )}
+                {item.badge && (
+                  <span className="text-xs font-medium px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                    {item.badge}
+                  </span>
+                )}
               </CardHeader>
               <CardContent>
                 <div className="text-2xl sm:text-3xl font-bold">
@@ -365,190 +555,327 @@ if (!user) {
                 <div className="text-xs sm:text-sm text-muted-foreground mt-1">
                   {item.subtitle}
                 </div>
-                {i === 3 && (
-                  <Progress
-                    value={progressValue}
-                    className="mt-2 h-2 bg-gray-200 rounded-full"
-                  />
+                {item.progress !== undefined && (
+                  <div className="mt-3">
+                    <div className="flex justify-between items-center mb-1 text-xs">
+                      <span>Progression</span>
+                      <span>{item.progress}%</span>
+                    </div>
+                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                      <div 
+                        className={`h-full bg-gradient-to-r ${item.color} transition-all duration-1000 ease-out`} 
+                        style={{ width: `${isPageLoaded ? item.progress : 0}%` }}
+                      ></div>
+                    </div>
+                  </div>
                 )}
               </CardContent>
             </Card>
           ))}
         </div>
 
-        {/* Charts and Quick Actions */}
-        {/* <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8"> */}
-          {/* <div className="lg:col-span-2 space-y-4 sm:space-y-6 md:space-y-8">
-            {/* Bar Chart */}
-            {/* <Card className="shadow-sm border border-stroke rounded-lg">
-              <CardHeader>
-                <CardTitle className="text-sm sm:text-base font-semibold">
-                  Vos points par mois
-                </CardTitle>
-                <CardDescription className="text-xs sm:text-sm">
-                  Évolution de vos points fidélité
-                </CardDescription>
+        {/* Main Content Area */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
+          {/* Transactions récentes */}
+          <div 
+            className={`lg:col-span-2 transition-all duration-700 delay-300 ${isPageLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
+          >
+            <Card className="shadow-sm border border-stroke rounded-lg overflow-hidden">
+              <CardHeader className="bg-gray-50">
+                <div className="flex justify-between items-center">
+                  <CardTitle className="text-base font-semibold flex items-center gap-2">
+                    <History className="h-4 w-4 text-gray-600" />
+                    Transactions récentes
+                  </CardTitle>
+                  <Button variant="ghost" size="sm" className="text-xs">
+                    Voir tout
+                    <ChevronRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </div>
               </CardHeader>
-              <CardContent className="h-64 xs:h-72 sm:h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={monthlyData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="name" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar
-                      dataKey="points"
-                      fill="#5750F1"
-                      radius={[4, 4, 0, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card> */}
-
-            {/* Pie Chart */}
-            {/* <Card className="shadow-sm border border-stroke rounded-lg">
-              <CardHeader>
-                <CardTitle className="text-sm sm:text-base font-semibold">
-                  Répartition par catégorie
-                </CardTitle>
-                <CardDescription className="text-xs sm:text-sm">
-                  Vos achats par type de commerce
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="h-64 xs:h-72 sm:h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={categoryData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={80}
-                      paddingAngle={5}
-                      dataKey="value"
+              <CardContent className="p-0">
+                <div className="divide-y divide-gray-100">
+                  {recentTransactions.map((transaction, index) => (
+                    <div 
+                      key={transaction.id}
+                      className="p-4 flex justify-between items-center hover:bg-gray-50 transition-colors duration-150"
                     >
-                      {categoryData.map((entry, index) => (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={COLORS[index % COLORS.length]}
-                        />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
+                      <div className="flex items-center gap-3">
+                        <div className="bg-blue-100 w-10 h-10 rounded-full flex items-center justify-center text-blue-600 font-bold text-xs">
+                          {transaction.merchant.slice(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="font-medium text-sm">{transaction.merchant}</p>
+                          <p className="text-xs text-gray-500">{transaction.date}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-medium">{transaction.amount}</p>
+                        <p className="text-xs text-green-600 flex items-center justify-end">
+                          <Sparkles className="w-3 h-3 mr-1" />
+                          +{transaction.points} points
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                  {recentTransactions.length === 0 && (
+                    <div className="p-6 text-center text-gray-500">
+                      <p>Aucune transaction récente.</p>
+                    </div>
+                  )}
+                </div>
               </CardContent>
             </Card>
-          </div> 
-          
+          </div>
+
           {/* Quick Actions */}
-          <div className="space-y-4 sm:space-y-6 md:space-y-8">
-            <Card className="shadow-sm border border-stroke rounded-lg">
-              <CardHeader>
-                <CardTitle className="text-sm sm:text-base font-semibold">
+          <div 
+            className={`space-y-4 sm:space-y-6 transition-all duration-700 delay-400 ${isPageLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
+          >
+            <Card className="shadow-sm border border-stroke rounded-lg overflow-hidden">
+              <CardHeader className="bg-gray-50">
+                <CardTitle className="text-base font-semibold flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-gray-600" /> 
                   Actions rapides
                 </CardTitle>
               </CardHeader>
-              <CardContent className="grid gap-3 sm:gap-4">
+              <CardContent className="p-3 grid gap-3">
                 <QuickAction
                   icon={Scan}
                   title="Scanner une facture"
+                  description="Capturez votre reçu pour obtenir des points"
                   href="/scan"
+                  color="blue"
                 />
 
-                {/* <Button
-                  variant="outline"
-                  size="lg"
-                  className="h-auto py-3 px-4 sm:py-4 sm:px-6 justify-start gap-3 sm:gap-4"
-                  onClick={() => handleQuickAction("rewards")}
-                  disabled={isLoading.rewards}
-                >
-                  <div className="p-2 sm:p-3 rounded-lg bg-primary/10">
-                    <Gift className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-                  </div>
-                  <div className="text-left">
-                    <div className="font-semibold text-sm sm:text-base">
-                      Échanger des points
-                    </div>
-                    <div className="text-xs sm:text-sm text-muted-foreground">
-                      {isLoading.rewards
-                        ? "Chargement..."
-                        : "Obtenez des récompenses"}
-                    </div>
-                  </div>
-                  {isLoading.rewards && (
-                    <svg
-                      className="animate-spin ml-auto h-4 w-4 sm:h-5 sm:w-5 text-primary"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
-                  )}
-                </Button> */}
+                <QuickAction
+                  icon={Gift}
+                  title="Échanger vos points"
+                  description="Découvrez nos offres exclusives"
+                  href="/rewards"
+                  color="purple"
+                />
 
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="h-auto py-3 px-4 sm:py-4 sm:px-6 justify-start gap-3 sm:gap-4"
-                  onClick={() => handleQuickAction("transactions")}
-                  disabled={isLoading.transactions}
-                >
-                  <div className="p-2 sm:p-3 rounded-lg bg-primary/10">
-                    <History className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-                  </div>
-                  <div className="text-left">
-                    <div className="font-semibold text-sm sm:text-base">
-                      Voir l'historique
+                <QuickAction
+                  icon={History}
+                  title="Historique"
+                  description="Consultez vos transactions passées"
+                  href="/transactions"
+                  color="green"
+                />
+
+                {user.type_utilisateur === "ADMIN" && (
+                  <QuickAction
+                    icon={Settings}
+                    title="Administration"
+                    description="Gérez les utilisateurs et paramètres"
+                    href="/admin"
+                    color="amber"
+                  />
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Votre niveau */}
+            <Card className="shadow-sm border border-stroke rounded-lg overflow-hidden">
+                            <CardHeader className="bg-gray-50">
+                <CardTitle className="text-base font-semibold flex items-center gap-2">
+                  <Award className="h-4 w-4 text-gray-600" />
+                  Votre niveau
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className={`p-2 rounded-full ${userLevel.bg}`}>
+                      <Star className={`h-5 w-5 ${userLevel.color}`} />
                     </div>
-                    <div className="text-xs sm:text-sm text-muted-foreground">
-                      {isLoading.transactions
-                        ? "Chargement..."
-                        : "Consultez vos transactions"}
+                    <div>
+                      <h3 className="font-medium text-gray-900">Niveau {userLevel.level}</h3>
+                      <p className="text-xs text-gray-500">
+                        {points || 0} points accumulés
+                      </p>
                     </div>
                   </div>
-                  {isLoading.transactions && (
-                    <svg
-                      className="animate-spin ml-auto h-4 w-4 sm:h-5 sm:w-5 text-primary"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
+                  <Badge variant="outline" className={`${userLevel.color} ${userLevel.bg} border-none`}>
+                    {userLevel.level}
+                  </Badge>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex justify-between text-xs text-gray-500">
+                    <span>Bronze (0 pts)</span>
+                    <span>Gold (500 pts)</span>
+                  </div>
+                  <div className="relative h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div 
+                      className={`absolute top-0 left-0 h-full bg-gradient-to-r from-amber-500 via-gray-400 to-yellow-500 transition-all duration-1000 ease-out`}
+                      style={{ width: `${isPageLoaded ? Math.min(100, progressValue * 2) : 0}%` }}
+                    ></div>
+                  </div>
+                  <div className="flex justify-between text-xs text-gray-500">
+                    <span>Silver (100 pts)</span>
+                    <span className="flex items-center">
+                      <ArrowUpRight className="w-3 h-3 mr-1 text-primary" />
+                      {1000 - (points || 0)} pts restants
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-6 grid grid-cols-3 gap-2 text-center">
+                  {[
+                    { level: "Bronze", icon: "🥉", points: 0, active: userLevel.level === "Bronze" },
+                    { level: "Silver", icon: "🥈", points: 100, active: userLevel.level === "Silver" },
+                    { level: "Gold", icon: "🥇", points: 500, active: userLevel.level === "Gold" },
+                  ].map((item, i) => (
+                    <div 
+                      key={i} 
+                      className={`p-2 rounded-lg border ${item.active ? 'border-primary bg-primary/5' : 'border-gray-200'}`}
                     >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
-                  )}
+                      <span className="text-2xl block mb-1">{item.icon}</span>
+                      <p className="text-xs font-medium">{item.level}</p>
+                      <p className="text-xs text-gray-500">{item.points}+ pts</p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Prochaines récompenses */}
+            <Card className="shadow-sm border border-stroke rounded-lg overflow-hidden">
+              <CardHeader className="bg-gray-50">
+                <CardTitle className="text-base font-semibold flex items-center gap-2">
+                  <Gift className="h-4 w-4 text-gray-600" />
+                  Prochaines récompenses
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-4 sm:p-6">
+                <div className="space-y-4">
+                  {[
+                    { 
+                      id: 1, 
+                      title: "10% de réduction", 
+                      description: "Sur votre prochain achat", 
+                      points: 100, 
+                      currentPoints: points || 0,
+                      color: "bg-purple-100 text-purple-600" 
+                    },
+                    { 
+                      id: 2, 
+                      title: "Cadeau surprise", 
+                      description: "Offert par nos partenaires", 
+                      points: 250, 
+                      currentPoints: points || 0,
+                      color: "bg-blue-100 text-blue-600" 
+                    },
+                    { 
+                      id: 3, 
+                      title: "VIP Experience", 
+                      description: "Accès exclusif à des événements", 
+                      points: 500, 
+                      currentPoints: points || 0,
+                      color: "bg-amber-100 text-amber-600" 
+                    },
+                  ].map((reward) => {
+                    const progress = Math.min(100, (reward.currentPoints / reward.points) * 100);
+                    const isUnlocked = reward.currentPoints >= reward.points;
+                    
+                    return (
+                      <div key={reward.id} className="group">
+                        <div className="flex items-start gap-3 mb-2">
+                          <div className={`p-2 rounded-lg ${reward.color} ${isUnlocked ? 'opacity-100' : 'opacity-60'}`}>
+                            <Gift className="h-4 w-4" />
+                          </div>
+                          <div className="flex-1">
+                            <h3 className={`font-medium ${isUnlocked ? 'text-gray-900' : 'text-gray-600'}`}>
+                              {reward.title}
+                              {isUnlocked && (
+                                <span className="ml-2 inline-block px-1.5 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-800">
+                                  Disponible
+                                </span>
+                              )}
+                            </h3>
+                            <p className="text-xs text-gray-500">{reward.description}</p>
+                          </div>
+                          <div className="text-xs font-medium text-gray-500">
+                            {reward.points} pts
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div 
+                              className={`h-full ${isUnlocked ? 'bg-green-500' : 'bg-gray-400'} transition-all duration-1000 ease-out`}
+                              style={{ width: `${isPageLoaded ? progress : 0}%` }}
+                            ></div>
+                          </div>
+                          <span className={`text-xs ${isUnlocked ? 'text-green-600 font-bold' : 'text-gray-500'}`}>
+                            {Math.floor(progress)}%
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <Button variant="outline" className="w-full mt-4" disabled={points === null || points < 100}>
+                  Voir toutes les récompenses
                 </Button>
               </CardContent>
             </Card>
           </div>
         </div>
-      {/* </div> */}
+
+        {/* Événements à venir (seulement pour les admins) */}
+        {user.type_utilisateur === "ADMIN" && (
+          <div 
+            className={`transition-all duration-700 delay-500 ${isPageLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
+          >
+            <Card className="shadow-sm border border-stroke rounded-lg overflow-hidden">
+              <CardHeader className="bg-gray-50">
+                <div className="flex justify-between items-center">
+                  <CardTitle className="text-base font-semibold flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-gray-600" />
+                    Événements à venir
+                  </CardTitle>
+                  <Button variant="ghost" size="sm" className="text-xs">
+                    Créer un événement
+                    <ChevronRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="p-3 border border-gray-100 rounded-lg hover:shadow-sm transition-all duration-200">
+                    <div className="flex items-start gap-3">
+                      <div className="bg-blue-100 p-2 rounded-lg text-blue-600">
+                        <Calendar className="h-5 w-5" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-medium">Formation des partenaires</h3>
+                        <p className="text-xs text-gray-500">15 Mai 2025 - 10:00</p>
+                        <p className="text-sm text-gray-600 mt-1">Session de formation sur les nouvelles fonctionnalités</p>
+                      </div>
+                      <Badge variant="secondary" className="ml-2">Confirmé</Badge>
+                    </div>
+                  </div>
+                  <div className="p-3 border border-gray-100 rounded-lg hover:shadow-sm transition-all duration-200">
+                    <div className="flex items-start gap-3">
+                      <div className="bg-purple-100 p-2 rounded-lg text-purple-600">
+                        <Calendar className="h-5 w-5" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-medium">Réunion mensuelle</h3>
+                        <p className="text-xs text-gray-500">22 Mai 2025 - 14:30</p>
+                        <p className="text-sm text-gray-600 mt-1">Revue des performances et objectifs</p>
+                      </div>
+                      <Badge variant="outline" className="ml-2">Planifié</Badge>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      </div>
     </main>
   );
 }

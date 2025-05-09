@@ -36,6 +36,9 @@ disable: true, // désactiver temporairement
 
 const nextConfig = {
   reactStrictMode: true,
+ images: {
+    domains: ["img.freepik.com"], // Add the hostname here
+  },
   env: {
     BACKEND_URL: process.env.BACKEND_URL,
   },

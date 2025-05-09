@@ -3,6 +3,23 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@keyframes shine {
+  0% { transform: translateX(-100%) skewX(-15deg); }
+  100% { transform: translateX(100%) skewX(-15deg); }
+}
+
+.animate-shine {
+  animation: shine 2s infinite;
+}
+/* Animation autoscroll */
+@keyframes autoscroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-autoscroll {
+  animation: autoscroll 40s linear infinite;
+}
 
 @layer base {
   :root {

@@ -1,6 +1,7 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 //import { ClientSidebar } from '@/components/client/sidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,8 +13,21 @@ import { Separator } from '@/components/ui/separator';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { GearIcon, BellIcon, LockClosedIcon, GlobeIcon } from '@radix-ui/react-icons';
 import useAutoLogin from "@/hooks/usecheckLogin";
+import { useAuth, useLogout } from "@/services/auth.apis";
+//import { useToast } from '@/hooks/use-toast';
+
+//
 export default function SettingsPage() {
   useAutoLogin({ path: "/parametres" });
+
+// recuperation des users infos=================================
+  const { mutate, data, isPending, isError } = useAuth();
+ useEffect(() => {
+    mutate(); // déclenche la requête quand le composant est monté
+  }, []);
+  // const { toast } = useToast();
+
+
   type Settings = {
     language: string;
     timezone: string;
@@ -33,7 +47,7 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState<Settings>({
     language: 'fr',
     timezone: 'Europe/Paris',
-    email: 'john.doe@example.com',
+    email: data?.data?.user?.email || "Chargement...",
     notifications: {
         email: true,
         sms: false,
@@ -67,7 +81,12 @@ export default function SettingsPage() {
 
   const handleSave = () => {
     // Ici vous ajouteriez la logique API pour sauvegarder
-    toast.success('Paramètres sauvegardés avec succès');
+    // toast({
+    //   variant: 'default',
+    //   title: 'Déconnexion',
+    //   description: 'Déconnexion réussie.',
+    //   className: "bg-green-500 text-white",
+    // });
   };
 
   const SettingsSection = ({ 
@@ -195,7 +214,7 @@ export default function SettingsPage() {
                   <Input
                     id="email"
                     type="email"
-                    value={settings.email}
+                    value={data?.data?.user?.email || "Chargement..."}
                     onChange={(e) => handleChange('email', e.target.value)}
                   />
                 </div>
