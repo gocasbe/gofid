@@ -163,8 +163,19 @@ export const useDeleteStore = () => {
   });
 };
 
-
-export const useAdminStores = (userId: number) => {
+export const useAdminStores = (userId: string | undefined) => {
+  return useQuery<Store[]>({
+    queryKey: ['stores', 'user', userId],
+    queryFn: async () => {
+      const res = await axios.get(
+        `${API_URL}/api/stores/user/${userId}`, axiosConfig()
+      );
+      return res.data;
+    },
+    //enabled: !!userId // La requête ne s'exécute que si userId est défini
+  });
+};
+export const useAdminStores2 = (userId: number) => {
   const { toast } = useToast();
 
   return useQuery<Store, Error,  ['stores']>({

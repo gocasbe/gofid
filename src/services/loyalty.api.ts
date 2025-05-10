@@ -1,61 +1,88 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-'use client';
+
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { LoyaltyProgram, LoyaltyProgramCreateDTO, LoyaltyStatusResponse, Store } from '@/types/types.interface';
+import { LoyaltyProgram, LoyaltyProgramCreateDTO } from '@/types/types.interface';
 import axios from 'axios';
-import { useToast } from '@/hooks/use-toast';
+// import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { API_URL, axiosConfig } from '@/lib/axios-config';
 
 type LoyaltyProgramUpdateDTO = Partial<LoyaltyProgramCreateDTO>
 
 // Créer un programme de fidélité
-export const useCreateLoyaltyProgram = () => {
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-  const router = useRouter();
+// export const useCreateLoyaltyProgram = () => {
+//   const queryClient = useQueryClient();
+  // const { toast } = useToast();
+//   const router = useRouter();
 
-  return useMutation({
-    mutationFn: async (data: LoyaltyProgramCreateDTO) => {
-      try {
-        const response = await axios.post<{ 
-          message: string; 
-          loyaltyProgram: LoyaltyProgram 
-        }>(
-          `${API_URL}/api/loyalty-programs`,
-          data,
-          axiosConfig()
-        );
-        return response.data;
-      } catch (error: any) {
-        const errorMessage = error.response?.data?.message || 'Échec de la création du programme';
-        toast({
-          variant: 'destructive',
-          title: 'Erreur',
-          description: errorMessage,
-        });
-        throw error;
-      }
+//   return useMutation({
+//     mutationFn: async (data: LoyaltyProgramCreateDTO) => {
+//       try {
+//         const response = await axios.post<{ 
+//           message: string; 
+//           loyaltyProgram: LoyaltyProgram 
+//         }>(
+//           `${API_URL}/api/loyalty-programs`,
+//           data,
+//           axiosConfig()
+//         );
+//         return response.data;
+//       } catch (error: any) {
+//         const errorMessage = error.response?.data?.message || 'Échec de la création du programme';
+//         toast({
+//           variant: 'destructive',
+//           title: 'Erreur',
+//           description: errorMessage,
+//         });
+//         throw error;
+//       }
+//     },
+//     onSuccess: (data) => {
+//       queryClient.invalidateQueries({ queryKey: ['loyaltyPrograms'] });
+//       toast({
+//         variant: 'default',
+//         title: 'Succès',
+//         description: data.message,
+//         className: 'bg-green-500 text-white',
+//       });
+//       router.push(`/loyalty-programs/${data.loyaltyProgram.id}`);
+//     },
+//   });
+// };
+
+
+export const useCreateLoyaltyProgram = (options?: {
+  onSuccess?: (data: { message: string; loyaltyProgram: LoyaltyProgram }) => void;
+  onError?: (error: unknown) => void;
+}) => {
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: async (programData: LoyaltyProgramCreateDTO) => {
+      const response = await axios.post<{
+        message: string;
+        loyaltyProgram: LoyaltyProgram;
+      }>(`${API_URL}/api/loyalty-programs`, programData, axiosConfig());
+      return response.data;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['loyaltyPrograms'] });
-      toast({
-        variant: 'default',
-        title: 'Succès',
-        description: data.message,
-        className: 'bg-green-500 text-white',
-      });
-      router.push(`/loyalty-programs/${data.loyaltyProgram.id}`);
+      options?.onSuccess?.(data);
+    },
+    onError: (error) => {
+      options?.onError?.(error);
     },
   });
+  return mutation;
 };
+
 
 // Mettre à jour un programme de fidélité
 export const useUpdateLoyaltyProgram = () => {
   const queryClient = useQueryClient();
-  const { toast } = useToast();
+  // const { toast } = useToast();
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: LoyaltyProgramUpdateDTO }) => {
@@ -71,22 +98,22 @@ export const useUpdateLoyaltyProgram = () => {
         return response.data;
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || 'Échec de la mise à jour du programme';
-        toast({
-          variant: 'destructive',
-          title: 'Erreur',
-          description: errorMessage,
-        });
+        // toast({
+        //   variant: 'destructive',
+        //   title: 'Erreur',
+        //   description: errorMessage,
+        // });
         throw error;
       }
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['loyaltyPrograms'] });
-      toast({
-        variant: 'default',
-        title: 'Succès',
-        description: data.message,
-        className: 'bg-green-500 text-white',
-      });
+      // toast({
+      //   variant: 'default',
+      //   title: 'Succès',
+      //   description: data.message,
+      //   className: 'bg-green-500 text-white',
+      // });
     },
   });
 };
@@ -94,7 +121,7 @@ export const useUpdateLoyaltyProgram = () => {
 // Supprimer un programme de fidélité
 export const useDeleteLoyaltyProgram = () => {
   const queryClient = useQueryClient();
-  const { toast } = useToast();
+  // const { toast } = useToast();
   const router = useRouter();
 
   return useMutation({
@@ -107,22 +134,22 @@ export const useDeleteLoyaltyProgram = () => {
         return response.data;
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || 'Échec de la suppression du programme';
-        toast({
-          variant: 'destructive',
-          title: 'Erreur',
-          description: errorMessage,
-        });
+        // toast({
+        //   variant: 'destructive',
+        //   title: 'Erreur',
+        //   description: errorMessage,
+        // });
         throw error;
       }
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['loyaltyPrograms'] });
-      toast({
-        variant: 'default',
-        title: 'Succès',
-        description: data.message,
-        className: 'bg-green-500 text-white',
-      });
+      // toast({
+      //   variant: 'default',
+      //   title: 'Succès',
+      //   description: data.message,
+      //   className: 'bg-green-500 text-white',
+      // });
       router.push('/loyalty-programs');
     },
   });
@@ -130,7 +157,7 @@ export const useDeleteLoyaltyProgram = () => {
 
 // Récupérer tous les programmes de fidélité
 export const useAllLoyaltyPrograms = () => {
-  const { toast } = useToast();
+  // const { toast } = useToast();
 
   return useQuery<LoyaltyProgram[]>({
     queryKey: ['loyaltyPrograms'],
@@ -146,11 +173,11 @@ export const useAllLoyaltyPrograms = () => {
         return response.data.loyaltyPrograms;
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || 'Échec de la récupération des programmes';
-        toast({
-          variant: 'destructive',
-          title: 'Erreur',
-          description: errorMessage,
-        });
+        // toast({
+        //   variant: 'destructive',
+        //   title: 'Erreur',
+        //   description: errorMessage,
+        // });
         throw error;
       }
     },
@@ -159,7 +186,7 @@ export const useAllLoyaltyPrograms = () => {
 
 // Récupérer un programme par ID
 export const useLoyaltyProgramById = (id: string | undefined) => {
-  const { toast } = useToast();
+  // const { toast } = useToast();
 
   return useQuery<LoyaltyProgram>({
     queryKey: ['loyaltyProgram', id],
@@ -175,11 +202,11 @@ export const useLoyaltyProgramById = (id: string | undefined) => {
         return response.data.loyaltyProgram;
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || 'Échec de la récupération du programme';
-        toast({
-          variant: 'destructive',
-          title: 'Erreur',
-          description: errorMessage,
-        });
+        // toast({
+        //   variant: 'destructive',
+        //   title: 'Erreur',
+        //   description: errorMessage,
+        // });
         throw error;
       }
     },
@@ -188,8 +215,8 @@ export const useLoyaltyProgramById = (id: string | undefined) => {
 };
 
 // Récupérer le programme d'un magasin
-export const useLoyaltyProgramByStoreId = (magasin_id: string | undefined) => {
-  const { toast } = useToast();
+export const useLoyaltyProgramByStoreId = (magasin_id: string) => {
+  // const { toast } = useToast();
 
   return useQuery<LoyaltyProgram>({
     queryKey: ['loyaltyProgram', 'store', magasin_id],
@@ -207,11 +234,11 @@ export const useLoyaltyProgramByStoreId = (magasin_id: string | undefined) => {
         // Ne pas afficher d'erreur si c'est une 404 (magasin sans programme)
         if (error.response?.status !== 404) {
           const errorMessage = error.response?.data?.message || 'Échec de la récupération du programme';
-          toast({
-            variant: 'destructive',
-            title: 'Erreur',
-            description: errorMessage,
-          });
+          // toast({
+          //   variant: 'destructive',
+          //   title: 'Erreur',
+          //   description: errorMessage,
+          // });
         }
         throw error;
       }
@@ -222,7 +249,7 @@ export const useLoyaltyProgramByStoreId = (magasin_id: string | undefined) => {
 
 // Récupérer les programmes actifs
 export const useActiveLoyaltyPrograms = () => {
-  const { toast } = useToast();
+  // const { toast } = useToast();
 
   return useQuery<LoyaltyProgram[]>({
     queryKey: ['loyaltyPrograms', 'active'],
@@ -238,11 +265,11 @@ export const useActiveLoyaltyPrograms = () => {
         return response.data.loyaltyPrograms;
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || 'Échec de la récupération des programmes actifs';
-        toast({
-          variant: 'destructive',
-          title: 'Erreur',
-          description: errorMessage,
-        });
+        // toast({
+        //   variant: 'destructive',
+        //   title: 'Erreur',
+        //   description: errorMessage,
+        // });
         throw error;
       }
     },

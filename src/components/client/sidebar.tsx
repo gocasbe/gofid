@@ -42,12 +42,12 @@ const adminItems = [
   { name: "Tableau de bord", href: "/dashboard", icon: Home },
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Notifications", href: "/notifications", icon: Bell },
- { name: "Scanner", href: "/scan", icon: Scan },
+  { name: "Scanner", href: "/scan", icon: Scan },
   // { name: "Paramètres", href: "/parametres", icon: Settings },
 
   { name: "Programmes de fidélité", href: "/admin/fidelite", icon: Scan },
   { name: "Gestion des utilisateurs", href: "/admin/users", icon: Scan },
-   { name: "Profil", href: "/admin/profile", icon: User },
+  { name: "Profil", href: "/profile", icon: User },
   // { name: "Déconnexion", href: "/logout", icon: X },
 ]
 // 
@@ -200,8 +200,8 @@ export function ClientSidebar() {
           </Link>
         </div>
       </aside>
-
-      {/* Mobile Sidebar */}
+      {/* 
+      /* Mobile Sidebar */ }
       {isOpen && (
         <div className="md:hidden fixed inset-0 z-50 bg-black/50">
           <div className="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg">
@@ -234,28 +234,52 @@ export function ClientSidebar() {
             </div>
 
             <nav className="p-2 overflow-y-auto max-h-[calc(100vh-180px)]">
-              {navItemsMobile.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
-                    pathname === item.href
-                      ? "bg-[#1E93D1] text-white"
-                      : "hover:bg-[#1e92d169]"
-                  )}
-                  onClick={() => setIsOpen(false)}
-                >
-                  <item.icon className="h-5 w-5" />
-                  {item.name}
-                </Link>
-              ))}
+
+              {data?.data?.user?.type_utilisateur === "CLIENT" && (
+                <nav className="mt-4">
+                  {navItemsMobile.map((item) => (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      className={cn(
+                        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
+                        pathname === item.href
+                          ? "bg-[#1E93D1] text-white"
+                          : "hover:bg-[#1e92d169]"
+                      )}
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <item.icon className="h-5 w-5" />
+                      {item.name}
+                    </Link>
+                  ))}
+                </nav>
+              )}
+              {/* Admin Items */}
+              {data?.data?.user?.type_utilisateur === "ADMIN" && (
+                <nav className="mt-4">
+                  {adminItems.map((item) => (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      className={cn(
+                        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
+                        pathname === item.href
+                          ? "bg-[#1E93D1] text-white"
+                          : "hover:bg-[#1e92d169]"
+                      )}
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <item.icon className="h-5 w-5" />
+                      {item.name}
+                    </Link>
+                  ))}
+                </nav>
+              )}
             </nav>
 
             <div className="absolute bottom-0 left-0 right-0 p-4 border-t bg-white">
               {/* / bouton de deconnexion */}
-
-
               <Button
                 onClick={() => {
                   logout();
@@ -286,7 +310,6 @@ export function ClientSidebar() {
                       {data?.data?.user?.email || "Email non disponible"}
                     </p>
                   )}
-                  {/* <p className="text-xs text-gray-500">utilisateur@example.com</p> */}
                 </div>
               </div>
             </div>

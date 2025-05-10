@@ -69,22 +69,6 @@ export interface UserPasswordUpdate {
 
 
 
-// export interface Store {
-//   id: number;
-//   nom: string;
-//   adresse: string;
-//   telephone: string;
-//   email: string;
-//   logo?: string;
-//   description?: string;
-//   admin_id: number;
-//   actif: boolean;
-//   createdAt: Date;
-//   updatedAt: Date;
-//   admin?: User;
-//   loyaltyProgram?: LoyaltyProgram;
-// }
-
 // export interface LoyaltyProgram {
 //   id: number;
 //   magasin_id: number;
@@ -103,15 +87,19 @@ export interface UserPasswordUpdate {
 //interface pour les stores
 export interface LoyaltyProgram {
   id: number;
-  montant_declenchement: string;
+  magasin_id: number;
+  seuil_points: number;
+  montant_declenchement: number;
   points_attribues: number;
   date_debut: string;
-  date_fin: string;
+  date_fin?: string; // Null signifies "no end date"
+  description?: string;
   actif: boolean;
+  nom?: string;
 }
 
 export interface Store {
-  id: number;
+  id: string;
   nom: string;
   adresse: string;
   code_postal: string;
@@ -202,13 +190,15 @@ export interface Reward {
 
 
 export interface LoyaltyProgramCreateDTO {
-  nom: string;
-  description: string;
-  taux_conversion: number;
-  seuil_palier: number;
-  bonus_palier: number;
-  date_debut: Date;
-  date_fin?: Date;
+  magasin_id: string;
+  seuil_points: number;
+  montant_declenchement: number;
+  points_attribues: number;
+  date_debut: string;
+  date_fin?: string; // Null signifies "no end date"
+  description?: string;
+  actif: boolean;
+  nom?: string;
 }
 
 export interface InvoiceCreateDTO {
