@@ -19,7 +19,7 @@ import { API_URL, axiosConfig } from '@/lib/axios-config'
 
 // Fonction pour mettre à jour un programme
 const updateLoyaltyProgram = async (
-  programId: number, 
+  programId: string, 
   updateData: LoyaltyProgramUpdateDTO 
 ): Promise<{
   message: string;
@@ -45,7 +45,7 @@ const createLoyaltyProgram = async (programData: LoyaltyProgramCreateDTO) => {
   }
 }
 //delete program
-const deleteLoyaltyProgram = async (programId: number): Promise<DeleteResponse> => {
+const deleteLoyaltyProgram = async (programId: string): Promise<DeleteResponse> => {
   try {
     const response = await axios.delete(
       `${API_URL}/api/loyalty-programs/${programId}`,axiosConfig());
@@ -63,7 +63,18 @@ export default function LoyaltyProgramDashboard() {
   const [searchTerm, setSearchTerm] = useState('')
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
-  const [currentProgram, setCurrentProgram] = useState<LoyaltyProgram | null>(null)
+  const [currentProgram, setCurrentProgram] = useState<LoyaltyProgram>({
+    id: '',
+    magasin_id: '',
+    seuil_points: 0,
+    montant_declenchement: 0,
+    points_attribues: 0,
+    date_debut: '',
+    date_fin: undefined,
+    description: '',
+    actif: false,
+    nom: '',
+  })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
@@ -99,6 +110,7 @@ export default function LoyaltyProgramDashboard() {
         const data = await getUserStores()
         if (data.length > 0) {
           const storeData = data[0]
+          console.log("PRogramme de fidelite:",storeData.loyaltyProgram)
           setStore(storeData)
           setProgram(storeData.loyaltyProgram)
           setFormData(prev => ({
@@ -113,7 +125,7 @@ export default function LoyaltyProgramDashboard() {
       }
     }
     fetchStores()
-  },[])
+  },[isEditDialogOpen])
 
   // Gestion de la création
   const handleCreate = async () => {
@@ -127,10 +139,11 @@ export default function LoyaltyProgramDashboard() {
         actif: true
       }
 
-      const response = await createLoyaltyProgram(programData)
+      const createdProgram = await createLoyaltyProgram(programData)
       
       setIsCreateDialogOpen(false)
-      setProgram(response.loyaltyProgram)
+      // setProgram(response.loyaltyProgram)
+      setProgram(createdProgram)
       setFormData({
         magasin_id: store.id.toString(),
         seuil_points: 0,
@@ -148,11 +161,19 @@ export default function LoyaltyProgramDashboard() {
   }
 
   // Gestion de la mise à jour
+  useEffect(()=>{
+    if(program!=null){
+      setCurrentProgram(program)
+    }
+  },[program])
+
 const handleUpdate = async () => {
-  if (!program) {
-    console.error("Aucun programme sélectionné pour la mise à jour");
-    return;
-  }
+  if (!currentProgram || !currentProgram.id) {
+  console.error("Aucun programme sélectionné pour la mise à jour");
+  return;
+}
+
+
 
   try {
     const updateData: LoyaltyProgramUpdateDTO = {
@@ -165,8 +186,8 @@ const handleUpdate = async () => {
       ...(formData.date_fin && { date_fin: formData.date_fin })
     };
 
-    const response = await updateLoyaltyProgram(program.id, updateData);
-    
+    // const response = await updateLoyaltyProgram(program.id, updateData);
+    const response = await updateLoyaltyProgram(currentProgram.id, updateData);
     // Mise à jour de l'état avec le programme modifié
     setProgram(response.loyaltyProgram);
     setIsEditDialogOpen(false);
@@ -181,7 +202,7 @@ const handleUpdate = async () => {
   if (error) return <div className="p-4 text-red-500">{error}</div>
 
   // Handle delete program
-  const handleDelete = async (programId: number) => {
+  const handleDelete = async (programId: string) => {
     try {
       await deleteLoyaltyProgram(programId);
       setProgram(null); // Remove the program from the state
@@ -278,12 +299,12 @@ const handleUpdate = async () => {
                   <p className="text-xs sm:text-sm">
                     <span className="font-medium">Téléphone:</span> {store.telephone}
                   </p>
-                  <p className="text-xs sm:text-sm">
+                  <span className="text-xs sm:text-sm">
                     <span className="font-medium">Statut:</span>
                     <Badge variant={store.actif ? 'default' : 'secondary'} className="ml-2">
                       {store.actif ? 'Actif' : 'Inactif'}
                     </Badge>
-                  </p>
+                  </span>
                 </div>
               </div>
             </CardContent>
@@ -370,7 +391,7 @@ const handleUpdate = async () => {
                                   if (open && program) {
                                     setCurrentProgram(program)
                                     setFormData({
-                                      magasin_id: program.magasin_id.toString(),
+                                      magasin_id: currentProgram?.magasin_id,
                                       nom: program.nom || '',
                                       description: program.description || '',
                                       montant_declenchement: program.montant_declenchement,
@@ -479,7 +500,7 @@ const handleUpdate = async () => {
                                   onClick={() => {
                                     setCurrentProgram(program)
                                     setFormData({
-                                      magasin_id: program.magasin_id.toString(),
+                                      magasin_id: currentProgram?.magasin_id,
                                       nom: program.nom || '',
                                       description: program.description || '',
                                       montant_declenchement: program.montant_declenchement,

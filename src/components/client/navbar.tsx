@@ -9,14 +9,14 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 
-import { useUserNotifications} from '@/services/alert.apis';
+import { useUserNotifications } from '@/services/alert.apis';
 import { Notification } from '@/types/types.interface';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trash2, Eye,InfoIcon, AlertCircle, CheckCircle } from 'lucide-react';
+import { Trash2, Eye, InfoIcon, AlertCircle, CheckCircle } from 'lucide-react';
 
 
 export function Navbar() {
-    const {
+  const {
     data: notificationsData,
     isLoading,
     isError,
@@ -36,14 +36,14 @@ export function Navbar() {
   };
   const router = useRouter();
 
-    const notifications: Notification[] = Array.isArray(notificationsData) ? notificationsData : [];
+  const notifications: Notification[] = Array.isArray(notificationsData) ? notificationsData : [];
   const unreadCount = notifications.filter((n: Notification) => !n.lue).length;
   const getIconForNotification = (notification: Notification) => {
     if (notification.titre.toLowerCase().includes('erreur')) return <AlertCircle className="text-red-500" />;
     if (notification.titre.toLowerCase().includes('succès')) return <CheckCircle className="text-green-500" />;
     return <InfoIcon className="text-blue-500" />;
   };
-    if (isLoading) {
+  if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
@@ -81,10 +81,10 @@ export function Navbar() {
               onClick={toggleNotificationPanel}
             >
               <Bell size={20} className="text-gray-700" />
-             
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full animate-pulse">
-                  {unreadCount > 0 ? unreadCount : 0}
-                </span> 
+
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full animate-pulse">
+                {unreadCount > 0 ? unreadCount : 0}
+              </span>
             </Button>
 
             {/* Panneau de notifications */}
@@ -102,14 +102,18 @@ export function Navbar() {
                     >
                       <div className="flex justify-between items-start">
                         <h4 className="font-medium text-sm text-gray-800">{notif.titre}</h4>
-                        <span className="text-xs text-gray-500">{notif.date_envoi.toLocaleDateString()}</span>
+                        <span className="text-xs text-gray-500">{new Date(notif.date_envoi).toLocaleDateString('fr-FR', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })}</span>
                       </div>
                       <p className="text-xs text-gray-600 mt-1">{notif.message}</p>
                     </div>
                   ))}
                 </div>
                 <div className="p-2 bg-primary/5 border-t border-gray-100 text-center">
-                  <Button variant="link" onClick={()=>{router.push("/notifications")}} className="text-xs text-primary w-full">Voir toutes les notifications</Button>
+                  <Button variant="link" onClick={() => { router.push("/notifications") }} className="text-xs text-primary w-full">Voir toutes les notifications</Button>
                 </div>
               </div>
             )}

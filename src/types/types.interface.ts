@@ -86,8 +86,8 @@ export interface UserPasswordUpdate {
 // }
 //interface pour les stores
 export interface LoyaltyProgram {
-  id: number;
-  magasin_id: number;
+  id: string;
+  magasin_id: string;
   seuil_points: number;
   montant_declenchement: number;
   points_attribues: number;

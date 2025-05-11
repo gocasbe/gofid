@@ -10,6 +10,8 @@ import {
   Menu,
   Search,
   Bell,
+  Badge,
+ UserCog
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -45,8 +47,8 @@ const adminItems = [
   { name: "Scanner", href: "/scan", icon: Scan },
   // { name: "Paramètres", href: "/parametres", icon: Settings },
 
-  { name: "Programmes de fidélité", href: "/admin/fidelite", icon: Scan },
-  { name: "Gestion des utilisateurs", href: "/admin/users", icon: Scan },
+  { name: "Programmes de fidélité", href: "/admin/fidelite", icon: Badge },
+  { name: "Gestion des utilisateurs", href: "/admin/users", icon: UserCog },
   { name: "Profil", href: "/profile", icon: User },
   // { name: "Déconnexion", href: "/logout", icon: X },
 ]

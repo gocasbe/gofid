@@ -101,7 +101,7 @@ export default function NotificationsPage() {
     isError,
     refetch,
   } = useUserNotifications();
-
+const notifications: Notification[] = Array.isArray(notificationsData) ? notificationsData : [];
   const updateStatus = useUpdateNotificationStatus();
   const deleteNotif = useDeleteNotification();
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
@@ -121,7 +121,7 @@ export default function NotificationsPage() {
     refetch();
   }, [updateStatus.isSuccess, deleteNotif.isSuccess]);
 
-  const notifications = notificationsData?.notifications || [];
+  // const notifications = notificationsData?.notifications || [];
   const unreadCount = notifications.filter(n => !n.lue).length;
 
   const getIconForNotification = (notification: Notification) => {
@@ -226,7 +226,13 @@ export default function NotificationsPage() {
                         </div>
                         <p className="text-gray-600 mt-1">{notification.message}</p>
                         <p className="text-xs text-gray-400 mt-2">
-                          {new Date(notification.date_envoi).toLocaleString()}
+                          {/* {new Date(notification.date_envoi).toLocaleString()} */}
+                           {new Date(notification.date_envoi).toLocaleDateString('fr-FR', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+})}
+
                         </p>
                       </div>
                     </div>
