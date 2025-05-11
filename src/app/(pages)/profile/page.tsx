@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { CameraIcon, EditIcon } from './component/icons';
-import { SocialAccounts as ImportedSocialAccounts } from './component/social-accounts';
+// import { SocialAccounts as ImportedSocialAccounts } from './component/social-accounts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -208,10 +208,10 @@ export default function ClientProfilePage() {
           </div>
 
           {/* Réseaux sociaux */}
-          <div className="border-t border-gray-200 px-6 py-4">
+          {/* <div className="border-t border-gray-200 px-6 py-4">
             <h3 className="font-medium text-gray-900 mb-3">Réseaux sociaux</h3>
             <ImportedSocialAccounts />
-          </div>
+          </div> */}
         </div>
       </div>
     </main>
