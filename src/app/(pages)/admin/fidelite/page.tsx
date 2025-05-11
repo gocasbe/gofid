@@ -1,8 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable react-hooks/rules-of-hooks */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-"use client" // Ajoutez cette directive au début du fichier
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client"
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Search, Edit, Trash2, ToggleLeft, ToggleRight, Download } from 'lucide-react'
@@ -12,45 +10,65 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
-import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog';
-import { ToastAction } from "@/components/ui/toast";
-// import { useToast } from '@/hooks/use-toast'
-import { Store, User } from '@/types/types.interface'
-import { useAuth } from '@/services/auth.apis';
-import { useAdminStores } from '@/services/store.apis';
-import {ProgramForm} from '@/components/fidelite/client-component';
-import { getUserId} from '@/lib/axios-config'
-import { getUserStores } from '@/services/getStore';
-import axios from 'axios';
-import { API_URL } from '@/lib/axios-config';
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog'
+import { Store, LoyaltyProgram, LoyaltyProgramUpdateDTO, LoyaltyProgramCreateDTO, DeleteResponse } from '@/types/types.interface'
+import { ProgramForm } from '@/components/fidelite/client-component'
+import { getUserStores } from '@/services/getStore'
+import axios from 'axios'
+import { API_URL, axiosConfig } from '@/lib/axios-config'
 
-export interface LoyaltyProgramCreateDTO {
-  magasin_id: string;
-  seuil_points: number;
-  montant_declenchement: number;
-  points_attribues: number;
-  date_debut: string;
-  date_fin?: string;
-  description?: string;
-  actif: boolean;
-  nom?: string;
+// Fonction pour mettre à jour un programme
+const updateLoyaltyProgram = async (
+  programId: number, 
+  updateData: LoyaltyProgramUpdateDTO 
+): Promise<{
+  message: string;
+  loyaltyProgram: LoyaltyProgram;
+}> => {
+  try {
+    const response = await axios.put(
+      `${API_URL}/api/loyalty-programs/${programId}`,
+      updateData, axiosConfig() )
+    return response.data
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || 'Erreur lors de la mise à jour du programme')
+  }
 }
 
-export interface LoyaltyProgram extends Omit<LoyaltyProgramCreateDTO, 'magasin_id'> {
-  id: number;
-  magasin_id: number;
-  createdAt: string;
-  updatedAt: string;
+// Fonction pour créer un programme
+const createLoyaltyProgram = async (programData: LoyaltyProgramCreateDTO) => {
+  try {
+    const response = await axios.post(`${API_URL}/api/loyalty-programs`, programData, axiosConfig())
+    return response.data
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || 'Erreur lors de la création du programme')
+  }
 }
+//delete program
+const deleteLoyaltyProgram = async (programId: number): Promise<DeleteResponse> => {
+  try {
+    const response = await axios.delete(
+      `${API_URL}/api/loyalty-programs/${programId}`,axiosConfig());
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || 'Erreur lors de la suppression du programme');
+  }
+};
+
+//
 
 export default function LoyaltyProgramDashboard() {
-    
   const [store, setStore] = useState<Store | null>(null)
-  const [programs, setProgram] = useState<LoyaltyProgram | null>(null)
+  const [program, setProgram] = useState<LoyaltyProgram | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [currentProgram, setCurrentProgram] = useState<LoyaltyProgram | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const router = useRouter()
+
+  // État du formulaire
   const [formData, setFormData] = useState<LoyaltyProgramCreateDTO>({
     magasin_id: '0',
     seuil_points: 0,
@@ -61,294 +79,165 @@ export default function LoyaltyProgramDashboard() {
     description: '',
     actif: true,
     nom: '',
-  });
-  // const { toast } = useToast()
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  })
 
+  // Responsive breakpoints
+  const [isMobile, setIsMobile] = useState(false)
 
-
-
-
-
-
-// Dans votre useEffect qui charge les stores
-useEffect(() => {
-  const fetchStores = async () => {
-    try {
-      const data = await getUserStores();
-      console.log("Fetched Stores:", data);
-      if (data.length > 0) {
-        const storeData = data[0];
-        setStore(storeData);
-       // setProgram(storeData.loyaltyProgram || null);
-        
-        // Initialiser le formData avec le magasin_id
-        setFormData(prev => ({
-          ...prev,
-          magasin_id: storeData.id
-        }));
-      }
-    } catch (err) {
-      setError('Erreur lors du chargement des magasins');
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
     }
-  };
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
-  fetchStores();
-}, []);
-
-  if (loading) return <div>Chargement...</div>;
-  if (error) return <div>{error}</div>;
-//   }, [data, 
-// 
-// fetchError]);
-
-
-
-
-
-// create , update delete
-
-
-// create program
-const createLoyaltyProgram = async (programData: LoyaltyProgramCreateDTO): Promise<{
-  message: string;
-  loyaltyProgram: LoyaltyProgram;
-}> => {
-  try {
-    const response = await axios.post(
-      `${API_URL}/api/loyalty-programs`, 
-      programData,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('authToken')}`
+  useEffect(() => {
+    const fetchStores = async () => {
+      try {
+        const data = await getUserStores()
+        if (data.length > 0) {
+          const storeData = data[0]
+          setStore(storeData)
+          setProgram(storeData.loyaltyProgram)
+          setFormData(prev => ({
+            ...prev,
+            magasin_id: storeData.id.toString()
+          }))
         }
+      } catch (err) {
+        setError('Erreur lors du chargement des magasins')
+      } finally {
+        setLoading(false)
       }
-    );
-    return response.data;
-  } catch (error: any) {
-    throw new Error(error.response?.data?.message || 'Erreur lors de la création du programme');
-  }
-};
+    }
+    fetchStores()
+  },[])
 
-const handleCreate = async () => {
-  if (!store?.id) {
-    console.error("Aucun magasin sélectionné");
+  // Gestion de la création
+  const handleCreate = async () => {
+    if (!store?.id) return
+
+    try {
+      const programData: LoyaltyProgramCreateDTO = {
+        ...formData,
+        magasin_id: store.id.toString(),
+        // date_debut: new Date().toISOString(),
+        actif: true
+      }
+
+      const response = await createLoyaltyProgram(programData)
+      
+      setIsCreateDialogOpen(false)
+      setProgram(response.loyaltyProgram)
+      setFormData({
+        magasin_id: store.id.toString(),
+        seuil_points: 0,
+        montant_declenchement: 0,
+        points_attribues: 0,
+        date_debut: new Date().toISOString(),
+        date_fin: undefined,
+        description: '',
+        actif: true,
+        nom: '',
+      })
+    } catch (error: any) {
+      console.error('Erreur:', error.message)
+    }
+  }
+
+  // Gestion de la mise à jour
+const handleUpdate = async () => {
+  if (!program) {
+    console.error("Aucun programme sélectionné pour la mise à jour");
     return;
   }
 
   try {
-    const programData: LoyaltyProgramCreateDTO = {
-      magasin_id: store.id.toString(),
-      seuil_points: formData.seuil_points,
+    const updateData: LoyaltyProgramUpdateDTO = {
+      nom: formData.nom,
+      description: formData.description,
       montant_declenchement: formData.montant_declenchement,
       points_attribues: formData.points_attribues,
-      date_debut: new Date().toISOString(),
-      date_fin: formData.date_fin,
-      description: formData.description,
-      nom: formData.nom,
-      actif: true
+      seuil_points: formData.seuil_points,
+      actif: formData.actif,
+      ...(formData.date_fin && { date_fin: formData.date_fin })
     };
 
-    const response = await createLoyaltyProgram(programData);
+    const response = await updateLoyaltyProgram(program.id, updateData);
     
-    setIsCreateDialogOpen(false);
-    setProgram({
-      ...response.loyaltyProgram,
-      createdAt: response.loyaltyProgram.createdAt || new Date().toISOString(),
-      updatedAt: response.loyaltyProgram.updatedAt || new Date().toISOString(),
-    });
+    // Mise à jour de l'état avec le programme modifié
+    setProgram(response.loyaltyProgram);
+    setIsEditDialogOpen(false);
     
-    // Réinitialiser le formulaire
-    setFormData({
-      magasin_id: store.id,
-      seuil_points: 0,
-      montant_declenchement: 0,
-      points_attribues: 0,
-      date_debut: new Date().toISOString(),
-      date_fin: undefined,
-      description: '',
-      actif: true,
-      nom: '',
-    });
-
-    console.log('Programme créé avec succès:', response.message);
-
+    console.log('Programme mis à jour avec succès:', response.message);
   } catch (error: any) {
-    console.error('Erreur lors de la création:', error.message);
+    console.error('Erreur lors de la mise à jour:', error.message);
   }
 };
 
+  if (loading) return <div className="flex justify-center items-center min-h-screen">Chargement...</div>
+  if (error) return <div className="p-4 text-red-500">{error}</div>
 
-// const handleCreate = () => {
-//   if (!store?.id) {
-//     // toast({
-//     //   variant: "destructive",
-//     //   title: "Erreur",
-//     //   description: "Aucun magasin sélectionné",
-//     // });
-//     return;
-//   }
-
-//   const programData: LoyaltyProgramCreateDTO = {
-//     ...formData,
-//     magasin_id: store.id.toString(),
-//     date_debut: new Date().toISOString(),
-//     actif: true
-//   };
-
-//   createProgramMutation.mutate(programData, {
-//     onSuccess: (data) => {
-//       setIsCreateDialogOpen(false);
-//       setProgram(data.loyaltyProgram);
-//       // toast({
-//       //   variant: "default",
-//       //   title: "Succès",
-//       //   description: data.message,
-//       // });
-//       setFormData({
-//         magasin_id: store.id,
-//         seuil_points: 0,
-//         montant_declenchement: 0,
-//         points_attribues: 0,
-//         date_debut: new Date().toISOString(),
-//         date_fin: undefined,
-//         description: '',
-//         actif: true,
-//         nom: '',
-//       });
-//     },
-//     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//     onError: (error: any) => {
-//       // toast({
-//       //   variant: "destructive",
-//       //   title: "Erreur",
-//       //   description: error.message || "Échec de la création du programme",
-//       // });
-//     }
-//   });
-// };
-
-// const handleUpdate = () => {
-//   if (!currentProgram) return;
-
-//   updateProgramMutation.mutate({
-//     id: currentProgram.id.toString(),
-//     data: formData
-//   }, {
-//     onSuccess: (data) => {
-//       setCurrentProgram(null);
-//       setIsEditDialogOpen(false);
-//       setProgram(data.loyaltyProgram);
-//       // toast({
-//       //   variant: "default",
-//       //   title: "Succès",
-//       //   description: data.message,
-//       // });
-//     },
-//     onError: (error) => {
-//       // toast({
-//       //   variant: "destructive",
-//       //   title: "Erreur",
-//       //   description: error.message || "Échec de la mise à jour du programme",
-//       // });
-//     }
-//   });
-// };
-
-// const handleDelete = (programId: string) => {
-//   deleteProgramMutation.mutate(programId, {
-//     onSuccess: () => {
-//       setProgram(null);
-//       // toast({
-//       //   variant: "default",
-//       //   title: "Succès",
-//       //   description: "Programme supprimé avec succès",
-//       // });
-//     },
-//     onError: (error) => {
-//       // toast({
-//       //   variant: "destructive",
-//       //   title: "Erreur",
-//       //   description: error.message || "Échec de la suppression du programme",
-//       // });
-//     }
-//   });
-// };
-
-// const toggleProgramStatus = (programId: string, currentStatus: boolean) => {
-//   if (!programId) return;
-
-//   updateProgramMutation.mutate({
-//     id: programId,
-//     data: { actif: !currentStatus }
-//   }, {
-//     onSuccess: (data) => {
-//       // setProgram({currentProgram});
-//       // toast({
-//       //   variant: "default",
-//       //   title: "Succès",
-//       //   description: `Statut du programme mis à jour: ${data.loyaltyProgram.actif ? 'Actif' : 'Inactif'}`,
-//       // });
-//     },
-//     onError: (error) => {
-//       // toast({
-//       //   variant: "destructive",
-//       //   title: "Erreur",
-//       //   description: error.message || "Échec de la modification du statut",
-//       // });
-//     }
-//   });
-// };
-
-
- 
-
+  // Handle delete program
+  const handleDelete = async (programId: number) => {
+    try {
+      await deleteLoyaltyProgram(programId);
+      setProgram(null); // Remove the program from the state
+      console.log('Programme supprimé avec succès');
+    } catch (error: any) {
+      console.error('Erreur lors de la suppression du programme:', error.message);
+    }
+  };
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex justify-between items-center">
+        <div className="container mx-auto px-4 py-4 sm:py-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Programme de Fidélité</h1>
-            <p className="text-gray-600 mt-1">Gérez les programmes de fidélité de votre magasin</p>
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900">Programme de Fidélité</h1>
+            <p className="text-sm sm:text-base text-gray-600">Gérez les programmes de fidélité de votre magasin</p>
           </div>
-          <div className="flex items-center space-x-4">
-            <Button variant="outline" className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <Button variant="outline" className="flex items-center gap-2 w-full sm:w-auto">
               <Download className="h-4 w-4" />
-              Exporter
+              <span className="sr-only sm:not-sr-only">Exporter</span>
             </Button>
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="flex items-center gap-2">
+                <Button className="flex items-center gap-2 w-full sm:w-auto">
                   <Plus className="h-4 w-4" />
-                  Nouveau Programme
+                  <span className="sr-only sm:not-sr-only">Nouveau Programme</span>
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[600px]">
+              <DialogContent className="w-full max-w-[95vw] sm:max-w-[600px]">
                 <DialogHeader>
                   <DialogTitle>Créer un nouveau programme</DialogTitle>
                   <DialogDescription>
                     Remplissez les détails de votre nouveau programme de fidélité.
                   </DialogDescription>
                 </DialogHeader>
-                <ProgramForm formData={formData} handleChange={(e) => {
-                  const { name, value } = e.target
-                  setFormData(prev => ({
-                    ...prev,
-                    [name]: name === 'taux_conversion' || name === 'seuil_palier' || name === 'bonus_palier' 
-                      ? Number(value) 
-                      : value
-                  }))
-                }} setFormData={setFormData} />
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+                <ProgramForm 
+                  formData={formData} 
+                  handleChange={(e) => {
+                    const { name, value } = e.target
+                    setFormData(prev => ({
+                      ...prev,
+                      [name]: ['seuil_points', 'montant_declenchement', 'points_attribues'].includes(name) 
+                        ? Number(value) 
+                        : value
+                    }))
+                  }} 
+                  setFormData={setFormData} 
+                />
+                <DialogFooter className="flex flex-col sm:flex-row gap-2">
+                  <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)} className="w-full sm:w-auto">
                     Annuler
                   </Button>
-                  <Button onClick={handleCreate}>Créer</Button>
+                  <Button onClick={handleCreate} className="w-full sm:w-auto">
+                    Créer
+                  </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -357,43 +246,42 @@ const handleCreate = async () => {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+      <main className="container mx-auto px-4 py-6">
         {/* Store Info Card */}
         {store && (
-          <Card className="mb-8">
-            <CardHeader className="flex flex-row items-center justify-between pb-4">
+          <Card className="mb-6 sm:mb-8">
+            <CardHeader className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4">
               <CardTitle>Informations du Magasin</CardTitle>
-              <Button variant="outline" size="sm" onClick={() => useRouter().push('/admin/store-settings')}>
+              <Button variant="outline" size="sm" onClick={() => router.push('/admin/store-settings')}>
                 Modifier
               </Button>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="flex items-center space-x-4">
-                  {store && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={store?.logo || '/default-logo.png'}
-                      alt={`Logo ${store?.nom}`}
-                      className="h-16 w-16 rounded-md object-cover"
-                    />
-                  )}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <div className="flex items-center gap-4">
+                  <img
+                    src={store.logo || '/default-logo.png'}
+                    alt={`Logo ${store.nom}`}
+                    className="h-12 w-12 sm:h-16 sm:w-16 rounded-md object-cover"
+                  />
                   <div>
-                    <h3 className="text-lg font-medium">{store?.nom}</h3>
-                    <p className="text-sm text-gray-500">{store?.adresse}, {store?.code_postal} {store?.ville}</p>
+                    <h3 className="text-base sm:text-lg font-medium">{store.nom}</h3>
+                    <p className="text-xs sm:text-sm text-gray-500">
+                      {store.adresse}, {store.code_postal} {store.ville}
+                    </p>
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <p className="text-sm">
-                    <span className="font-medium">Email:</span> {store?.email}
+                <div className="space-y-1 sm:space-y-2">
+                  <p className="text-xs sm:text-sm">
+                    <span className="font-medium">Email:</span> {store.email}
                   </p>
-                  <p className="text-sm">
-                    <span className="font-medium">Téléphone:</span> {store?.telephone}
+                  <p className="text-xs sm:text-sm">
+                    <span className="font-medium">Téléphone:</span> {store.telephone}
                   </p>
-                  <p className="text-sm">
+                  <p className="text-xs sm:text-sm">
                     <span className="font-medium">Statut:</span>
-                    <Badge variant={store?.actif ? 'default' : 'secondary'} className="ml-2">
-                      {store?.actif ? 'Actif' : 'Inactif'}
+                    <Badge variant={store.actif ? 'default' : 'secondary'} className="ml-2">
+                      {store.actif ? 'Actif' : 'Inactif'}
                     </Badge>
                   </p>
                 </div>
@@ -404,134 +292,231 @@ const handleCreate = async () => {
 
         {/* Programs Section */}
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-4">
+          <CardHeader className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4">
             <CardTitle>Programmes de Fidélité</CardTitle>
-            <div className="relative w-64">
+            <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
-                placeholder="Rechercher un programme..."
-                className="pl-10"
+                placeholder="Rechercher..."
+                className="pl-10 w-full"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nom</TableHead>
-                  <TableHead>Montant Déclenchement</TableHead>
-                  <TableHead>Points Attribués</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Date de Début</TableHead>
-                  <TableHead>Date de Fin</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-             <TableBody>
-  {programs ? (
-    <TableRow key={programs.id}>
-      <TableCell className="font-medium">{programs.nom}</TableCell>
-      <TableCell>{programs.montant_declenchement}€</TableCell>
-      <TableCell>{programs.points_attribues}</TableCell>
-      <TableCell>{programs.description || 'Aucune description'}</TableCell>
-      <TableCell>
-        {new Date(programs.date_debut).toLocaleDateString()}
-      </TableCell>
-      <TableCell>
-        {programs.date_fin ? new Date(programs.date_fin).toLocaleDateString() : 'Indéfinie'}
-      </TableCell>
-      <TableCell>
-        <Badge variant={programs.actif ? 'default' : 'secondary'}>
-          {programs.actif ? 'Actif' : 'Inactif'}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => programs.actif !== undefined && console.log(programs.id.toString(), programs.actif)}
-        >
-          {programs.actif ? (
-            <ToggleRight className="h-5 w-5 text-green-500" />
-          ) : (
-            <ToggleLeft className="h-5 w-5 text-gray-400" />
-          )}
-        </Button>
-      </TableCell>
-      <TableCell>
-        <div className="flex space-x-2">
-          <Dialog
-            open={isEditDialogOpen}
-            onOpenChange={(open) => {
-              if (open) {
-                setCurrentProgram(programs);
-                setFormData({
-                  magasin_id: programs.magasin_id.toString(),
-                  seuil_points: programs.seuil_points,
-                  montant_declenchement: programs.montant_declenchement,
-                  points_attribues: programs.points_attribues,
-                  date_debut: programs.date_debut,
-                  date_fin: programs.date_fin,
-                  description: programs.description || '',
-                  actif: programs.actif,
-                  nom: programs.nom || '',
-                });
-              } else {
-                setCurrentProgram(null);
-              }
-              setIsEditDialogOpen(open);
-            }}
-          >
-            <DialogTrigger asChild>
-              <Button variant="ghost" size="sm">
-                <Edit className="h-4 w-4" />
-              </Button>
-            </DialogTrigger>
-            {/* ... reste du dialogue ... */}
-          </Dialog>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-600">
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Êtes-vous sûr ?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Cette action supprimera définitivement le programme "{programs.nom}".
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Annuler</AlertDialogCancel>
-                <AlertDialogAction 
-                  className="bg-red-600 hover:bg-red-700"
-                  onClick={() =>console.log(programs.id.toString())}
-                >
-                  Supprimer
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-      </TableCell>
-    </TableRow>
-  ) : (
-    <TableRow>
-      <TableCell colSpan={8} className="text-center py-8 text-gray-500">
-        Aucun programme trouvé
-      </TableCell>
-    </TableRow>
-  )}
-</TableBody>
-            </Table>
+            <div className="overflow-x-auto">
+              <Table className="min-w-full">
+                <TableHeader>
+                  <TableRow>
+                    {!isMobile && (
+                      <>
+                        <TableHead>Nom</TableHead>
+                        <TableHead>Montant</TableHead>
+                        <TableHead>Points</TableHead>
+                        <TableHead>Description</TableHead>
+                        <TableHead>Début</TableHead>
+                        <TableHead>Fin</TableHead>
+                        <TableHead>Statut</TableHead>
+                        <TableHead>Actions</TableHead>
+                      </>
+                    )}
+                    {isMobile && (
+                      <TableHead colSpan={2}>Programme</TableHead>
+                    )}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {program ? (
+                    <TableRow key={program.id}>
+                      {!isMobile && (
+                        <>
+                          <TableCell className="font-medium">{program.nom}</TableCell>
+                          <TableCell>{program.montant_declenchement}€</TableCell>
+                          <TableCell>{program.points_attribues}</TableCell>
+                          <TableCell className="max-w-xs truncate">
+                            {program.description || '-'}
+                          </TableCell>
+                          <TableCell>
+                            {new Date(program.date_debut).toLocaleDateString()}
+                          </TableCell>
+                          <TableCell>
+                            {program.date_fin ? new Date(program.date_fin).toLocaleDateString() : 'Indéfinie'}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={program.actif ? 'default' : 'secondary'}>
+                              {program.actif ? 'Actif' : 'Inactif'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex gap-2">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  const newStatus = !program.actif
+                                  handleUpdate()
+                                }}
+                              >
+                                {program.actif ? (
+                                  <ToggleRight className="h-5 w-5 text-green-500" />
+                                ) : (
+                                  <ToggleLeft className="h-5 w-5 text-gray-400" />
+                                )}
+                              </Button>
+                              <Dialog
+                                open={isEditDialogOpen}
+                                onOpenChange={(open) => {
+                                  if (open && program) {
+                                    setCurrentProgram(program)
+                                    setFormData({
+                                      magasin_id: program.magasin_id.toString(),
+                                      nom: program.nom || '',
+                                      description: program.description || '',
+                                      montant_declenchement: program.montant_declenchement,
+                                      points_attribues: program.points_attribues,
+                                      seuil_points: program.seuil_points,
+                                      date_debut: program.date_debut,
+                                      date_fin: program.date_fin,
+                                      actif: program.actif
+                                    })
+                                  }
+                                  setIsEditDialogOpen(open)
+                                }}
+                              >
+                                <DialogTrigger asChild>
+                                  <Button variant="ghost" size="sm">
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                </DialogTrigger>
+                                <DialogContent className="w-full max-w-[95vw] sm:max-w-[600px]">
+                                  <DialogHeader>
+                                    <DialogTitle>Modifier le programme</DialogTitle>
+                                    <DialogDescription>
+                                      Modifiez les détails de votre programme de fidélité.
+                                    </DialogDescription>
+                                  </DialogHeader>
+                                  <ProgramForm 
+                                    formData={formData} 
+                                    handleChange={(e) => {
+                                      const { name, value } = e.target
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        [name]: ['seuil_points', 'montant_declenchement', 'points_attribues'].includes(name) 
+                                          ? Number(value) 
+                                          : value
+                                      }))
+                                    }} 
+                                    setFormData={setFormData} 
+                                  />
+                                  <DialogFooter className="flex flex-col sm:flex-row gap-2">
+                                    <Button variant="outline" onClick={() => setIsEditDialogOpen(false)} className="w-full sm:w-auto">
+                                      Annuler
+                                    </Button>
+                                    <Button onClick={handleUpdate} className="w-full sm:w-auto">
+                                      Enregistrer
+                                    </Button>
+                                  </DialogFooter>
+                                </DialogContent>
+                              </Dialog>
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-600">
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Êtes-vous sûr ?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      Cette action supprimera définitivement le programme "{program.nom}".
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                    <AlertDialogAction 
+                                      className="bg-red-600 hover:bg-red-700"
+                                      onClick={() =>handleDelete(program.id)}
+                                    >
+                                      Supprimer
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            </div>
+                          </TableCell>
+                        </>
+                      )}
+                      {isMobile && (
+                        <TableCell colSpan={2}>
+                          <div className="flex flex-col gap-2">
+                            <div className="font-medium">{program.nom}</div>
+                            <div className="text-sm text-gray-500">
+                              {program.montant_declenchement}€ → {program.points_attribues} pts
+                            </div>
+                            <div className="flex justify-between items-center">
+                              <Badge variant={program.actif ? 'default' : 'secondary'}>
+                                {program.actif ? 'Actif' : 'Inactif'}
+                              </Badge>
+                              <div className="flex gap-2">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    const newStatus = !program.actif
+                                    handleUpdate()
+                                  }}
+                                >
+                                  {program.actif ? (
+                                    <ToggleRight className="h-5 w-5 text-green-500" />
+                                  ) : (
+                                    <ToggleLeft className="h-5 w-5 text-gray-400" />
+                                  )}
+                                </Button>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={() => {
+                                    setCurrentProgram(program)
+                                    setFormData({
+                                      magasin_id: program.magasin_id.toString(),
+                                      nom: program.nom || '',
+                                      description: program.description || '',
+                                      montant_declenchement: program.montant_declenchement,
+                                      points_attribues: program.points_attribues,
+                                      seuil_points: program.seuil_points,
+                                      date_debut: program.date_debut,
+                                      date_fin: program.date_fin,
+                                      actif: program.actif
+                                    })
+                                    setIsEditDialogOpen(true)
+                                  }}
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button variant="ghost" size="sm" className="text-red-500">
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={isMobile ? 2 : 8} className="text-center py-8 text-gray-500">
+                        Aucun programme trouvé
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
           </CardContent>
           <CardFooter className="flex justify-between">
             <div className="text-sm text-gray-500">
-              {programs ? 1 : 0} programme(s) affiché(s)
+              {program ? 1 : 0} programme(s) affiché(s)
             </div>
           </CardFooter>
         </Card>

@@ -12,37 +12,40 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 
+interface DatePickerProps {
+  selected?: Date
+  onChange: (date?: Date) => void
+  isClearable?: boolean
+  placeholderText?: string
+}
+
 export function DatePicker({
   selected,
   onChange,
   isClearable = false,
   placeholderText = "Sélectionner une date"
-}: {
-  selected?: Date
-  onChange: (date?: Date) => void
-  isClearable?: boolean
-  placeholderText?: string
-}) {
+}: DatePickerProps) {
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          variant={"outline"}
+          variant="outline"
           className={cn(
             "w-full justify-start text-left font-normal",
             !selected && "text-muted-foreground"
           )}
         >
           <CalendarIcon className="mr-2 h-4 w-4" />
-          {selected ? format(selected, "PPP") : <span>{placeholderText}</span>}
+          {selected ? format(selected, "dd/MM/yyyy") : <span>{placeholderText}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar
           mode="single"
           selected={selected}
-          onSelect={onChange}
+          onSelect={(date) => onChange(date ?? undefined)}
           initialFocus
+          key={selected?.toISOString()} // pour forcer le rafraîchissement
         />
         {isClearable && selected && (
           <div className="p-2 border-t">

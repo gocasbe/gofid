@@ -97,6 +97,16 @@ export interface LoyaltyProgram {
   actif: boolean;
   nom?: string;
 }
+export interface LoyaltyProgramUpdateDTO {
+  seuil_points?: number;
+  montant_declenchement?: number;
+  points_attribues?: number;
+  date_debut?: string;
+  date_fin?: string | null;
+  description?: string;
+  actif?: boolean;
+  nom?: string;
+}
 
 export interface Store {
   id: string;
@@ -171,6 +181,17 @@ export interface PointTransaction {
   invoice?: Invoice;
 }
 
+
+
+
+export interface DeleteResponse {
+  message: string;
+  success: boolean;
+}
+
+
+
+
 export interface Reward {
   id: number;
   magasin_id: number;
@@ -198,9 +219,17 @@ export interface LoyaltyProgramCreateDTO {
   date_fin?: string; // Null signifies "no end date"
   description?: string;
   actif: boolean;
-  nom?: string;
+  nom: string;
 }
-
+// export interface LoyaltyProgramCreateDTO {
+//   nom: string
+//   montant_declenchement: number
+//   description?: string
+//   points_attribues: number
+//   seuil_points: number
+//   date_debut?: string
+//   date_fin?: string
+// }
 export interface InvoiceCreateDTO {
   client_id: number;
   magasin_id: number;
