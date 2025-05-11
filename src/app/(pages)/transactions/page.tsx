@@ -85,7 +85,8 @@ export default function TransactionsPage() {
     fetchUser();
   }, []);
 
-  useEffect(() => {
+  useEffect(() => 
+    {
     const fetchTransactions = async () => {
       if (!user?.id) return;
       
@@ -175,6 +176,9 @@ export default function TransactionsPage() {
     }
   };
 
+
+
+  
   // Format montant pour l'affichage
   const formatMontant = (montant: string) => {
     return parseFloat(montant).toFixed(2) + " €";

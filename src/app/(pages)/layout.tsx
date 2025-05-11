@@ -4,6 +4,7 @@ import { ClientSidebar } from "@/components/client/sidebar";
 import { Navbar } from "@/components/client/navbar";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from "react";
+import { Toaster } from "sonner";
 
 export default function ClientLayout({
   children,
@@ -19,11 +20,13 @@ export default function ClientLayout({
       <div className="flex-1 flex flex-col">
         <Navbar />
         <main className="flex-1 p-6 md:ml-64 mt-16 ">
-          <QueryClientProvider client={queryClient}>
-            {children}
-          </QueryClientProvider>
-        </main>
-      </div>
+       
+        <QueryClientProvider client={queryClient}>
+           <Toaster position="bottom-right" duration={5000} />
+          {children}
+        </QueryClientProvider>
+      </main>
     </div>
+    </div >
   );
 }

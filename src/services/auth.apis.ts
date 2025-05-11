@@ -1,8 +1,9 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client'
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { API_URL, axiosConfig } from '@/lib/axios-config';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 
 import { useRouter } from 'next/navigation';
 interface LoginPayload {
@@ -49,7 +50,7 @@ export const useRegister = () => {
 };
 // 🚪 Déconnexion
 export const useLogout = () => {
-    const { toast } = useToast();
+   
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const router = useRouter();
     const queryClient = useQueryClient();
@@ -60,11 +61,12 @@ export const useLogout = () => {
       return Promise.resolve("Déconnexion réussie");
     },
     onSuccess: () => {
-       toast({
-        variant: 'default',
-        title: 'Déconnexion ',
-        description: 'Déconnexion réussie.',
-        // className: "bg-green-500 text-white",
+      toast.success("Déconnexion réussie!", {
+        description: "Vous avez été déconnecté avec succès.",
+        duration: 3000,
+        position: "top-right",
+        icon: "🚪",
+        style: { backgroundColor: '#4caf50', color: 'white' },
       });
       queryClient.clear();
       localStorage.removeItem('authToken');

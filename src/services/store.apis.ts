@@ -3,15 +3,13 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { Store, StoreCreateDTO } from '@/types/types.interface';
 import { API_URL, axiosConfig } from '@/lib/axios-config';
 
 export const useStores = () => {
-  const { toast } = useToast();
-
-   return useQuery<Store[], Error, Store[], ['stores']>({
+  return useQuery<Store[], Error, Store[], ['stores']>({
     queryKey: ['stores'],
     queryFn: async () => {
       try {
@@ -19,34 +17,25 @@ export const useStores = () => {
         return response.data;
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || 'Failed to fetch stores';
-        toast({
-          variant: 'destructive',
-          title: 'Erreur de récupération',
+        toast.error('Erreur de récupération', {
           description: errorMessage,
+          duration: 5000,
+          position: 'top-right',
         });
         if (!error.response) {
-          toast({
-            variant: 'destructive',
-            title: 'Connection Error',
+          toast.error('Connection Error', {
             description: 'Could not connect to stores service',
+            duration: 5000,
+            position: 'top-right',
           });
         }
         throw error;
       }
     },
-    // onError: () => {
-    //     toast({
-    //       variant: 'destructive',
-    //       title: 'Connection Error',
-    //       description: 'Could not connect to stores service',
-    //     });
-    // },
   });
 };
 
 export const useStoreById = (id: string | undefined) => {
-  const { toast } = useToast();
-
   return useQuery<Store>({
     queryKey: ['store', id],
     queryFn: async () => {
@@ -55,10 +44,10 @@ export const useStoreById = (id: string | undefined) => {
         return response.data;
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || `Failed to fetch store with ID ${id}`;
-        toast({
-          variant: 'destructive',
-          title: 'Error',
+        toast.error('Erreur', {
           description: errorMessage,
+          duration: 5000,
+          position: 'top-right',
         });
         throw error;
       }
@@ -69,7 +58,6 @@ export const useStoreById = (id: string | undefined) => {
 
 export const useCreateStore = () => {
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const router = useRouter();
 
   return useMutation({
@@ -79,21 +67,21 @@ export const useCreateStore = () => {
         return response.data;
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || 'Failed to create store';
-        toast({
-          variant: 'destructive',
-          title: 'Error',
+        toast.error('Erreur', {
           description: errorMessage,
+          duration: 5000,
+          position: 'top-right',
         });
         throw error;
       }
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['stores'] });
-      toast({
-        variant: 'default',
-        title: 'Success',
+      toast.success('Succès', {
         description: 'Store created successfully',
-        className: 'bg-green-500 text-white',
+        duration: 3000,
+        position: 'top-right',
+        icon: '✅',
       });
       router.push(`/stores/${data.id}`);
     },
@@ -102,7 +90,6 @@ export const useCreateStore = () => {
 
 export const useUpdateStore = () => {
   const queryClient = useQueryClient();
-  const { toast } = useToast();
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<StoreCreateDTO> }) => {
@@ -111,21 +98,21 @@ export const useUpdateStore = () => {
         return response.data;
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || 'Failed to update store';
-        toast({
-          variant: 'destructive',
-          title: 'Error',
+        toast.error('Erreur', {
           description: errorMessage,
+          duration: 5000,
+          position: 'top-right',
         });
         throw error;
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stores'] });
-      toast({
-        variant: 'default',
-        title: 'Success',
+      toast.success('Succès', {
         description: 'Store updated successfully',
-        className: 'bg-green-500 text-white',
+        duration: 3000,
+        position: 'top-right',
+        icon: '✅',
       });
     },
   });
@@ -133,7 +120,6 @@ export const useUpdateStore = () => {
 
 export const useDeleteStore = () => {
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const router = useRouter();
 
   return useMutation({
@@ -142,21 +128,21 @@ export const useDeleteStore = () => {
         await axios.delete(`${API_URL}/api/stores/${id}`, axiosConfig());
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || 'Failed to delete store';
-        toast({
-          variant: 'destructive',
-          title: 'Error',
+        toast.error('Erreur', {
           description: errorMessage,
+          duration: 5000,
+          position: 'top-right',
         });
         throw error;
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stores'] });
-      toast({
-        variant: 'default',
-        title: 'Success',
+      toast.success('Succès', {
         description: 'Store deleted successfully',
-        className: 'bg-green-500 text-white',
+        duration: 3000,
+        position: 'top-right',
+        icon: '✅',
       });
       router.push('/stores');
     },
@@ -167,31 +153,38 @@ export const useAdminStores = (userId: string | undefined) => {
   return useQuery<Store[]>({
     queryKey: ['stores', 'user', userId],
     queryFn: async () => {
-      const res = await axios.get(
-        `${API_URL}/api/stores/user/${userId}`, axiosConfig()
-      );
-      return res.data;
+      try {
+        const res = await axios.get(`${API_URL}/api/stores/user/${userId}`, axiosConfig());
+        return res.data;
+      } catch (error: any) {
+        const errorMessage = error.response?.data?.message || 'Failed to fetch admin stores';
+        toast.error('Erreur', {
+          description: errorMessage,
+          duration: 5000,
+          position: 'top-right',
+        });
+        throw error;
+      }
     },
-    //enabled: !!userId // La requête ne s'exécute que si userId est défini
   });
 };
-export const useAdminStores2 = (userId: number) => {
-  const { toast } = useToast();
 
-  return useQuery<Store, Error,  ['stores']>({
-    queryKey: ["stores"],
+export const useAdminStores2 = (userId: number) => {
+  return useQuery<Store, Error, ['stores']>({
+    queryKey: ['stores'],
     queryFn: async () => {
       try {
         const response = await axios.get<Store>(
-            `${API_URL}/api/stores/user/${userId}`, axiosConfig()
-          );
+          `${API_URL}/api/stores/user/${userId}`,
+          axiosConfig()
+        );
         return response.data;
       } catch (error: any) {
         const errorMessage = error.response?.data?.message || 'Failed to fetch admin stores';
-        toast({
-          variant: 'destructive',
-          title: 'Error',
+        toast.error('Erreur', {
           description: errorMessage,
+          duration: 5000,
+          position: 'top-right',
         });
         throw error;
       }

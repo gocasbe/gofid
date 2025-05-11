@@ -77,7 +77,7 @@ type TransactionHistoryItem = {
   // Add other fields as needed
 };
 
-export const useTransactionHistory = (id: string | undefined) => {
+export const useTransactionHistory = (id: string | null) => {
   return useQuery<TransactionHistoryItem[]>({
     queryKey: ['user', id, 'history'],
     queryFn: async () => {
@@ -87,3 +87,32 @@ export const useTransactionHistory = (id: string | undefined) => {
     enabled: !!id
   });
 };
+
+
+// interface UseTransactionsParams {
+//     clientId: string;
+//     magasinId?: string;
+// }
+
+// export const useTransactionHistory = ({ clientId, magasinId }: UseTransactionsParams) => {
+//     return useQuery<TransactionResponse>({
+//         queryKey: ['transactions', clientId, magasinId],
+//         queryFn: async () => {
+//             const params = new URLSearchParams();
+//             if (magasinId) {
+//                 params.append('magasin_id', magasinId);
+//             }
+
+//             const response = await axios.get(
+//                 `${API_URL}/api/transactions/history/${clientId}?${params}`,
+//                 {
+//                     headers: {
+//                         Authorization: `Bearer ${localStorage.getItem('token')}`
+//                     }
+//                 }
+//             );
+//             return response.data;
+//         },
+//         enabled: !!clientId
+//     });
+// };

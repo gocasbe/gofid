@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/rules-of-hooks */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
@@ -36,12 +38,21 @@ import { Progress } from "@/components/ui/progress";
 import { useRouter } from "next/navigation";
 import useAutoLogin from "@/hooks/usecheckLogin";
 import axios from "axios";
+import { Transaction, TransactionResponse } from "@/types/types.interface";
 import QRDisplay from "@/components/QRDisplay";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
+import { useTransactionHistory, useUserById } from "@/services/user.api";
 // types/User.ts
+interface UseTransactionsParams {
+    clientId: string;
+    magasinId?: string;
+    setTransaction():void
+}
+
+// fonction pour fetch les transaction
+
 export interface User {
-  id: number;
+  id: string;
   nom: string;
   prenom: string;
   email: string;
@@ -101,7 +112,7 @@ function QuickAction({
   };
 
   const colorClass = colorClasses[color as keyof typeof colorClasses] || colorClasses.primary;
-
+ 
   return (
     <Link 
       href={href} 
@@ -212,6 +223,7 @@ export default function DashboardPage() {
   }, []);
 
   // effet pour récupérer le nombre de transactions et les points =========================================
+
   useEffect(() => {
     if (!user?.id) return;
     
@@ -256,14 +268,215 @@ export default function DashboardPage() {
     fetchPoints();
   }, [user?.id]);
 
-  // Exemple de données récentes pour les transactions
-  const recentTransactions = [
-    { id: 1, merchant: "Café Express", date: "09/05/2025", amount: "15,50 €", points: 15 },
-    { id: 2, merchant: "Supermarché Bio", date: "07/05/2025", amount: "45,20 €", points: 45 },
-    { id: 3, merchant: "Librairie Page", date: "04/05/2025", amount: "29,99 €", points: 30 }
-  ];
 
-  // Page d'erreur================================================
+
+  // Exemple de données récentes pour les transactions
+
+
+
+  // Exemple de données récentes pour les transactions
+  const [recentTransactions, setRecentTransaction] = useState<Transaction[]>([
+    {
+      id: 1,
+      date: "09/05/2025",
+      magasin: "Café Express",
+      magasin_logo: null,
+      montant: "15,50 €",
+      points: "15",
+      statut: "Confirmé",
+      facture_id: null,
+      description: "Achat de boissons",
+    },
+    {
+      id: 2,
+      date: "07/05/2025",
+      magasin: "Supermarché Bio",
+      magasin_logo: null,
+      montant: "45,20 €",
+      points: "45",
+      statut: "Confirmé",
+      facture_id: null,
+      description: "Courses alimentaires",
+    }
+  ]);
+
+
+
+
+
+  //   const { data: transactionHistory } = useTransactionHistory(user?.id ?? null);
+
+  // setRecentTransaction(transactionHistory); 
+//  const TransactionHistory = ({ clientId, magasinId }: UseTransactionsParams) => {
+//     const { data, isLoading:isLoadingTrans, error:errorTrans } = useTransactionHistory({ clientId, magasinId });
+//  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  const [filter, setFilter] = useState<"all" | "validated" | "pending" | "rejected">("all");
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+
+  const [isLoadin2, setIsLoading2] = useState(true);
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const token = localStorage.getItem("authToken");
+
+        if (!token) {
+          throw new Error("Token non disponible");
+        }
+
+        const response = await axios.get(
+          `${process.env.BACKEND_URL}/api/auth/me`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        setUser(response.data.user);
+        localStorage.setItem("userId", response.data.id);
+      } catch (err) {
+        console.error(
+          "Erreur lors de la récupération des informations utilisateur:",
+          err
+        );
+        handleError(err);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  useEffect(() => 
+    {
+    const fetchTransactions = async () => {
+      if (!user?.id) return;
+      
+      setIsLoading2(true);
+      try {
+        const token = localStorage.getItem("authToken");
+
+        if (!token) {
+          throw new Error("Token non disponible");
+        }
+
+        const response = await axios.get<TransactionResponse>(
+          `${process.env.BACKEND_URL}/api/transactions/history/${user.id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        // Filtrer les transactions selon le filtre actif
+        const allTransactions = response.data.data;
+        let filteredTransactions = allTransactions;
+        
+        if (filter === "validated") {
+          filteredTransactions = allTransactions.filter(tx => tx.statut === "VALIDEE");
+        } else if (filter === "pending") {
+          filteredTransactions = allTransactions.filter(tx => tx.statut === "EN_ATTENTE");
+        } else if (filter === "rejected") {
+          filteredTransactions = allTransactions.filter(tx => tx.statut === "REJETEE");
+        }
+        
+        setTransactions(filteredTransactions);
+        setError(null);
+      } catch (err) {
+        console.error(
+          "Erreur lors de la récupération des transactions:",
+          err
+        );
+        handleError(err);
+      } finally {
+        setIsLoading2(false);
+      }
+    };
+
+    fetchTransactions();
+  }, [user, filter]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+//  if(user?.id && magasinId?id )
+//     useEffect(() => {
+//       const fetchTransactionHistory = async () => {
+//         if (!user?.id) return;
+
+//         try {
+//           const response = useTransactionHistory(user?.id ?? null);
+//           if (response && Array.isArray(response)) {
+//             const formattedTransactions = response.map((transaction: Transaction) => ({
+//               id: transaction.id,
+//               date: transaction.date,
+//               magasin: transaction.magasin,
+//               magasin_logo: transaction.magasin_logo || null,
+//               montant: transaction.montant,
+//               points: transaction.points.toString(),
+//               statut: transaction.statut || "Confirmé",
+//               facture_id: transaction.id || null,
+//               description: transaction.description || "",
+//             }));
+//             setRecentTransaction(formattedTransactions);
+//           }
+//         } catch (error) {
+//           console.error("Erreur lors de la récupération des transactions :", error);
+//         }
+//       };
+
+//       fetchTransactionHistory();
+//     },[]);
+
+
+  // Page d'erreur= ===============================================
   const ErrorPage = ({ error }: ErrorPageProps) => {
     // Convertir l'erreur en string si elle est de type Error
     const errorMessage = error instanceof Error ? error.message : error;
@@ -595,22 +808,22 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-gray-100">
-                  {recentTransactions.map((transaction, index) => (
+                  {transactions.map((transaction, index) => (
                     <div 
                       key={transaction.id}
                       className="p-4 flex justify-between items-center hover:bg-gray-50 transition-colors duration-150"
                     >
                       <div className="flex items-center gap-3">
                         <div className="bg-blue-100 w-10 h-10 rounded-full flex items-center justify-center text-blue-600 font-bold text-xs">
-                          {transaction.merchant.slice(0, 2).toUpperCase()}
+                          {transaction.magasin.slice(0, 2).toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-medium text-sm">{transaction.merchant}</p>
+                          <p className="font-medium text-sm">{transaction.magasin}</p>
                           <p className="text-xs text-gray-500">{transaction.date}</p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-medium">{transaction.amount}</p>
+                        <p className="font-medium">{transaction.montant}</p>
                         <p className="text-xs text-green-600 flex items-center justify-end">
                           <Sparkles className="w-3 h-3 mr-1" />
                           +{transaction.points} points
@@ -878,4 +1091,8 @@ export default function DashboardPage() {
       </div>
     </main>
   );
+}
+
+function handleError(err: unknown) {
+  throw new Error("Function not implemented.");
 }

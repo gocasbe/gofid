@@ -20,7 +20,6 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import axios from "axios";
-import { useToast } from "@/hooks/use-toast";
 
 // Schéma de validation avec Zod ================
 const loginSchema = z.object({
@@ -38,7 +37,6 @@ export default function LoginPage() {
   
   // variables ==============================================
   const router = useRouter();
-const { toast } = useToast();
   // const onSubmit = async (values: z.infer<typeof loginSchema>) => {
   //   try {
   //     console.log(values);
@@ -103,31 +101,34 @@ const { toast } = useToast();
         localStorage.setItem("userId", response.data.id);
 
         // Afficher un message de succès
-        toast({
-          variant: "default",
-          title: "Connexion réussie",
+        toast.success("Connexion réussie!", {
           description: "Vous êtes connecté avec succès.",
-          className: "bg-green-500 text-white",
+          duration: 3000,
+          position: "top-right",
+          icon: "✅",
+          style: { backgroundColor: "green", color: "white" },
         });
-        router.push("/dashboard"); // Utilisez la page vers laquelle vous souhaitez rediriger
-      } else {
-        // Si une erreur survient (mauvais identifiants, etc.), afficher un message d'erreur
-        toast({
-          variant: "destructive",
-          title: "Erreur de connexion",
+        router.push("/dashboard"); // Redirection vers la page du tableau de bord
+            } else {
+        toast.error("Erreur de connexion!", {
           description: response.data.message || "Une erreur est survenue.",
-          // color: "red",
+          duration: 3000,
+          position: "top-right",
+          icon: "❌",
+          style: { backgroundColor: "red", color: "white" },
         });
-      }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
-      console.error("Erreur lors de la connexion :", error);
-      toast({
-        variant: "destructive",
-        title: "Erreur de connexion",
-        description: error.response?.data?.message || "Une erreur interne est survenue.",
-        // color: "red",
-      });
+            }
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } catch (error: any) {
+            console.error("Erreur lors de la connexion :", error);
+            toast.error("Erreur de connexion!", {
+        description:
+          error.response?.data?.message || "Une erreur interne est survenue.",
+        duration: 3000,
+        position: "top-right",
+        icon: "❌",
+        style: { backgroundColor: "red", color: "white" },
+            });
     } finally {
       setLoading(false); // Masquer le loader après l'opération
     }

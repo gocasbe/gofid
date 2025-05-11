@@ -11,7 +11,7 @@ import {
   Search,
   Bell,
   Badge,
- UserCog
+  UserCog
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { GofidLogoLongLigth, GofidLogoShortLigth } from "../Gofid-logo";
 import { useAuth, useLogout } from "@/services/auth.apis";
-import { useToast } from '@/hooks/use-toast';
+import { toast } from "sonner";
 
 
 
@@ -59,7 +59,7 @@ export function ClientSidebar() {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { mutate, data, isPending, isError } = useAuth();
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
-  const { toast } = useToast();
+
   useEffect(() => {
     mutate(); // déclenche la requête quand le composant est monté
   }, []);
@@ -285,12 +285,11 @@ export function ClientSidebar() {
               <Button
                 onClick={() => {
                   logout();
-                  toast({
-                    variant: 'default',
-                    title: 'Déconnexion',
+                  toast.success("Déconnexion réussie!", {
                     description: "Vous avez été déconnecté.",
                     className: "bg-green-500 text-white",
                   });
+
                 }}
                 variant="secondary"
                 className="w-full mb-3 hover:bg-red-400 flex items-center justify-center"

@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client"
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { 
@@ -23,14 +24,14 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import { useToast } from '@/hooks/use-toast'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import QRCode from 'react-qr-code'
 import { Progress } from '@/components/ui/progress'
+import { toast } from 'sonner'
+import axios from 'axios'
 
 export default function ClientManagementPage() {
   const router = useRouter()
- const { toast } = useToast();
 
   const queryClient = useQueryClient()
   const [searchTerm, setSearchTerm] = useState('')
@@ -38,13 +39,15 @@ export default function ClientManagementPage() {
   const [isAddPointsOpen, setIsAddPointsOpen] = useState(false)
   const [pointsToAdd, setPointsToAdd] = useState(0)
   const [qrCodeValue, setQrCodeValue] = useState('')
+  const [nbreTrans, setNbreTrans] = useState<number | null>(null);
+  const [points, setPoints] = useState<number | null>(null);
 
 const { data: usersResponse, isLoading } = useAllUsers()
 const users = usersResponse || [] // Adaptez selon la structure de votre API
   const { data: selectedUser } = useUserById(selectedUserId ?? undefined)
   const { data: userPoints } = useUserPoints(selectedUserId ?? undefined)
   const { data: transactionCount } = useUserTransactionCount(selectedUserId ?? undefined)
-  const { data: transactionHistory } = useTransactionHistory(selectedUserId ?? undefined)
+  const { data: transactionHistory } = useTransactionHistory(selectedUserId ?? null)
 
   // Mutations
   const updateUserMutation = useUpdateUserInfo()
@@ -71,35 +74,106 @@ const filteredUsers = users.filter(user => {
       userData: { actif: !user.actif }
     }, {
       onSuccess: () => {
-        
-        toast({
-           variant: 'default',
-          title: 'Succès',
-          description: `Statut de l'utilisateur mis à jour`
-         
-        })
+      toast.success("Statut mis à jour avec succès!", {
+        description: "Le statut de l'utilisateur a été modifié.",
+        duration: 3000,
+        position: "top-right",
+        icon: "✅",
+        style: { backgroundColor: "green", color: "white" },
+      });
+      router.push("/dashboard");
+      },
+      onError: (error: any) => {
+      console.error("Erreur lors de la mise à jour du statut :", error);
+      toast.error("Erreur de mise à jour!", {
+        description: error.response?.data?.message || "Une erreur interne est survenue.",
+        duration: 3000,
+        position: "top-right",
+        icon: "❌",
+        style: { backgroundColor: "red", color: "white" },
+      });
       }
-    })
-  }
+    });
+    }
 
-  // Handle QR code generation
-  const generateUserQR = (userId: number) => {
-    setSelectedUserId(userId.toString())
-    setQrCodeValue(`user:${userId}`)
-    setIsAddPointsOpen(true)
-  }
+    // Handle QR code generation
+    const generateUserQR = (userId: number) => {
+    setSelectedUserId(userId.toString());
+    setQrCodeValue(`user:${userId}`);
+    setIsAddPointsOpen(true);
+    }
 
-  // Handle points addition
-  const handleAddPoints = () => {
-    // Ici vous implémenteriez l'API pour ajouter des points
-    toast({
-      title: 'Points ajoutés',
-      description: `${pointsToAdd} points ont été ajoutés à l'utilisateur`,
-      variant: 'default'
-    })
-    setIsAddPointsOpen(false)
-    setPointsToAdd(0)
-  }
+    // Handle points addition
+    const handleAddPoints = () => {
+    try {
+      // Ici vous implémenteriez l'API pour ajouter des points
+      toast.success("Points ajoutés avec succès!", {
+      description: `${pointsToAdd} points ont été ajoutés à l'utilisateur.`,
+      duration: 3000,
+      position: "top-right",
+      icon: "✅",
+      style: { backgroundColor: "green", color: "white" },
+      });
+      setIsAddPointsOpen(false);
+      setPointsToAdd(0);
+    } catch (error: any) {
+      console.error("Erreur lors de l'ajout des points :", error);
+      toast.error("Erreur d'ajout de points!", {
+      description: error.response?.data?.message || "Une erreur interne est survenue.",
+      duration: 3000,
+      position: "top-right",
+      icon: "❌",
+      style: { backgroundColor: "red", color: "white" },
+      });
+    }
+    }
+
+    // recuperation des points d'un uers:
+      // useEffect(() => {
+        // if (selectedUserId === null) return;
+        
+        const fetchNumberTransactions = async (selectedUserId: any) => {
+          try {
+            const response = await axios.get(
+              `${process.env.BACKEND_URL}/api/users/${selectedUserId}/number_transactions`,
+              {
+                headers: {
+                  Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+                },
+              }
+            );
+            console.log("Nombre de transactions :", response.data.transactionCount);
+            return response.data.transactionCount;
+          } catch (error) {
+            console.error(
+              "Erreur lors de la récupération du nombre de transactions:",
+              error
+            );
+          }
+        };
+        
+        const fetchPoints = async (selectedUserId: any) => {
+          try {
+            const response = await axios.get(
+              `${process.env.BACKEND_URL}/api/users/${selectedUserId}/points`,
+              {
+                headers: {
+                  Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+                },
+              }
+            );
+            console.log("Points récupérés :", response.data.totalPoints);
+           // setPoints(response.data.totalPoints);
+            return response.data.totalPoints;
+          } catch (error) {
+            console.error("Erreur lors de la récupération des points:", error);
+          }
+        };
+        
+       
+        
+      // }, [selectedUserId]);
+    
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -193,7 +267,7 @@ const filteredUsers = users.filter(user => {
                         <TableCell>{user.telephone || '-'}</TableCell>
                         <TableCell>
                           <Badge variant="secondary">
-                            {user.points?.total || 0} pts
+                            {fetchPoints(user.id) || 0} pts
                           </Badge>
                         </TableCell>
                         <TableCell>

@@ -22,10 +22,7 @@ export const getUserStores = async (): Promise<Store[]> => {
   const options = {
     method: 'GET',
     url: `${API_URL}/api/stores/user/7`,
-    headers: {
-      'User-Agent': 'insomnia/11.0.2',
-      Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NywiZW1haWwiOiJhZG1pbi5tYWR1a2Euc3BAZ21haWwuY29tIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzQ2ODAwNTkyLCJleHAiOjE3NzgzMzY1OTJ9.FmqZa-2ban_88POMD4i78UPi4SJOwNiGBld0TaImwEA'
-    }
+    ...axiosConfig()
   };
 
   try {

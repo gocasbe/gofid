@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -25,13 +26,10 @@ import {
 } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation"; // Add this import at the top of the file
-// import dotenv from 'dotenv';
-
-// dotenv.config(); // Charger les variables d'environnement
+import { useRouter } from "next/navigation";
 const url = process.env.BACKEND_URL;
 
-console.log("URL:", url); // Affiche l'URL dans la console pour le debug
+console.log("URL:", url);
 
 const registerSchema = z.object({
   prenom: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
@@ -45,8 +43,8 @@ const registerSchema = z.object({
 });
 
 export default function RegisterPage() {
-  const [loading, setLoading] = useState(false); // État pour le loader
-  const router = useRouter(); // Add this line inside your component
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -60,54 +58,52 @@ export default function RegisterPage() {
   });
 
   const onSubmit = async (values: z.infer<typeof registerSchema>) => {
-    console.log(values); // Affiche les valeurs du formulaire dans la console pour le debug
-    setLoading(true); // Afficher le loader
-  
+    console.log(values);
+    setLoading(true);
+
     try {
-      // Envoi des données à l'API d'enregistrement
       const response = await axios.post(`${process.env.BACKEND_URL}/api/auth/register`, values, {
         headers: {
           "Content-Type": "application/json",
         },
       });
-  
-      // Vérifier la réponse de l'API
+
       if (response.status === 200 || response.data.user) {
-        // Si l'inscription est réussie, rediriger vers la page de connexion
-        //console.log("Data:",response.data)
-        toast.success("Inscription réussie !");
-        
-        // Récupérer le token de la réponse
-        const token = response.data.token; // Supposons que le token est dans response.data.token
-  
-        // Stocker le token dans le localStorage ou sessionStorage
-        localStorage.setItem("authToken", token); // Utilisation de localStorage pour garder le token même après la fermeture du navigateur
-        // sessionStorage.setItem("authToken", token); // Utilisation de sessionStorage pour le garder uniquement pendant la session du navigateur
-  
-        // Solution 1 : Redirection standard
-        window.location.href = "/login"; // Force un rechargement complet
-  
-        // OU Solution 2 : Avec vérification du router
-        if (typeof window !== "undefined") {
-          router.push("/login");
-          router.refresh(); // Force l'actualisation du cache
-        }
-  
-        // Vider le formulaire (ici avec react-hook-form)
-        form.reset(); // Assurez-vous d'importer et d'utiliser le hook `reset` de `useForm`
-  
+        toast.success("Inscription réussie!", {
+          description: "Votre compte a été créé avec succès.",
+          duration: 3000,
+          position: "top-right",
+          icon: "✅",
+          style: { backgroundColor: "green", color: "white" },
+        });
+
+        const token = response.data.token;
+        localStorage.setItem("authToken", token);
+
+        router.push("/dashboard");
+        router.refresh();
+
+        form.reset();
       } else {
-        // Si une erreur survient, afficher un message d'erreur
-        toast.error(response.data.message || "Une erreur est survenue.");
+        toast.error("Erreur d'inscription!", {
+          description: response.data.message || "Une erreur est survenue.",
+          duration: 3000,
+          position: "top-right",
+          icon: "❌",
+          style: { backgroundColor: "red", color: "white" },
+        });
       }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Erreur lors de l'envoi des données :", error);
-      toast.error(
-        error.response?.data?.message || "Une erreur interne est survenue."
-      );
+      toast.error("Erreur d'inscription!", {
+        description: error.response?.data?.message || "Une erreur interne est survenue.",
+        duration: 3000,
+        position: "top-right",
+        icon: "❌",
+        style: { backgroundColor: "red", color: "white" },
+      });
     } finally {
-      setLoading(false); // Masquer le loader après l'opération
+      setLoading(false);
     }
   };
   

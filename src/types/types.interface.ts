@@ -39,14 +39,6 @@ export interface User {
   };
 }
 
-export interface Transaction {
-  id: number;
-  montant: number;
-  date: Date;
-  magasin_id: number;
-  points_gagnes: number;
-  statut: 'EN_ATTENTE' | 'VALIDEE' | 'REFUSEE';
-}
 
 // Types additionnels utiles
 export type UserRole = 'CLIENT' | 'ADMIN' | 'SUPER_ADMIN';
@@ -363,4 +355,21 @@ export interface UpdateUserInfoPayload {
 export interface UpdatePasswordPayload {
   id: string;
   passwordData: { oldPassword: string; newPassword: string };
+}
+export interface Transaction {
+    id: number;
+    date: string;
+    magasin: string;
+    magasin_logo: string | null;
+    montant: string;
+    points: string;
+    statut: string;
+    facture_id: number | null;
+    description: string | null;
+}
+
+export interface TransactionResponse {
+    success: boolean;
+    count: number;
+    data: Transaction[];
 }
