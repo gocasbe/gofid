@@ -23,6 +23,6 @@
     },
     "types": ["next"] // ou vide : []
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "src/lib/jwt.ts", "src/app/_app.tsx", "tailwind.config.ts"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "src/lib/jwt.ts", "src/app/_app.tsx", "tailwind.config.ts", "server.js"],
   "exclude": ["node_modules"]
 }

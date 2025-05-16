@@ -10,12 +10,14 @@ import { toast } from 'sonner';
 import { useUpdateUserInfo } from '@/services/user.api';
 import { User } from '@/types/types.interface';
 import axios from 'axios';
+import Loader from '@/components/loader/loader';
 
 export default function ClientProfilePage() {
   const [editMode, setEditMode] = useState(false);
-  const [data, setData] = useState<User | null>({} as User | null);
+  const [data, setData] = useState<User | null>(null);
   const [profilePreview, setProfilePreview] = useState<string>('');
   const [profileFile, setProfileFile] = useState<File | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const profileInputRef = useRef<HTMLInputElement>(null);
 
@@ -36,6 +38,8 @@ export default function ClientProfilePage() {
       } catch (err) {
         console.error('Erreur lors de la récupération des informations utilisateur:', err);
         setError('Impossible de récupérer les données utilisateur.');
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -45,7 +49,7 @@ export default function ClientProfilePage() {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { mutate: updateUserInfo, isPending, isSuccess } = useUpdateUserInfo();
 
-  // Sauvegarde du profil avec upload si l’image est changée
+  // Sauvegarde du profil avec upload si l'image est changée
   const handleSave = async () => {
     let uploadedUrl = data?.photo_profil;
 
@@ -90,7 +94,7 @@ export default function ClientProfilePage() {
     );
   };
 
-  // Gestion du changement d’image ou de texte
+  // Gestion du changement d'image ou de texte
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, type, files } = e.target;
 
@@ -112,6 +116,12 @@ export default function ClientProfilePage() {
       }));
     }
   };
+
+  if (isLoading) {
+    return (
+      <Loader message="Chargement du profil..." />
+    );
+  }
 
   return (
     <main className="flex-1 ml-0 p-0">
@@ -173,7 +183,7 @@ export default function ClientProfilePage() {
 
           {/* Infos utilisateur */}
           <div className="px-6 pt-20 pb-8">
-            {editMode ? (
+            {editMode && (
               <div className="w-full mt-6 space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -196,12 +206,22 @@ export default function ClientProfilePage() {
                   </div>
                 </div>
               </div>
-            ) : (
+            )}
+            {!editMode && data && (
               <div className="text-center mt-4">
-                <h2 className="text-xl font-bold text-gray-900">{`${data?.prenom} ${data?.nom}`}</h2>
+                <h2 className="text-xl font-bold text-gray-900">{`${data.prenom} ${data.nom}`}</h2>
                 <div className="flex flex-wrap justify-center gap-4 mt-3 text-sm text-gray-500">
-                  <span>{data?.email}</span>
-                  <span>{data?.telephone}</span>
+                  <span>{data.email}</span>
+                  {data.telephone && <span>{data.telephone}</span>}
+                </div>
+              </div>
+            )}
+            {editMode && data && (
+              <div className="text-center mt-4">
+                <h2 className="text-xl font-bold text-gray-900">{`${data.prenom} ${data.nom}`}</h2>
+                <div className="flex flex-wrap justify-center gap-4 mt-3 text-sm text-gray-500">
+                  <span>{data.email}</span>
+                  {data.telephone && <span>{data.telephone}</span>}
                 </div>
               </div>
             )}

@@ -15,6 +15,7 @@ import useAutoLogin from "@/hooks/usecheckLogin";
 import axios from "axios";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Card, CardContent } from "@/components/ui/card";
+import Loader from "@/components/loader/loader";
 
 interface Transaction {
   id: number;
@@ -211,7 +212,10 @@ export default function TransactionsPage() {
       </CardContent>
     </Card>
   );
-
+// loader si isLoading
+if (isLoading) {
+  return <Loader message="Chargement des transactions..." />;
+}
   return (
     <div className="flex-1 w-full p-4 md:p-6 bg-gray-50 min-h-screen">
       <div className="max-w-6xl mx-auto">
@@ -277,8 +281,8 @@ export default function TransactionsPage() {
           {/* État de chargement */}
           {isLoading ? (
             <div className="text-center py-12">
-              <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-              <p className="text-gray-500">Chargement des transactions...</p>
+              {/* <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+              <p className="text-gray-500">Chargement des transactions...</p> */}
             </div>
           ) : (
             <>

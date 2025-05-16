@@ -27,14 +27,14 @@ import { toast } from "sonner";
 // definition des éléments de navigation ==========================================
 const navItems = [
   { name: "Tableau de bord", href: "/dashboard", icon: Home },
-  { name: "Scanner", href: "/scan", icon: Scan },
+  { name: "scanner votre facture", href: "/scan", icon: Scan },
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Profil", href: "/profile", icon: User },
 ];
 
 const navItemsMobile = [
   { name: "Tableau de bord", href: "/dashboard", icon: Home },
-  { name: "Scanner", href: "/scan", icon: Scan },
+  { name: "scanner votre facture", href: "/scan", icon: Scan },
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Profil", href: "/profile", icon: User },
   { name: "Paramètres", href: "/parametres", icon: Settings },
@@ -44,7 +44,7 @@ const adminItems = [
   { name: "Tableau de bord", href: "/dashboard", icon: Home },
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Notifications", href: "/notifications", icon: Bell },
-  { name: "Scanner", href: "/scan", icon: Scan },
+  { name: "scanner votre facture", href: "/scan", icon: Scan },
   // { name: "Paramètres", href: "/parametres", icon: Settings },
 
   { name: "Programmes de fidélité", href: "/admin/fidelite", icon: Badge },
@@ -326,14 +326,14 @@ export function ClientSidebar() {
               key={item.name}
               href={item.href}
               className={cn(
-                "flex flex-col items-center justify-center text-xs",
+                "flex flex-col items-center justify-center text-xs text-center px-1",
                 pathname === item.href
                   ? "text-[#1E93D1] font-medium"
                   : "text-gray-500"
               )}
             >
               <item.icon className="h-5 w-5 mb-1" />
-              <span>{item.name}</span>
+              <span className="text-center w-full">{item.name}</span>
             </Link>
           ))}
         </div>

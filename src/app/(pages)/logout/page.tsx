@@ -7,7 +7,7 @@
 import { Loader2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-
+import Loader from '@/components/loader/loader';
 export default function LogoutPage() {
 //   const { resetAuth } = useStore();
 //   const router = useRouter();
@@ -54,15 +54,16 @@ export default function LogoutPage() {
     }, [router]);
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
-            <div className="text-center p-8 max-w-md">
-                <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-6" />
-                <h1 className="text-2xl font-bold mb-4">Déconnexion en cours...</h1>
-                <p className="text-muted-foreground text-sm">
-                    Veuillez patienter pendant que nous terminons votre déconnexion.
-                </p>
-            </div>
-        </div>
+        // <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
+        //     <div className="text-center p-8 max-w-md">
+        //         <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-6" />
+        //         <h1 className="text-2xl font-bold mb-4">Déconnexion en cours...</h1>
+        //         <p className="text-muted-foreground text-sm">
+        //             Veuillez patienter pendant que nous terminons votre déconnexion.
+        //         </p>
+        //     </div>
+        // </div>
+        <Loader message="Déconnexion en cours..." />
     );
 
 }

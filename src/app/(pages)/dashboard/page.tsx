@@ -42,6 +42,11 @@ import { Transaction, TransactionResponse } from "@/types/types.interface";
 import QRDisplay from "@/components/QRDisplay";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useTransactionHistory, useUserById } from "@/services/user.api";
+import Loader from "@/components/loader/loader";
+
+
+
+
 // types/User.ts
 interface UseTransactionsParams {
     clientId: string;
@@ -304,27 +309,6 @@ export default function DashboardPage() {
 
 
 
-  //   const { data: transactionHistory } = useTransactionHistory(user?.id ?? null);
-
-  // setRecentTransaction(transactionHistory); 
-//  const TransactionHistory = ({ clientId, magasinId }: UseTransactionsParams) => {
-//     const { data, isLoading:isLoadingTrans, error:errorTrans } = useTransactionHistory({ clientId, magasinId });
-//  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -525,20 +509,12 @@ export default function DashboardPage() {
   }
 
   // Composant de loader plein écran=========================================================
-  const FullScreenLoader = () => {
-    return (
-      <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-white rounded-lg p-8 shadow-lg flex flex-col items-center">
-          <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-          <p className="text-lg font-medium text-gray-700">Chargement des informations utilisateur...</p>
-        </div>
-      </div>
-    );
-  };
-
-  // Utilisation dans votre code============================================================
-  if (!user) {
-    return <FullScreenLoader />;
+if (!user) {
+    return  <Loader 
+    message="Patientez..." 
+    size="lg" 
+    className="backdrop-blur-sm"
+  />;
   }
 
   // Fonction pour gérer les actions rapides==================================================
@@ -624,8 +600,10 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-            <div className="flex flex-col items-center">
-              <QRDisplay userId={String(user.id)} />
+            <div className="flex flex-col items-center w-full md:w-auto">
+              <div className="flex justify-center w-full">
+                <QRDisplay userId={String(user.id)} />
+              </div>
               <Badge 
                 variant="outline" 
                 className={`flex items-center gap-1 mt-2 px-2 py-1 ${userLevel.color} ${userLevel.bg} border-none`}
@@ -955,7 +933,7 @@ export default function DashboardPage() {
             </Card>
 
             {/* Prochaines récompenses */}
-            <Card className="shadow-sm border border-stroke rounded-lg overflow-hidden">
+            {/* <Card className="shadow-sm border border-stroke rounded-lg overflow-hidden">
               <CardHeader className="bg-gray-50">
                 <CardTitle className="text-base font-semibold flex items-center gap-2">
                   <Gift className="h-4 w-4 text-gray-600" />
@@ -1033,7 +1011,7 @@ export default function DashboardPage() {
                   Voir toutes les récompenses
                 </Button>
               </CardContent>
-            </Card>
+            </Card> */}
           </div>
         </div>
 

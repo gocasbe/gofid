@@ -13,6 +13,7 @@ import {
   Upload,
   CheckCircle,
   XCircle,
+  Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -20,6 +21,7 @@ import axios from "axios";
 import useAutoLogin from "@/hooks/usecheckLogin";
 import { toast } from "sonner";
 import { useStores } from "@/services/store.apis";
+import Loader from "@/components/loader/loader";
 
 interface InvoiceData {
   adresse: string;
@@ -70,6 +72,7 @@ export default function InvoiceScanner() {
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [magasinId, setMagasinId] = useState<number | null>(null);
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const url = process.env.BACKEND_URL;
   const router = useRouter();
 
@@ -133,6 +136,30 @@ export default function InvoiceScanner() {
       postInvoice();
     }
   }, [result]);
+
+
+
+  const generateDownloadLink = (data: Receipt) => {
+    const content = `
+      Facture MADUKA
+      ==============
+      
+      Commerçant: ${data.nom_commercant || 'Non spécifié'}
+      Adresse: ${data.adresse || 'Non spécifiée'}
+      Date: ${data.date || 'Non spécifiée'} ${data.heure || ''}
+      
+      Produits:
+      ${data.produits.map(p => `- ${p.libelle}: ${p.quantite} x ${p.prix_unitaire}€`).join('\n')}
+      
+      Total TTC: ${data.total_TTC}€
+      TVA: ${data.numero_TVA || 'Non spécifiée'}
+    `;
+    
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    setDownloadUrl(url);
+  };
+
 
   const handleUpload = async () => {
     if (!image) return;
@@ -335,7 +362,7 @@ export default function InvoiceScanner() {
           duration: 4000,
           position: "top-right",
           icon: "🔒",
-          description: "Veuillez vous connecter pour soumettre une facture.",
+          description: "Veuillez vous connecter pour scanner votre facture.",
         });
         return;
       }
@@ -407,281 +434,265 @@ export default function InvoiceScanner() {
     setResult(null);
   };
 
+  // ACTIVE LE LOADER SI LOADING2 EST TRUE
+  if (loading2) {
+    return <Loader message="Chargement de la facture..." />;
+  }
 
   return (
-    <main className="max-w-2xl mx-auto p-4 space-y-6">
-      <h1 className="text-3xl font-bold text-center mb-8">
-        Scanner de Factures
-      </h1>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        {/* En-tête responsive */}
+        <div className="bg-gradient-to-r from-blue-600 to-blue-800 p-4 sm:p-6 text-white">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold">Scanner votre facture MADUKA</h1>
+          <p className="mt-1 sm:mt-2 text-sm sm:text-base opacity-90">Obtenez des points fidélité pour chaque achat</p>
+        </div>
 
-      {/* Drop Zone */}
-      <div
-        {...getRootProps()}
-        className="border-2 border-dashed border-gray-300 rounded-xl min-h-[300px] flex flex-col justify-center items-center cursor-pointer hover:border-blue-500 transition-colors bg-gray-50"
-      >
-        <input {...getInputProps()} />
-        {imagePreview ? (
-          <div className="relative w-full h-full p-4">
-            <img
-              src={imagePreview}
-              alt="Invoice preview"
-              className="object-contain max-h-[400px] w-full mx-auto"
-            />
-          </div>
-        ) : (
-          <div className="text-center space-y-4 text-gray-500 p-8">
-            <UploadCloud className="mx-auto w-12 h-12" />
-            <p className="text-lg">
-              Glissez-déposez votre facture ou cliquez pour parcourir
-            </p>
-            <span className="text-sm text-gray-400">
-              Formats supportés: PNG, JPG, JPEG
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Controls */}
-      <div className="flex flex-col sm:flex-row gap-4 justify-center">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={(e) =>
-            e.target.files?.[0] && handleFileSelect(e.target.files[0])
-          }
-        />
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) handleFileSelect(file);
-          }}
-        />
-
-        <input
-          ref={cameraInputRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          hidden
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) handleFileSelect(file);
-          }}
-        />
-
-        <div className="flex flex-col  w-full gap-2 md:gap-4">
-          
-          <Button
-            variant="outline"
-            onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 md:h-16 sm:h-12 w-full"
+        {/* Zone principale avec espacement adaptatif */}
+        <div className="p-4 sm:p-6 space-y-6">
+          {/* Zone de dépôt responsive */}
+          <div
+            {...getRootProps()}
+            className="border-2 border-dashed border-gray-300 rounded-lg sm:rounded-xl min-h-[200px] sm:min-h-[300px] flex flex-col justify-center items-center cursor-pointer hover:border-blue-500 transition-colors bg-gray-50 relative overflow-hidden"
           >
-            <Upload className="w-4 h-4" />
-            Importer une image
-          </Button>
+            <input {...getInputProps()} />
+            {imagePreview ? (
+              <>
+                <img
+                  src={imagePreview}
+                  alt="Aperçu de la facture"
+                  className="object-contain max-h-[300px] sm:max-h-[400px] w-full mx-auto"
+                />
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setImagePreview(null);
+                    setImage(null);
+                  }}
+                  className="absolute top-2 sm:top-4 right-2 sm:right-4 bg-white rounded-full p-1 sm:p-2 shadow-md hover:bg-gray-100 transition-colors"
+                >
+                  <XCircle className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" />
+                </button>
+              </>
+            ) : (
+              <div className="text-center space-y-2 sm:space-y-4 p-4 sm:p-8">
+                <UploadCloud className="mx-auto w-8 h-8 sm:w-12 sm:h-12 text-blue-500" />
+                <p className="text-base sm:text-lg font-medium text-gray-700">
+                  Glissez-déposez votre facture ici
+                </p>
+                <span className="text-xs sm:text-sm text-gray-500">
+                  Formats supportés: PNG, JPG, JPEG, PDF
+                </span>
+                <div className="mt-2 sm:mt-4 flex flex-col sm:flex-row gap-2 sm:gap-3 w-full max-w-xs mx-auto">
+                  <Button
+                    variant="outline"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      fileInputRef.current?.click();
+                    }}
+                    className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm"
+                    size="sm"
+                  >
+                    <Upload className="w-3 h-3 sm:w-4 sm:h-4" />
+                    Importer un fichier
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowCamera(true);
+                    }}
+                    className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm"
+                    size="sm"
+                  >
+                    <Scan className="w-3 h-3 sm:w-4 sm:h-4" />
+                    Prendre une photo
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
 
-          <Button
-            variant="default"
-            onClick={() => cameraInputRef.current?.click()}
-            className="flex items-center gap-2 hhidden md:h-16 sm:h-12 w-full"
-          >
-            <Scan className="w-4 h-4" />
-            Utiliser la caméra
-          </Button>
-
+          {/* Bouton d'analyse responsive */}
           <Button
             onClick={handleUpload}
             disabled={!image || loading2}
-            className="flex bg-blue-600 hover:bg-blue-700 text-white items-center gap-2 hhidden md:h-16 sm:h-12 w-full"
-          // size="lg"
+            className="w-full py-4 sm:py-6 text-sm sm:text-lg font-medium"
           >
             {loading2 ? (
-              <div className="flex items-center gap-2">
-                <Loader2 className="w-10 h-10 animate-spin" />
-                Veuillez patienter ...
+              <div className="flex items-center justify-center gap-2 sm:gap-3">
+                <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
+                <span className="text-xs sm:text-sm">Analyse en cours...</span>
               </div>
             ) : (
               "Analyser la facture"
             )}
           </Button>
-        </div>
-      </div>
-      {showCamera && (
-        <div className="relative">
-          <video
-            ref={videoRef}
-            autoPlay
-            className="w-full rounded-md border border-gray-400"
-          />
-          <Button
-            className="mt-2 bg-black text-white"
-            onClick={captureFromCamera}
-          >
-            Capturer l'image
-          </Button>
-        </div>
-      )}
-      {/* Progress */}
-      {progress > 0 && (
-        <div className="space-y-2">
-          <Progress value={progress} className="h-2 bg-gray-100" />
-          <div className="flex justify-between text-sm text-gray-500">
-            <span>Progress: {progress}%</span>
-            {progress === 100 && (
-              <span className="text-green-500 flex items-center gap-1">
-                <CheckCircle className="w-4 h-4" /> Complete
-              </span>
-            )}
-          </div>
-        </div>
-      )}
 
-      {/* Error Display */}
-      {error && (
-        <div className="bg-red-50 p-4 rounded-lg border border-red-200">
-          <div className="flex items-center gap-2 text-red-600">
-            <XCircle className="w-5 h-5" />
-            <h3 className="font-medium">Error</h3>
-          </div>
-          <p className="mt-2 text-sm text-red-700">{error}</p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            onClick={resetForm}
-          >
-            Try Again
-          </Button>
-        </div>
-      )}
-
-      {/* Results */}
-      <div className="space-y-6">
-        {ocrText && (
-          <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
-            <span className="text-green-500 flex items-center gap-1">
-              <CheckCircle className="w-4 h-4" /> Extraction réussie
-            </span>
-          </div>
-        )}
-
-        {/* {result && (
-          <div className="space-y-6">
-            <div className="bg-green-50 p-6 rounded-lg border border-green-200">
-              <h2 className="font-semibold text-lg mb-4">Facture analysée</h2>
-              <div className="space-y-4">
-                {Object.entries(result).map(([key, value]) => {
-                  if (
-                    key.toLowerCase() === "produits" &&
-                    Array.isArray(value)
-                  ) {
-                    return (
-                      <div key={key} className="overflow-x-auto">
-                        <h3 className="font-medium text-gray-700 mb-2">
-                          Détails des produits
-                        </h3>
-                        <table className="w-full text-sm border border-collapse border-gray-300">
-                          <thead className="bg-gray-100">
-                            <tr>
-                              {Object.keys(value[0] || {}).map((col, index) => (
-                                <th
-                                  key={index}
-                                  className="border px-3 py-2 text-left"
-                                >
-                                  {col}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {value.map(
-                              (prod: Record<string, string>, idx: number) => (
-                                <tr
-                                  key={idx}
-                                  className="border-t even:bg-gray-50"
-                                >
-                                  {Object.values(prod).map((v, i) => (
-                                    <td key={i} className="border px-3 py-2">
-                                      {v}
-                                    </td>
-                                  ))}
-                                </tr>
-                              )
-                            )}
-                          </tbody>
-                        </table>
-                      </div>
-                    );
-                  } else if (
-                    key.toLowerCase() === "total" ||
-                    key.toLowerCase() === "montant"
-                  ) {
-                    return (
-                      <div
-                        key={key}
-                        className="bg-white p-4 rounded-md border border-gray-200"
-                      >
-                        <div className="flex justify-between items-center">
-                          <h3 className="font-medium text-gray-700">
-                            Montant total
-                          </h3>
-                          <p className="text-lg font-bold text-blue-600">
-                            {String(value)} €
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  } else {
-                    return (
-                      <div
-                        key={key}
-                        className="bg-white p-3 rounded-md border border-gray-200"
-                      >
-                        <h3 className="font-medium text-gray-700 capitalize">
-                          {key}
-                        </h3>
-                        <p className="text-gray-900 font-semibold mt-1">
-                          {String(value)}
-                        </p>
-                      </div>
-                    );
-                  }
-                })}
+          {/* Barre de progression responsive */}
+          {progress > 0 && (
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between text-xs sm:text-sm font-medium">
+                <span>Progression de l'analyse</span>
+                <span>{progress}%</span>
               </div>
+              <Progress value={progress} className="h-1 sm:h-2" />
             </div>
+          )}
 
-            {/* <div className="bg-blue-50 p-6 rounded-lg border border-blue-200"> */}
-        {/* <h2 className="font-semibold text-lg mb-4">Validation</h2>
-              <div className="space-y-4">
-               
-                <Button
-                  onClick={postInvoice}
-                  disabled={!result || loading2}
-                  className="w-full bg-green-600 hover:bg-green-700 text-white py-4 text-lg"
-                >
-                  {loading2 ? (
-                    <div className="flex items-center justify-center gap-2">
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      Soumission en cours...
-                    </div>
-                  ) : (
-                    "Obtenir mes points"
-                    
-                  )}
-                </Button>
-              </div> */}
-        {/* </div> 
-          </div>
-        )} */}
+          {/* Résultats responsive */}
+          {result && (
+            <div className="bg-gray-50 rounded-lg sm:rounded-xl border border-gray-200 p-4 sm:p-6 space-y-4 sm:space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0">
+                <h2 className="text-lg sm:text-xl font-bold text-gray-800">Résultats de l'analyse</h2>
+                {downloadUrl && (
+                  <a
+                    href={downloadUrl}
+                    download="facture-maduka.txt"
+                    className="flex items-center gap-1 sm:gap-2 text-sm sm:text-base text-blue-600 hover:text-blue-800 font-medium"
+                  >
+                    <Download className="w-4 h-4 sm:w-5 sm:h-5" />
+                    Télécharger la facture
+                  </a>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div className="bg-white p-3 sm:p-4 rounded-lg border border-gray-200">
+                  <h3 className="text-xs sm:text-sm font-medium text-gray-500 mb-1 sm:mb-2">Commerçant</h3>
+                  <p className="text-sm sm:text-lg font-semibold">{result.nom_commercant || 'Non spécifié'}</p>
+                </div>
+
+                <div className="bg-white p-3 sm:p-4 rounded-lg border border-gray-200">
+                  <h3 className="text-xs sm:text-sm font-medium text-gray-500 mb-1 sm:mb-2">Date</h3>
+                  <p className="text-sm sm:text-lg font-semibold">
+                    {result.date || 'Non spécifiée'} {result.heure && `à ${result.heure}`}
+                  </p>
+                </div>
+
+                <div className="bg-white p-3 sm:p-4 rounded-lg border border-gray-200">
+                  <h3 className="text-xs sm:text-sm font-medium text-gray-500 mb-1 sm:mb-2">Adresse</h3>
+                  <p className="text-sm sm:text-lg font-semibold">
+                    {result.adresse || 'Non spécifiée'}
+                  </p>
+                </div>
+
+                <div className="bg-white p-3 sm:p-4 rounded-lg border border-gray-200">
+                  <h3 className="text-xs sm:text-sm font-medium text-gray-500 mb-1 sm:mb-2">Total TTC</h3>
+                  <p className="text-lg sm:text-2xl font-bold text-blue-600">
+                    {result.total_TTC.toFixed(2)}€
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-white p-3 sm:p-4 rounded-lg border border-gray-200">
+                <h3 className="text-xs sm:text-sm font-medium text-gray-500 mb-2 sm:mb-3">Détail des produits</h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs sm:text-sm">
+                    <thead className="bg-gray-100">
+                      <tr>
+                        <th className="px-2 sm:px-4 py-1 sm:py-2 text-left">Produit</th>
+                        <th className="px-2 sm:px-4 py-1 sm:py-2 text-right">Qté</th>
+                        <th className="px-2 sm:px-4 py-1 sm:py-2 text-right">Prix U.</th>
+                        <th className="px-2 sm:px-4 py-1 sm:py-2 text-right">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {result.produits.map((produit, index) => (
+                        <tr key={index} className="border-t">
+                          <td className="px-2 sm:px-4 py-1 sm:py-3 truncate max-w-[100px] sm:max-w-none">{produit.libelle}</td>
+                          <td className="px-2 sm:px-4 py-1 sm:py-3 text-right">{produit.quantite}</td>
+                          <td className="px-2 sm:px-4 py-1 sm:py-3 text-right">{produit.prix_unitaire.toFixed(2)}€</td>
+                          <td className="px-2 sm:px-4 py-1 sm:py-3 text-right font-medium">
+                            {(produit.quantite * produit.prix_unitaire).toFixed(2)}€
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <Button
+                onClick={() => result && postInvoice()}
+                className="w-full py-4 sm:py-6 text-sm sm:text-lg font-medium bg-green-600 hover:bg-green-700"
+              >
+                Valider et obtenir mes points
+              </Button>
+            </div>
+          )}
+
+          {/* Affichage des erreurs responsive */}
+          {error && (
+            <div className="bg-red-50 p-3 sm:p-4 rounded-lg border border-red-200">
+              <div className="flex items-center gap-2 text-red-600">
+                <XCircle className="w-4 h-4 sm:w-5 sm:h-5" />
+                <h3 className="text-sm sm:text-base font-medium">Erreur d'analyse</h3>
+              </div>
+              <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-red-700">{error}</p>
+              <Button
+                variant="outline"
+                className="mt-2 sm:mt-3 border-red-200 text-red-600 hover:bg-red-100 text-xs sm:text-sm"
+                size="sm"
+                onClick={() => {
+                  setImage(null);
+                  setImagePreview(null);
+                  setError(null);
+                }}
+              >
+                Réessayer
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
-    </main>
+
+      {/* Inputs cachés */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*,.pdf"
+        hidden
+        onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
+      />
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
+      />
+
+      {/* Interface caméra responsive */}
+      {showCamera && (
+        <div className="fixed inset-0 bg-black bg-opacity-75 flex flex-col items-center justify-center z-50 p-4">
+          <div className="relative w-full max-w-md">
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className="w-full rounded-md border-2 border-white"
+            />
+            <div className="flex gap-4 mt-4 w-full max-w-md">
+              <Button
+                onClick={() => setShowCamera(false)}
+                className="flex-1 bg-red-600 hover:bg-red-700"
+              >
+                Annuler
+              </Button>
+              <Button
+                onClick={captureFromCamera}
+                className="flex-1 bg-green-600 hover:bg-green-700"
+              >
+                Capturer
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -704,6 +715,12 @@ export default function InvoiceScanner() {
 
 
 
+            {/* <Button
+              onClick={() => result && postInvoice()}
+              className="w-full py-6 text-lg font-medium bg-green-600 hover:bg-green-700"
+            >
+              Valider et obtenir mes points
+            </Button> */}
 
 
 
@@ -910,3 +927,277 @@ export default function InvoiceScanner() {
   //   }
   // };
   
+
+     // <main className="max-w-2xl mx-auto p-4 space-y-6">
+    //   <h1 className="text-3xl font-bold text-center mb-8">
+    //   scanner votre facture
+    //   </h1>
+
+    //   {/* Drop Zone */}
+    //   <div
+    //     {...getRootProps()}
+    //     className="border-2 border-dashed border-gray-300 rounded-xl min-h-[300px] flex flex-col justify-center items-center cursor-pointer hover:border-blue-500 transition-colors bg-gray-50"
+    //   >
+    //     <input {...getInputProps()} />
+    //     {imagePreview ? (
+    //       <div className="relative w-full h-full p-4">
+    //         <img
+    //           src={imagePreview}
+    //           alt="Invoice preview"
+    //           className="object-contain max-h-[400px] w-full mx-auto"
+    //         />
+    //       </div>
+    //     ) : (
+    //       <div className="text-center space-y-4 text-gray-500 p-8">
+    //         <UploadCloud className="mx-auto w-12 h-12" />
+    //         <p className="text-lg">
+    //           Glissez-déposez votre facture ou cliquez pour parcourir
+    //         </p>
+    //         <span className="text-sm text-gray-400">
+    //           Formats supportés: PNG, JPG, JPEG
+    //         </span>
+    //       </div>
+    //     )}
+    //   </div>
+
+    //   {/* Controls */}
+    //   <div className="flex flex-col sm:flex-row gap-4 justify-center">
+    //     <input
+    //       ref={fileInputRef}
+    //       type="file"
+    //       accept="image/*"
+    //       hidden
+    //       onChange={(e) =>
+    //         e.target.files?.[0] && handleFileSelect(e.target.files[0])
+    //       }
+    //     />
+
+    //     <input
+    //       ref={fileInputRef}
+    //       type="file"
+    //       accept="image/*"
+    //       hidden
+    //       onChange={(e) => {
+    //         const file = e.target.files?.[0];
+    //         if (file) handleFileSelect(file);
+    //       }}
+    //     />
+
+    //     <input
+    //       ref={cameraInputRef}
+    //       type="file"
+    //       accept="image/*"
+    //       capture="environment"
+    //       hidden
+    //       onChange={(e) => {
+    //         const file = e.target.files?.[0];
+    //         if (file) handleFileSelect(file);
+    //       }}
+    //     />
+
+    //     <div className="flex flex-col  w-full gap-2 md:gap-4">
+          
+    //       <Button
+    //         variant="outline"
+    //         onClick={() => fileInputRef.current?.click()}
+    //         className="flex items-center gap-2 md:h-16 sm:h-12 w-full"
+    //       >
+    //         <Upload className="w-4 h-4" />
+    //         Importer une image
+    //       </Button>
+
+    //       <Button
+    //         variant="default"
+    //         onClick={() => cameraInputRef.current?.click()}
+    //         className="flex items-center gap-2 hhidden md:h-16 sm:h-12 w-full"
+    //       >
+    //         <Scan className="w-4 h-4" />
+    //         Utiliser la caméra
+    //       </Button>
+
+    //       <Button
+    //         onClick={handleUpload}
+    //         disabled={!image || loading2}
+    //         className="flex bg-blue-600 hover:bg-blue-700 text-white items-center gap-2 hhidden md:h-16 sm:h-12 w-full"
+    //       // size="lg"
+    //       >
+    //         {loading2 ? (
+    //           <div className="flex items-center gap-2">
+    //             <Loader2 className="w-10 h-10 animate-spin" />
+    //             Veuillez patienter ...
+    //           </div>
+    //         ) : (
+    //           "Analyser la facture"
+    //         )}
+    //       </Button>
+    //     </div>
+    //   </div>
+    //   {showCamera && (
+    //     <div className="relative">
+    //       <video
+    //         ref={videoRef}
+    //         autoPlay
+    //         className="w-full rounded-md border border-gray-400"
+    //       />
+    //       <Button
+    //         className="mt-2 bg-black text-white"
+    //         onClick={captureFromCamera}
+    //       >
+    //         Capturer l'image
+    //       </Button>
+    //     </div>
+    //   )}
+    //   {/* Progress */}
+    //   {progress > 0 && (
+    //     <div className="space-y-2">
+    //       <Progress value={progress} className="h-2 bg-gray-100" />
+    //       <div className="flex justify-between text-sm text-gray-500">
+    //         <span>Progress: {progress}%</span>
+    //         {progress === 100 && (
+    //           <span className="text-green-500 flex items-center gap-1">
+    //             <CheckCircle className="w-4 h-4" /> Complete
+    //           </span>
+    //         )}
+    //       </div>
+    //     </div>
+    //   )}
+
+    //   {/* Error Display */}
+    //   {error && (
+    //     <div className="bg-red-50 p-4 rounded-lg border border-red-200">
+    //       <div className="flex items-center gap-2 text-red-600">
+    //         <XCircle className="w-5 h-5" />
+    //         <h3 className="font-medium">Error</h3>
+    //       </div>
+    //       <p className="mt-2 text-sm text-red-700">{error}</p>
+    //       <Button
+    //         variant="outline"
+    //         size="sm"
+    //         className="mt-3"
+    //         onClick={resetForm}
+    //       >
+    //         Try Again
+    //       </Button>
+    //     </div>
+    //   )}
+
+    //   {/* Results */}
+    //   <div className="space-y-6">
+    //     {ocrText && (
+    //       <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
+    //         <span className="text-green-500 flex items-center gap-1">
+    //           <CheckCircle className="w-4 h-4" /> Extraction réussie
+    //         </span>
+    //       </div>
+    //     )}
+
+    //     {/* {result && (
+    //       <div className="space-y-6">
+    //         <div className="bg-green-50 p-6 rounded-lg border border-green-200">
+    //           <h2 className="font-semibold text-lg mb-4">Facture analysée</h2>
+    //           <div className="space-y-4">
+    //             {Object.entries(result).map(([key, value]) => {
+    //               if (
+    //                 key.toLowerCase() === "produits" &&
+    //                 Array.isArray(value)
+    //               ) {
+    //                 return (
+    //                   <div key={key} className="overflow-x-auto">
+    //                     <h3 className="font-medium text-gray-700 mb-2">
+    //                       Détails des produits
+    //                     </h3>
+    //                     <table className="w-full text-sm border border-collapse border-gray-300">
+    //                       <thead className="bg-gray-100">
+    //                         <tr>
+    //                           {Object.keys(value[0] || {}).map((col, index) => (
+    //                             <th
+    //                               key={index}
+    //                               className="border px-3 py-2 text-left"
+    //                             >
+    //                               {col}
+    //                             </th>
+    //                           ))}
+    //                         </tr>
+    //                       </thead>
+    //                       <tbody>
+    //                         {value.map(
+    //                           (prod: Record<string, string>, idx: number) => (
+    //                             <tr
+    //                               key={idx}
+    //                               className="border-t even:bg-gray-50"
+    //                             >
+    //                               {Object.values(prod).map((v, i) => (
+    //                                 <td key={i} className="border px-3 py-2">
+    //                                   {v}
+    //                                 </td>
+    //                               ))}
+    //                             </tr>
+    //                           )
+    //                         )}
+    //                       </tbody>
+    //                     </table>
+    //                   </div>
+    //                 );
+    //               } else if (
+    //                 key.toLowerCase() === "total" ||
+    //                 key.toLowerCase() === "montant"
+    //               ) {
+    //                 return (
+    //                   <div
+    //                     key={key}
+    //                     className="bg-white p-4 rounded-md border border-gray-200"
+    //                   >
+    //                     <div className="flex justify-between items-center">
+    //                       <h3 className="font-medium text-gray-700">
+    //                         Montant total
+    //                       </h3>
+    //                       <p className="text-lg font-bold text-blue-600">
+    //                         {String(value)} €
+    //                       </p>
+    //                     </div>
+    //                   </div>
+    //                 );
+    //               } else {
+    //                 return (
+    //                   <div
+    //                     key={key}
+    //                     className="bg-white p-3 rounded-md border border-gray-200"
+    //                   >
+    //                     <h3 className="font-medium text-gray-700 capitalize">
+    //                       {key}
+    //                     </h3>
+    //                     <p className="text-gray-900 font-semibold mt-1">
+    //                       {String(value)}
+    //                     </p>
+    //                   </div>
+    //                 );
+    //               }
+    //             })}
+    //           </div>
+    //         </div>
+
+    //         {/* <div className="bg-blue-50 p-6 rounded-lg border border-blue-200"> */}
+    //     {/* <h2 className="font-semibold text-lg mb-4">Validation</h2>
+    //           <div className="space-y-4">
+               
+    //             <Button
+    //               onClick={postInvoice}
+    //               disabled={!result || loading2}
+    //               className="w-full bg-green-600 hover:bg-green-700 text-white py-4 text-lg"
+    //             >
+    //               {loading2 ? (
+    //                 <div className="flex items-center justify-center gap-2">
+    //                   <Loader2 className="w-5 h-5 animate-spin" />
+    //                   Soumission en cours...
+    //                 </div>
+    //               ) : (
+    //                 "Obtenir mes points"
+                    
+    //               )}
+    //             </Button>
+    //           </div> */}
+    //     {/* </div> 
+    //       </div>
+    //     )} */}
+    //   </div>
+    // </main>

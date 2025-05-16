@@ -8,6 +8,16 @@
   100% { transform: translateX(100%) skewX(-15deg); }
 }
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+.animation-delay-200 {
+  animation-delay: 0.2s;
+}
+
 .animate-shine {
   animation: shine 2s infinite;
 }
