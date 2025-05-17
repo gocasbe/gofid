@@ -110,11 +110,13 @@ export interface Store {
   telephone: string;
   email: string;
   logo: string | null;
+  site_web?: string;
   admin_id: number;
   actif: boolean;
   createdAt: string;
   updatedAt: string;
   loyaltyProgram: LoyaltyProgram | null;
+  clients?: number;
 }
 // DTOs (Data Transfer Objects)
 export interface StoreCreateDTO {
@@ -126,7 +128,8 @@ export interface StoreCreateDTO {
   telephone: string;
   email: string;
   logo?: string | null;
-  admin_id: number;
+  site_web?: string;
+  admin_id?: number;
   actif: boolean;
 }
 

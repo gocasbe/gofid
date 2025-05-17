@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
+
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Search, Edit, Trash2, ToggleLeft, ToggleRight, Download } from 'lucide-react'
@@ -11,11 +12,80 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog'
-import { Store, LoyaltyProgram, LoyaltyProgramUpdateDTO, LoyaltyProgramCreateDTO, DeleteResponse } from '@/types/types.interface'
+import { Store, LoyaltyProgram, LoyaltyProgramUpdateDTO, LoyaltyProgramCreateDTO, DeleteResponse, User } from '@/types/types.interface'
 import { ProgramForm } from '@/components/fidelite/client-component'
-import { getUserStores } from '@/services/getStore'
+import { getUserStores, useStores, useStoreById, useCreateStore, useUpdateStore, useDeleteStore, useAdminStores } from '@/services/getStore'
 import axios from 'axios'
 import { API_URL, axiosConfig } from '@/lib/axios-config'
+import Loader from '@/components/loader/loader'
+import { toast } from 'sonner'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+
+// Hooks pour la gestion des programmes de fidélité
+const useLoyaltyPrograms = (storeId?: string) => {
+  return useQuery({
+    queryKey: ['loyaltyPrograms', storeId],
+    queryFn: async () => {
+      const response = await axios.get(`${API_URL}/api/loyalty-programs/store/${storeId}`, axiosConfig())
+      return response.data
+    },
+    enabled: !!storeId
+  })
+}
+
+const useCreateLoyaltyProgram = () => {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: async (programData: LoyaltyProgramCreateDTO) => {
+      const response = await axios.post(`${API_URL}/api/loyalty-programs`, programData, axiosConfig())
+      return response.data
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['loyaltyPrograms', variables.magasin_id] })
+      toast.success('Programme créé avec succès')
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Erreur lors de la création du programme')
+    }
+  })
+}
+
+const useUpdateLoyaltyProgram = () => {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: async ({ programId, data }: { programId: string, data: LoyaltyProgramUpdateDTO }) => {
+      const response = await axios.put(`${API_URL}/api/loyalty-programs/${programId}`, data, axiosConfig())
+      return response.data
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['loyaltyPrograms'] })
+      toast.success('Programme mis à jour avec succès')
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Erreur lors de la mise à jour du programme')
+    }
+  })
+}
+
+const useDeleteLoyaltyProgram = () => {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: async (programId: string) => {
+      const response = await axios.delete(`${API_URL}/api/loyalty-programs/${programId}`, axiosConfig())
+      return response.data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['loyaltyPrograms'] })
+      toast.success('Programme supprimé avec succès')
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Erreur lors de la suppression du programme')
+    }
+  })
+}
 
 // Fonction pour mettre à jour un programme
 const updateLoyaltyProgram = async (
@@ -55,6 +125,37 @@ const deleteLoyaltyProgram = async (programId: string): Promise<DeleteResponse> 
   }
 };
 
+// create store by admin
+// Exemple d'utilisation pour créer un magasin
+// import { storeApi, StoreCreateDTO } from '@/api/store.api';
+
+// // Dans votre composant ou fonction
+// const createNewStore = async () => {
+//   try {
+//     const newStoreData: StoreCreateDTO = {
+//       nom: "Mon Magasin",
+//       adresse: "123 Rue du Commerce",
+//       code_postal: "75001",
+//       ville: "Paris",
+//       pays: "France",
+//       telephone: "0123456789",
+//       email: "contact@monmagasin.com",
+//       logo: "https://example.com/logo.png",
+//       admin_id: 1 // ID de l'administrateur
+//     };
+
+//     const createdStore = await storeApi.create(newStoreData);
+//     console.log('Magasin créé avec succès:', createdStore);
+    
+//   } catch (error) {
+//     if (error instanceof StoreApiError) {
+//       // Gestion des erreurs spécifiques
+//       console.error(`Erreur (${error.statusCode}):`, error.message);
+//     } else {
+//       console.error('Erreur inattendue:', error);
+//     }
+//   }
+// };
 //
 
 export default function LoyaltyProgramDashboard() {
@@ -103,14 +204,61 @@ export default function LoyaltyProgramDashboard() {
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
+  // effet pour récupérer les informations utilisateur========================================
+  const [user, setUser] = useState<User | null>(null);
 
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        // Récupérer le token JWT depuis le localStorage ou un cookie
+        const token = localStorage.getItem("authToken"); // Ou utilisez un cookie si nécessaire
+
+        if (!token) {
+          throw new Error("Token non disponible");
+        }
+
+        // Effectuer la requête GET vers /api/auth/me
+        const response = await axios.get(
+          `${process.env.BACKEND_URL}/api/auth/me`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`, // Ajouter le token dans les en-têtes
+            },
+          }
+        );
+
+        // Mettre à jour l'état avec les données utilisateur
+        setUser(response.data.user);
+        localStorage.setItem("userId", response.data.id)
+        console.log("Informations utilisateur :", response.data.user);
+      } catch (err) {
+        console.error(
+          "Erreur lors de la récupération des informations utilisateur:",
+          err
+        );
+        if (typeof err === "object" && err !== null && "response" in err) {
+          const errorWithResponse = err as {
+            response?: { data?: { message?: string } };
+          };
+          setError(
+            errorWithResponse.response?.data?.message || "Erreur inconnue"
+          );
+        } else {
+          setError("Erreur inconnue");
+        }
+      }
+    };
+  
+    fetchUser();
+  }, []);
   useEffect(() => {
     const fetchStores = async () => {
       try {
-        const data = await getUserStores()
+        if (!user?.id) return;
+        const data = await getUserStores(user.id.toString())
         if (data.length > 0) {
           const storeData = data[0]
-          console.log("PRogramme de fidelite:",storeData.loyaltyProgram)
+          console.log("Programme de fidelite:", storeData.loyaltyProgram)
           setStore(storeData)
           setProgram(storeData.loyaltyProgram)
           setFormData(prev => ({
@@ -125,18 +273,22 @@ export default function LoyaltyProgramDashboard() {
       }
     }
     fetchStores()
-  },[isEditDialogOpen])
+  },[user])
 
   // Gestion de la création
   const handleCreate = async () => {
-    if (!store?.id) return
+    if (!store?.id){
+      console.log("Aucun magasin trouvé")
+      toast.error("Aucun magasin trouvé. Veuillez créer un magasin d'abord.")
+      return
+    }
 
     try {
       const programData: LoyaltyProgramCreateDTO = {
         ...formData,
         magasin_id: store.id.toString(),
         // date_debut: new Date().toISOString(),
-        actif: true
+        //actif: true
       }
 
       const createdProgram = await createLoyaltyProgram(programData)
@@ -198,7 +350,7 @@ const handleUpdate = async () => {
   }
 };
 
-  if (loading) return <div className="flex justify-center items-center min-h-screen">Chargement...</div>
+  if (loading) return <Loader message='Chargement des programmes...'  />
   if (error) return <div className="p-4 text-red-500">{error}</div>
 
   // Handle delete program
