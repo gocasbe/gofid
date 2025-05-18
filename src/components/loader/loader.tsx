@@ -43,7 +43,7 @@ const Loader: React.FC<LoaderProps> = ({
   // };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50 backdrop-blur-sm ">
+    <div className="fixed inset-0 flex items-center justify-center z-50 backdrop-blur-[2px]">
         <div className="bg-white bg-opacity-50 rounded-xl p-8 shadow-xl flex flex-col items-center border border-gray-100">
           <div className="relative w-20 h-20">
             <div className="w-full h-full absolute border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>

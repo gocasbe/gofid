@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import dynamic from 'next/dynamic'
 import { 
   Search, Edit, Trash2, ToggleLeft, ToggleRight, User as IconUser, QrCode, Plus, 
   ArrowUpRight, History, BarChart2, Download, ChevronDown, Filter, 
@@ -25,15 +26,30 @@ import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader,
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import QRCode from 'react-qr-code'
 import { Progress } from '@/components/ui/progress'
 import { toast } from 'sonner'
 import axios from 'axios'
+
+// Dynamically import QRCode with no SSR
+const QRCodeComponent = dynamic(() => import('react-qr-code'), {
+  ssr: false,
+})
 
 // Définir l'interface pour la map des points
 interface PointsMap {
   [key: number]: number;
 }
+
+// Helper function to safely get auth token
+const getAuthToken = () => {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem("authToken")
+  }
+  return null
+}
+
+// Helper function to safely check if we're on client side
+const isClient = typeof window !== 'undefined'
 
 export default function ClientManagementPage() {
   const router = useRouter()
@@ -49,57 +65,58 @@ export default function ClientManagementPage() {
   const [pointsMap, setPointsMap] = useState<Record<number, number>>({});
 
   const { data: usersResponse, isLoading } = useAllUsers()
-  const users = usersResponse || [] // Adaptez selon la structure de votre API
-  const { data: selectedUser } = useUserById(selectedUserId ?? undefined)
+  const users = (usersResponse || []) as UserType[]
+
+  const { data: selectedUser } = useUserById(selectedUserId ?? undefined) as { data: UserType | null }
   const { data: userPoints } = useUserPoints(selectedUserId ?? undefined)
   const { data: transactionCount } = useUserTransactionCount(selectedUserId ?? undefined)
   const { data: transactionHistory } = useTransactionHistory(selectedUserId ?? null)
 
   // Mutations
   const updateUserMutation = useUpdateUserInfo()
-
-  const filteredUsers = users.filter(user => {
+  const filteredUsers = (Array.isArray(users) ? users : []).filter((user: any) => {
     if (!user || user.type_utilisateur !== "CLIENT") return false;
     return `${user.prenom} ${user.nom}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.telephone?.toLowerCase().includes(searchTerm.toLowerCase());
   });
 
-  // Fonction pour charger les points
+  // Modify the loadPoints function
   const loadPoints = async (userIds: number[]) => {
-    const newPointsMap: Record<number, number> = {};
+    if (!isClient) return
+
+    const newPointsMap: Record<number, number> = {}
     await Promise.all(
       userIds.map(async (id) => {
         try {
           const response = await axios.get(
-            `${process.env.BACKEND_URL}/api/users/${id}/points`,
+            `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/${id}/points`,
             {
               headers: {
-                Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+                Authorization: `Bearer ${getAuthToken()}`,
               },
             }
-          );
-          newPointsMap[id] = response.data.totalPoints;
+          )
+          newPointsMap[id] = response.data.totalPoints
         } catch (error) {
-          console.error(`Erreur lors de la récupération des points pour l'utilisateur ${id}:`, error);
-          newPointsMap[id] = 0;
+          console.error(`Erreur lors de la récupération des points pour l'utilisateur ${id}:`, error)
+          newPointsMap[id] = 0
         }
       })
-    );
-    setPointsMap(newPointsMap);
-  };
+    )
+    setPointsMap(newPointsMap)
+  }
 
-  // Charger les points quand les utilisateurs changent
+  // Modify useEffect to only run on client side
   useEffect(() => {
-    if (filteredUsers.length > 0) {
-      const userIds = filteredUsers.map(user => user.id);
-      loadPoints(userIds);
-    }
-  }, [filteredUsers]);
+    if (!isClient || !filteredUsers.length) return
+    
+    const userIds = filteredUsers.map((user: { id: number }) => user.id)
+    loadPoints(userIds)
+  }, [filteredUsers])
 
   // Handle status toggle
   const toggleUserStatus = (userId: number) => {
-
     const user = users.find(u => u.id === userId)
     if (!user) return
 
@@ -108,148 +125,125 @@ export default function ClientManagementPage() {
       userData: { actif: !user.actif }
     }, {
       onSuccess: () => {
-      toast.success("Statut mis à jour avec succès!", {
-        description: "Le statut de l'utilisateur a été modifié.",
+        toast.success("Statut mis à jour avec succès!", {
+          description: "Le statut de l'utilisateur a été modifié.",
+          duration: 3000,
+          position: "top-right",
+          icon: "✅",
+          style: { backgroundColor: "green", color: "white" },
+        });
+        router.push("/dashboard");
+      },
+      onError: (error: any) => {
+        console.error("Erreur lors de la mise à jour du statut :", error);
+        toast.error("Erreur de mise à jour!", {
+          description: error.response?.data?.message || "Une erreur interne est survenue.",
+          duration: 3000,
+          position: "top-right",
+          icon: "❌",
+          style: { backgroundColor: "red", color: "white" },
+        });
+      }
+    });
+  }
+
+  // Handle QR code generation
+  const generateUserQR = (userId: number) => {
+    setSelectedUserId(userId.toString());
+    setQrCodeValue(`user:${userId}`);
+    setIsAddPointsOpen(true);
+  }
+
+  // Handle points addition
+  const handleAddPoints = () => {
+    try {
+      // Ici vous implémenteriez l'API pour ajouter des points
+      toast.success("Points ajoutés avec succès!", {
+        description: `${pointsToAdd} points ont été ajoutés à l'utilisateur.`,
         duration: 3000,
         position: "top-right",
         icon: "✅",
         style: { backgroundColor: "green", color: "white" },
-      });
-      router.push("/dashboard");
-      },
-      onError: (error: any) => {
-      console.error("Erreur lors de la mise à jour du statut :", error);
-      toast.error("Erreur de mise à jour!", {
-        description: error.response?.data?.message || "Une erreur interne est survenue.",
-        duration: 3000,
-        position: "top-right",
-        icon: "❌",
-        style: { backgroundColor: "red", color: "white" },
-      });
-      }
-    });
-    }
-
-    // Handle QR code generation
-    const generateUserQR = (userId: number) => {
-    setSelectedUserId(userId.toString());
-    setQrCodeValue(`user:${userId}`);
-    setIsAddPointsOpen(true);
-    }
-
-    // Handle points addition
-    const handleAddPoints = () => {
-    try {
-      // Ici vous implémenteriez l'API pour ajouter des points
-      toast.success("Points ajoutés avec succès!", {
-      description: `${pointsToAdd} points ont été ajoutés à l'utilisateur.`,
-      duration: 3000,
-      position: "top-right",
-      icon: "✅",
-      style: { backgroundColor: "green", color: "white" },
       });
       setIsAddPointsOpen(false);
       setPointsToAdd(0);
     } catch (error: any) {
       console.error("Erreur lors de l'ajout des points :", error);
       toast.error("Erreur d'ajout de points!", {
-      description: error.response?.data?.message || "Une erreur interne est survenue.",
-      duration: 3000,
-      position: "top-right",
-      icon: "❌",
-      style: { backgroundColor: "red", color: "white" },
+        description: error.response?.data?.message || "Une erreur interne est survenue.",
+        duration: 3000,
+        position: "top-right",
+        icon: "❌",
+        style: { backgroundColor: "red", color: "white" },
       });
     }
-    }
-
-    const fetchNumberTransactions = async (selectedUserId: any) => {
-          try {
-            const response = await axios.get(
-              `${process.env.BACKEND_URL}/api/users/${selectedUserId}/number_transactions`,
-              {
-                headers: {
-                  Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-                },
-              }
-            );
-            console.log("Nombre de transactions :", response.data.transactionCount);
-            return response.data.transactionCount;
-          } catch (error) {
-            console.error(
-              "Erreur lors de la récupération du nombre de transactions:",
-              error
-            );
-          }
-        };
-        
-    const fetchPoints = async (selectedUserId: any) => {
-          try {
-            const response = await axios.get(
-              `${process.env.BACKEND_URL}/api/users/${selectedUserId}/points`,
-              {
-                headers: {
-                  Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-                },
-              }
-            );
-            console.log("Points récupérés :", response.data.totalPoints);
-           // setPoints(response.data.totalPoints);
-            return response.data.totalPoints;
-          } catch (error) {
-            console.error("Erreur lors de la récupération des points:", error);
-          }
-        };
-        //Crée une fonction pour charger les points des clients
-       const loadClientsPoints = async (clients: UserType[]) => {
-  const newPointsMap: { [key: number]: number } = {};
-  for (const client of clients) {
-    if (client.type_utilisateur === "CLIENT") {
-      const pts = await fetchPoints(client.id);
-      if (pts !== undefined) {
-        newPointsMap[client.id] = pts;
-      }
-    }
   }
-  setPointsMap(newPointsMap);
-};
 
-//Appelle cette fonction dans un useEffect
-useEffect(() => {
-  if (users.length > 0) {
-    const clients = users.filter(u => u.type_utilisateur === "CLIENT");
-    loadClientsPoints(clients);
-  }
-}, [users]);
-
-// point oar user
-const [usersWithPoints, setUsersWithPoints] = useState<UserType[]>([]);
-
-useEffect(() => {
-  const loadPoints = async () => {
-    const usersWithTheirPoints = await Promise.all(filteredUsers.map(async (user) => {
-      const points = await fetchPoints(user.id);
-      return { ...user, points };
-    }));
-    setUsersWithPoints(usersWithTheirPoints);
+  // Modify fetchNumberTransactions function
+  const fetchNumberTransactions = async (selectedUserId: any) => {
+    try {
+      const response = await axios.get(
+        `${process.env.BACKEND_URL}/api/users/${selectedUserId}/number_transactions`,
+        {
+          headers: {
+            Authorization: `Bearer ${getAuthToken()}`,
+          },
+        }
+      );
+      console.log("Nombre de transactions :", response.data.transactionCount);
+      return response.data.transactionCount;
+    } catch (error) {
+      console.error(
+        "Erreur lors de la récupération du nombre de transactions:",
+        error
+      );
+    }
   };
 
-  loadPoints();
-}, [filteredUsers]);
-        
-      // }, [selectedUserId]);
-    
+  // Modify fetchPoints function
+  const fetchPoints = async (selectedUserId: any) => {
+    try {
+      const response = await axios.get(
+        `${process.env.BACKEND_URL}/api/users/${selectedUserId}/points`,
+        {
+          headers: {
+            Authorization: `Bearer ${getAuthToken()}`,
+          },
+        }
+      );
+      console.log("Points récupérés :", response.data.totalPoints);
+      return response.data.totalPoints;
+    } catch (error) {
+      console.error("Erreur lors de la récupération des points:", error);
+    }
+  };
+
+  // Utiliser React Query pour gérer les points des clients
+  const { data: usersWithPoints } = useQuery({
+    queryKey: ['usersPoints', filteredUsers],
+    queryFn: async () => {
+      const usersWithTheirPoints = await Promise.all(filteredUsers.map(async (user) => {
+        const points = await fetchPoints(user.id);
+        return { ...user, points };
+      }));
+      return usersWithTheirPoints;
+    },
+    enabled: filteredUsers.length > 0,
+    staleTime: 30000, // 30 secondes avant de considérer les données comme périmées
+    //cacheTime: 300000, // Garder en cache pendant 5 minutes
+  });
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gray-50 p-2 sm:p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
         {/* Header */}
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold">Gestion des Clients</h1>
-            <p className="text-muted-foreground">Gérez les clients et leurs points de fidélité</p>
+            <h1 className="text-2xl sm:text-3xl font-bold">Gestion des Clients</h1>
+            <p className="text-sm sm:text-base text-muted-foreground">Gérez les clients et leurs points de fidélité</p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline">
+          <div className="w-full sm:w-auto">
+            <Button variant="outline" className="w-full sm:w-auto">
               <Download className="mr-2 h-4 w-4" />
               Exporter
             </Button>
@@ -257,33 +251,33 @@ useEffect(() => {
         </div>
 
         {/* Main Content */}
-        <Tabs defaultValue="clients">
-          <TabsList>
-            <TabsTrigger value="clients" className="flex items-center gap-2">
+        <Tabs defaultValue="clients" className="w-full">
+          <TabsList className="w-full sm:w-auto flex">
+            <TabsTrigger value="clients" className="flex-1 sm:flex-none items-center gap-2">
               <User className="h-4 w-4" />
-              Clients
+              <span className="hidden sm:inline">Clients</span>
             </TabsTrigger>
-            <TabsTrigger value="statistics" className="flex items-center gap-2">
+            <TabsTrigger value="statistics" className="flex-1 sm:flex-none items-center gap-2">
               <BarChart2 className="h-4 w-4" />
-              Statistiques
+              <span className="hidden sm:inline">Statistiques</span>
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="clients">
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div className="relative w-full max-w-md">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
+              <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                {/* <div className="w-full sm:max-w-md">
+                  {/* <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /> */}
+                  {/* <Input
                     placeholder="Rechercher un client..."
-                    className="pl-10"
+                    className="pl-10 w-full"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
-                </div>
-                <div className="flex gap-2">
+                </div> */} 
+                <div className="w-full sm:w-auto">
                   <Select>
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger className="w-full sm:w-[180px]">
                       <Filter className="mr-2 h-4 w-4" />
                       <SelectValue placeholder="Filtrer" />
                     </SelectTrigger>
@@ -296,55 +290,56 @@ useEffect(() => {
                   </Select>
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Client</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Téléphone</TableHead>
+                      <TableHead className="hidden md:table-cell">Email</TableHead>
+                      <TableHead className="hidden lg:table-cell">Téléphone</TableHead>
                       <TableHead>Points</TableHead>
-                      <TableHead>Statut</TableHead>
+                      <TableHead className="hidden sm:table-cell">Statut</TableHead>
                       <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {usersWithPoints.map((user) => (
+                    {usersWithPoints?.map((user) => (
                       <TableRow key={user.id}>
                         <TableCell>
-                          <div className="flex items-center gap-3">
-                            <Avatar>
+                          <div className="flex items-center gap-2 sm:gap-3">
+                            <Avatar className="h-8 w-8 sm:h-10 sm:w-10">
                               <AvatarImage src={user.photo_profil} />
                               <AvatarFallback>
                                 {user.prenom.charAt(0)}{user.nom.charAt(0)}
                               </AvatarFallback>
                             </Avatar>
                             <div>
-                              <p className="font-medium">{user.prenom} {user.nom}</p>
-                              <p className="text-sm text-muted-foreground">
+                              <p className="font-medium text-sm sm:text-base">{user.prenom} {user.nom}</p>
+                              <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block">
                                 Membre depuis {new Date(user.createdAt).toLocaleDateString()}
                               </p>
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell>{user.email}</TableCell>
-                        <TableCell>{user.telephone || '-'}</TableCell>
+                        <TableCell className="hidden md:table-cell">{user.email}</TableCell>
+                        <TableCell className="hidden lg:table-cell">{user.telephone || '-'}</TableCell>
                         <TableCell>
-                          <Badge variant="secondary">
-                            {pointsMap[user.id] || 0} pts
+                          <Badge variant="secondary" className="text-xs sm:text-sm">
+                            {user.points || 0} pts
                           </Badge>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden sm:table-cell">
                           <Badge variant={user.actif ? 'default' : 'secondary'}>
                             {user.actif ? 'Actif' : 'Inactif'}
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <div className="flex gap-2">
+                          <div className="flex gap-1 sm:gap-2">
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => toggleUserStatus(user.id)}
+                              className="p-1 sm:p-2"
                             >
                               {user.actif ? (
                                 <ToggleRight className="h-4 w-4 text-green-500" />
@@ -356,6 +351,7 @@ useEffect(() => {
                               variant="ghost"
                               size="sm"
                               onClick={() => generateUserQR(user.id)}
+                              className="p-1 sm:p-2"
                             >
                               <QrCode className="h-4 w-4" />
                             </Button>
@@ -363,6 +359,7 @@ useEffect(() => {
                               variant="ghost"
                               size="sm"
                               onClick={() => router.push(`/admin/clients/${user.id}`)}
+                              className="p-1 sm:p-2"
                             >
                               <Edit className="h-4 w-4" />
                             </Button>
@@ -373,9 +370,9 @@ useEffect(() => {
                   </TableBody>
                 </Table>
               </CardContent>
-              <CardFooter className="flex justify-between">
+              <CardFooter className="flex flex-col sm:flex-row justify-between items-center gap-4">
                 <div className="text-sm text-muted-foreground">
-                  {usersWithPoints.length} client(s) trouvé(s)
+                  {usersWithPoints?.length} client(s) trouvé(s)
                 </div>
                 {/* Pagination pourrait être ajoutée ici */}
               </CardFooter>
@@ -388,16 +385,16 @@ useEffect(() => {
                 <CardTitle>Statistiques des Clients</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                   <Card>
                     <CardHeader>
                       <CardTitle className="text-sm font-medium">Clients Actifs</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="text-3xl font-bold">
+                      <div className="text-2xl sm:text-3xl font-bold">
                         {users.filter(u => u.actif).length}
                       </div>
-                      <p className="text-sm text-muted-foreground mt-2">
+                      <p className="text-xs sm:text-sm text-muted-foreground mt-2">
                         +12% par rapport au mois dernier
                       </p>
                     </CardContent>
@@ -407,10 +404,10 @@ useEffect(() => {
                       <CardTitle className="text-sm font-medium">Points Moyens</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="text-3xl font-bold">
+                      <div className="text-2xl sm:text-3xl font-bold">
                         {Math.round(users.reduce((acc, user) => acc + (user.points?.total || 0), 0) / users.length) || 0}
                       </div>
-                      <p className="text-sm text-muted-foreground mt-2">
+                      <p className="text-xs sm:text-sm text-muted-foreground mt-2">
                         +8% par rapport au mois dernier
                       </p>
                     </CardContent>
@@ -420,12 +417,12 @@ useEffect(() => {
                       <CardTitle className="text-sm font-medium">Nouveaux Clients</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="text-3xl font-bold">
+                      <div className="text-2xl sm:text-3xl font-bold">
                         {users.filter(u => 
                           new Date(u.createdAt) > new Date(Date.now() - 30*24*60*60*1000)
                         ).length}
                       </div>
-                      <p className="text-sm text-muted-foreground mt-2">
+                      <p className="text-xs sm:text-sm text-muted-foreground mt-2">
                         Ce mois-ci
                       </p>
                     </CardContent>
@@ -439,20 +436,18 @@ useEffect(() => {
 
       {/* Add Points Dialog */}
       <Dialog open={isAddPointsOpen} onOpenChange={setIsAddPointsOpen}>
-        <DialogContent className="sm:max-w-[600px]">
+        <DialogContent className="sm:max-w-[600px] w-[95%] mx-auto">
           <DialogHeader>
             <DialogTitle>Ajouter des Points</DialogTitle>
             <DialogDescription>
               Scannez le QR code du client ou ajoutez manuellement des points
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-6">
+          <div className="grid gap-4 sm:gap-6">
             <div className="flex flex-col items-center gap-4">
-              <QRCode 
-                value={qrCodeValue} 
-                size={200} 
-                className="p-4 bg-white rounded-lg border"
-              />
+              {isClient && qrCodeValue && (
+                <QRCodeComponent value={qrCodeValue} size={Math.min(200, window.innerWidth - 80)} className="p-4 bg-white rounded-lg border" />
+              )}
               <p className="text-sm text-muted-foreground">
                 ID: {selectedUserId}
               </p>
@@ -483,11 +478,11 @@ useEffect(() => {
               </div>
             )}
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsAddPointsOpen(false)}>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button variant="outline" onClick={() => setIsAddPointsOpen(false)} className="w-full sm:w-auto">
               Annuler
             </Button>
-            <Button onClick={handleAddPoints}>Confirmer</Button>
+            <Button onClick={handleAddPoints} className="w-full sm:w-auto">Confirmer</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -495,7 +490,7 @@ useEffect(() => {
       {/* User Details Modal */}
       {selectedUserId && (
         <Dialog open={!!selectedUserId} onOpenChange={(open) => !open && setSelectedUserId(null)}>
-          <DialogContent className="sm:max-w-[800px]">
+          <DialogContent className="sm:max-w-[800px] w-[95%] mx-auto">
             <DialogHeader>
               <DialogTitle>Détails du Client</DialogTitle>
               <DialogDescription>
@@ -503,29 +498,29 @@ useEffect(() => {
               </DialogDescription>
             </DialogHeader>
             {selectedUser && (
-              <Tabs defaultValue="info">
-                <TabsList>
-                  <TabsTrigger value="info">Informations</TabsTrigger>
-                  <TabsTrigger value="history">Historique</TabsTrigger>
-                  <TabsTrigger value="stats">Statistiques</TabsTrigger>
+              <Tabs defaultValue="info" className="w-full">
+                <TabsList className="w-full flex">
+                  <TabsTrigger value="info" className="flex-1">Informations</TabsTrigger>
+                  <TabsTrigger value="history" className="flex-1">Historique</TabsTrigger>
+                  <TabsTrigger value="stats" className="flex-1">Statistiques</TabsTrigger>
                 </TabsList>
                 <TabsContent value="info">
-                  <div className="grid gap-6">
-                    <div className="flex items-center gap-4">
+                  <div className="grid gap-4 sm:gap-6">
+                    <div className="flex flex-col sm:flex-row items-center gap-4">
                       <Avatar className="h-16 w-16">
                         <AvatarImage src={selectedUser.photo_profil} />
                         <AvatarFallback>
                           {selectedUser.prenom.charAt(0)}{selectedUser.nom.charAt(0)}
                         </AvatarFallback>
                       </Avatar>
-                      <div>
+                      <div className="text-center sm:text-left">
                         <h3 className="text-xl font-bold">
                           {selectedUser.prenom} {selectedUser.nom}
                         </h3>
                         <p className="text-muted-foreground">{selectedUser.email}</p>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <h4 className="text-sm font-medium text-muted-foreground">Téléphone</h4>
                         <p>{selectedUser.telephone || '-'}</p>
@@ -553,7 +548,7 @@ useEffect(() => {
                     {transactionHistory?.length ? (
                       <div className="border rounded-lg">
                         {transactionHistory.map((transaction) => (
-                          <div key={transaction.id} className="p-4 border-b flex justify-between items-center">
+                          <div key={transaction.id} className="p-4 border-b flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                             <div>
                               <p className="font-medium">{transaction.description}</p>
                               <p className="text-sm text-muted-foreground">
@@ -574,16 +569,16 @@ useEffect(() => {
                   </div>
                 </TabsContent>
                 <TabsContent value="stats">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                     <Card>
                       <CardHeader>
                         <CardTitle className="text-sm font-medium">Points de fidélité</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div className="text-3xl font-bold">
+                        <div className="text-2xl sm:text-3xl font-bold">
                           {userPoints || 0}
                         </div>
-                        <p className="text-sm text-muted-foreground mt-2">
+                        <p className="text-xs sm:text-sm text-muted-foreground mt-2">
                           +15% par rapport au mois dernier
                         </p>
                       </CardContent>
@@ -593,10 +588,10 @@ useEffect(() => {
                         <CardTitle className="text-sm font-medium">Transactions</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div className="text-3xl font-bold">
+                        <div className="text-2xl sm:text-3xl font-bold">
                           {transactionCount || 0}
                         </div>
-                        <p className="text-sm text-muted-foreground mt-2">
+                        <p className="text-xs sm:text-sm text-muted-foreground mt-2">
                           Fréquence: 2.5/mois
                         </p>
                       </CardContent>
@@ -605,8 +600,8 @@ useEffect(() => {
                 </TabsContent>
               </Tabs>
             )}
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setSelectedUserId(null)}>
+            <DialogFooter className="flex-col sm:flex-row gap-2">
+              <Button variant="outline" onClick={() => setSelectedUserId(null)} className="w-full sm:w-auto">
                 Fermer
               </Button>
             </DialogFooter>

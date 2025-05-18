@@ -1,94 +1,344 @@
+// /* eslint-disable react-hooks/rules-of-hooks */
+// /* eslint-disable @typescript-eslint/no-explicit-any */
+// /* eslint-disable @typescript-eslint/no-unused-vars */
+
+// "use client"
+
+// import { useState, ChangeEvent, useEffect, use } from 'react'
+// import { useRouter } from 'next/navigation'
+// import { Edit, Trash2, Store as StoreIcon, MapPin, Phone, Mail, Globe, Plus } from 'lucide-react'
+// import { Button } from '@/components/ui/button'
+// import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card'
+// import { Badge } from '@/components/ui/badge'
+// import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
+// import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog'
+// import { Separator } from '@/components/ui/separator'
+// import { useStores, useStoreById, useUpdateStore, useDeleteStore, useAdminStores, useCreateStore } from '@/services/getStore'
+// import { LoyaltyProgram, Store, StoreCreateDTO, User } from '@/types/types.interface'
+// import Loader from '@/components/loader/loader'
+// import { StoreForm } from '@/components/store/store-component'
+// import axios from 'axios'
+// import { API_URL, axiosConfig } from '@/lib/axios-config'
+// import { toast } from 'sonner'
+// import { useAdminStoresEffect } from '@/services/getStoreById';
+// export default function StoreDashboard() {
+//   const router = useRouter()
+//   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
+//   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+//   const [isLoading, setIsLoading] = useState(true)
+//   const [store, setStore] = useState<Store | null>(null)
+//   const [program, setProgram] = useState<LoyaltyProgram | null>(null)
+  
+//   // RECUPERER L'ID DE L'ADMINISTRATEUR CONNECTE
+//   const [user, setUser] = useState<User | null>(null)
+//   const [error, setError] = useState<string | null>(null)
+
+//   // Récupérer les informations de l'utilisateur et les magasins en une seule fois
+//   useEffect(() => {
+//     const fetchUserAndStores = async () => {
+//       try {
+//         // Récupérer les informations de l'utilisateur
+//         const userResponse = await axios.get(`${API_URL}/api/auth/me`, axiosConfig())
+//         setUser(userResponse.data)
+        
+//         // Récupérer les magasins une fois que nous avons l'ID de l'utilisateur
+//         const storeOptions = {
+//           method: 'GET',
+//           url: `${API_URL}/api/stores/user/${userResponse.data.id || '4'}`,
+//           headers: axiosConfig().headers
+//         };
+
+//         const storeResponse = await axios.request(storeOptions)
+//         if (storeResponse.data && storeResponse.data.length > 0) {
+//           setStore(storeResponse.data[0])
+//           setIsLoading(false)
+//         }
+//       } catch (err) {
+//         console.error("Erreur lors de la récupération des données:", err)
+//         if (typeof err === "object" && err !== null && "response" in err) {
+//           const errorWithResponse = err as { response?: { data?: { message?: string } } }
+//           setError(errorWithResponse.response?.data?.message || "Erreur inconnue")
+//         } else {
+//           setError("Erreur inconnue")
+//         }
+//         setIsLoading(false)
+//       }
+//     }
+
+//     fetchUserAndStores()
+//   }, []) // Dépendance vide pour n'exécuter qu'une seule fois au montage
+
+//   // Utilisation du hook useAdminStores
+// //   const fetchAdminStores = async () => {
+//     // const { stores, isLoading: isLoadingStores, error:   errorStores } = useAdminStoresEffect(user?.id ? user.id.toString() : undefined);
+
+  
+  
+  
+// //   const { data: stores, isLoading: storesLoading } = useAdminStores(user?.id ? user.id.toString() : undefined)
+
+//   // Mettre à jour le store quand les données sont chargées
+// //   useEffect(() => {
+// //     if (stores && stores.length > 0) {
+// //       setStore(stores[0])
+// //     }
+// //   }, [stores])
+
+//   const updateStoreMutation = useUpdateStore()
+//   const deleteStoreMutation = useDeleteStore()
+//   const createStoreMutation = useCreateStore()
+
+//   const [formData, setFormData] = useState<Partial<Store>>(store || {
+//     nom: '',
+//     adresse: '',
+//     code_postal: '',
+//     ville: '',
+//     pays: '',
+//     telephone: '',
+//     email: '',
+//     logo: '',
+//     site_web: '',
+//     actif: true
+//   })
+
+//   // Mettre à jour formData quand le store change
+//   useEffect(() => {
+//     if (store) {
+//       setFormData(store)
+//     }
+//   }, [store]) // Ne se déclenche que lorsque le store change
+
+//   const [createFormData, setCreateFormData] = useState<StoreCreateDTO>({
+//     nom: '',
+//     adresse: '',
+//     code_postal: '',
+//     ville: '',
+//     pays: '',
+//     telephone: '',
+//     email: '',
+//     logo: '',
+//     site_web: '',
+//     admin_id: user?.id,
+//     actif: true
+//   })
+
+//   // Mettre à jour createFormData quand l'utilisateur est chargé
+//   useEffect(() => {
+//     if (user?.id) {
+//       setCreateFormData(prev => ({
+//         ...prev,
+//         admin_id: user.id
+//       }))
+//     }
+//   }, [user]) // Ne se déclenche que lorsque l'utilisateur change
+
+//   const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+//     const { name, value } = e.target
+//     setFormData({ ...formData, [name]: value })
+//   }
+
+//   const handleCreateInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+//     const { name, value } = e.target
+//     setCreateFormData({ ...createFormData, [name]: value })
+//   }
+
+//   const handleUpdateStore = async () => {
+//     if (!store?.id) return
+
+//     try {
+//       await updateStoreMutation.mutateAsync({
+//         id: store.id,
+//         data: formData
+//       })
+//       setIsEditDialogOpen(false)
+//     } catch (error) {
+//       console.error('Erreur lors de la mise à jour:', error)
+//     }
+//   }
+
+//   const handleCreateStore = async () => {
+//     if (!user?.id) {
+//       toast.error('Erreur', {
+//         description: 'Vous devez être connecté pour créer un magasin',
+//         duration: 3000,
+//       })
+//       return
+//     }
+
+//     try {
+//       await createStoreMutation.mutateAsync({
+//         ...createFormData,
+//         admin_id: user.id
+//       })
+//       setIsCreateDialogOpen(false)
+//       setCreateFormData({
+//         nom: '',
+//         adresse: '',
+//         code_postal: '',
+//         ville: '',
+//         pays: '',
+//         telephone: '',
+//         email: '',
+//         logo: '',
+//         site_web: '',
+//         admin_id: user.id,
+//         actif: true
+//       })
+//     } catch (error) {
+//       console.error('Erreur lors de la création:', error)
+//     }
+//   }
+
+//   const handleDeleteStore = async () => {
+//     if (!store?.id) return
+
+//     try {
+//       await deleteStoreMutation.mutateAsync(store.id)
+//       router.push('/admin/dashboard')
+//     } catch (error) {
+//       console.error('Erreur lors de la suppression:', error)
+//     }
+//   }
+
+//   if (isLoading) {
+//     return <Loader message="Chargement des informations..." />
+//   }
+
+//   if (error) {
+//     return (
+//       <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4">
+//         <Card className="w-full max-w-md">
+//           <CardHeader>
+//             <CardTitle className="text-center text-red-600">Erreur</CardTitle>
+//           </CardHeader>
+//           <CardContent className="text-center">
+//             <p className="text-gray-600">{error}</p>
+//           </CardContent>
+//         </Card>
+//       </div>
+//     )
+//   }
+
+//   if (!store) {
+//     return (
+//       <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4">
+//         <Card className="w-full max-w-md">
+//           <CardHeader>
+//             <CardTitle className="text-center">Aucun magasin trouvé</CardTitle>
+//           </CardHeader>
+//           <CardContent className="text-center">
+//             <p className="text-gray-600">Vous n'avez pas encore de magasin configuré.</p>
+//           </CardContent>
+//           <CardFooter className="flex justify-center">
+//             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+//               <DialogTrigger asChild>
+//                 <Button className="flex items-center gap-2">
+//                   <Plus className="h-4 w-4" />
+//                   Créer un magasin
+//                 </Button>
+//               </DialogTrigger>
+//               <DialogContent className="sm:max-w-[600px]">
+//                 <DialogHeader>
+//                   <DialogTitle>Créer un nouveau magasin</DialogTitle>
+//                   <DialogDescription>
+//                     Remplissez les informations pour créer votre magasin.
+//                   </DialogDescription>
+//                 </DialogHeader>
+//                 <StoreForm
+//                   formData={createFormData}
+//                   handleChange={handleCreateInputChange}
+//                   setFormData={setCreateFormData}
+//                   mode="create"
+//                 />
+//                 <DialogFooter>
+//                   <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+//                     Annuler
+//                   </Button>
+//                   <Button onClick={handleCreateStore}>
+//                     Créer le magasin
+//                   </Button>
+//                 </DialogFooter>
+//               </DialogContent>
+//             </Dialog>
+//           </CardFooter>
+//         </Card>
+//       </div>
+//     )
+//   }
+
+
+
 /* eslint-disable react-hooks/rules-of-hooks */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
 "use client"
 
-import { useState, ChangeEvent, useEffect, use } from 'react'
+import { useState, ChangeEvent, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Edit, Trash2, Store as StoreIcon, MapPin, Phone, Mail, Globe, Plus } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
-import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog'
-import { Separator } from '@/components/ui/separator'
-import { useStores, useStoreById, useUpdateStore, useDeleteStore, useAdminStores, useCreateStore } from '@/services/getStore'
+import {
+  Edit, Trash2, Store as StoreIcon, MapPin, Phone, Mail, Globe, Plus
+} from 'lucide-react'
+import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog';
+import { Separator } from '@/components/ui/separator';
+import {
+  useUpdateStore, useDeleteStore, useCreateStore
+} from '@/services/getStore'
 import { LoyaltyProgram, Store, StoreCreateDTO, User } from '@/types/types.interface'
 import Loader from '@/components/loader/loader'
 import { StoreForm } from '@/components/store/store-component'
 import axios from 'axios'
 import { API_URL, axiosConfig } from '@/lib/axios-config'
 import { toast } from 'sonner'
-import { useAdminStoresEffect } from '@/services/getStoreById';
+
 export default function StoreDashboard() {
   const router = useRouter()
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(false)
   const [store, setStore] = useState<Store | null>(null)
-  const [program, setProgram] = useState<LoyaltyProgram | null>(null)
-  
-  // RECUPERER L'ID DE L'ADMINISTRATEUR CONNECTE
   const [user, setUser] = useState<User | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  // Récupérer les informations de l'utilisateur et les magasins en une seule fois
+// Récupérer les informations de l'utilisateur et les magasins en une seule fois
   useEffect(() => {
     const fetchUserAndStores = async () => {
       try {
-        // Récupérer les informations de l'utilisateur
         const userResponse = await axios.get(`${API_URL}/api/auth/me`, axiosConfig())
-        setUser(userResponse.data)
-        
-        // Récupérer les magasins une fois que nous avons l'ID de l'utilisateur
-        const storeOptions = {
-          method: 'GET',
-          url: `${API_URL}/api/stores/user/${userResponse.data.id || '4'}`,
-          headers: axiosConfig().headers
-        };
+        const userData = userResponse.data.user
+        console.log("Current userData", userData);
+        console.log("Current userData.id", userData.id);
+        setUser(userData)
 
-        const storeResponse = await axios.request(storeOptions)
-        if (storeResponse.data && storeResponse.data.length > 0) {
-          setStore(storeResponse.data[0])
-          setIsLoading(false)
+        console.log(`${API_URL}/api/stores/user/${userData.id}`)
+        const storeRes = await axios.get(`${API_URL}/api/stores/user/${userData.id}`, axiosConfig())
+        console.log("Current storeRes", storeRes);
+        if (Array.isArray(storeRes.data) && storeRes.data.length > 0) {
+          setStore(storeRes.data[0])
         }
       } catch (err) {
         console.error("Erreur lors de la récupération des données:", err)
-        if (typeof err === "object" && err !== null && "response" in err) {
-          const errorWithResponse = err as { response?: { data?: { message?: string } } }
-          setError(errorWithResponse.response?.data?.message || "Erreur inconnue")
+        if (axios.isAxiosError(err) && err.response?.data?.message) {
+          setError(err.response.data.message)
         } else {
           setError("Erreur inconnue")
         }
+      } finally {
         setIsLoading(false)
       }
     }
 
     fetchUserAndStores()
-  }, []) // Dépendance vide pour n'exécuter qu'une seule fois au montage
-
-  // Utilisation du hook useAdminStores
-//   const fetchAdminStores = async () => {
-    // const { stores, isLoading: isLoadingStores, error:   errorStores } = useAdminStoresEffect(user?.id ? user.id.toString() : undefined);
-
-  
-  
-  
-//   const { data: stores, isLoading: storesLoading } = useAdminStores(user?.id ? user.id.toString() : undefined)
-
-  // Mettre à jour le store quand les données sont chargées
-//   useEffect(() => {
-//     if (stores && stores.length > 0) {
-//       setStore(stores[0])
-//     }
-//   }, [stores])
-
+  }, [])
   const updateStoreMutation = useUpdateStore()
   const deleteStoreMutation = useDeleteStore()
   const createStoreMutation = useCreateStore()
 
-  const [formData, setFormData] = useState<Partial<Store>>(store || {
+  const [formData, setFormData] = useState<Partial<Store>>({
     nom: '',
     adresse: '',
     code_postal: '',
@@ -101,12 +351,9 @@ export default function StoreDashboard() {
     actif: true
   })
 
-  // Mettre à jour formData quand le store change
   useEffect(() => {
-    if (store) {
-      setFormData(store)
-    }
-  }, [store]) // Ne se déclenche que lorsque le store change
+    if (store) setFormData(store)
+  }, [store])
 
   const [createFormData, setCreateFormData] = useState<StoreCreateDTO>({
     nom: '',
@@ -122,7 +369,6 @@ export default function StoreDashboard() {
     actif: true
   })
 
-  // Mettre à jour createFormData quand l'utilisateur est chargé
   useEffect(() => {
     if (user?.id) {
       setCreateFormData(prev => ({
@@ -130,26 +376,22 @@ export default function StoreDashboard() {
         admin_id: user.id
       }))
     }
-  }, [user]) // Ne se déclenche que lorsque l'utilisateur change
+  }, [user])
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
-    setFormData({ ...formData, [name]: value })
+    setFormData(prev => ({ ...prev, [name]: value }))
   }
 
   const handleCreateInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
-    setCreateFormData({ ...createFormData, [name]: value })
+    setCreateFormData(prev => ({ ...prev, [name]: value }))
   }
 
   const handleUpdateStore = async () => {
     if (!store?.id) return
-
     try {
-      await updateStoreMutation.mutateAsync({
-        id: store.id,
-        data: formData
-      })
+      await updateStoreMutation.mutateAsync({ id: store.id, data: formData })
       setIsEditDialogOpen(false)
     } catch (error) {
       console.error('Erreur lors de la mise à jour:', error)
@@ -158,18 +400,12 @@ export default function StoreDashboard() {
 
   const handleCreateStore = async () => {
     if (!user?.id) {
-      toast.error('Erreur', {
-        description: 'Vous devez être connecté pour créer un magasin',
-        duration: 3000,
-      })
+      toast.error('Vous devez être connecté pour créer un magasin')
       return
     }
 
     try {
-      await createStoreMutation.mutateAsync({
-        ...createFormData,
-        admin_id: user.id
-      })
+      await createStoreMutation.mutateAsync({ ...createFormData, admin_id: user.id })
       setIsCreateDialogOpen(false)
       setCreateFormData({
         nom: '',
@@ -191,7 +427,6 @@ export default function StoreDashboard() {
 
   const handleDeleteStore = async () => {
     if (!store?.id) return
-
     try {
       await deleteStoreMutation.mutateAsync(store.id)
       router.push('/admin/dashboard')
@@ -200,9 +435,7 @@ export default function StoreDashboard() {
     }
   }
 
-  if (isLoading) {
-    return <Loader message="Chargement des informations..." />
-  }
+  if (isLoading) return <Loader message="Chargement des informations..." />
 
   if (error) {
     return (
@@ -240,9 +473,7 @@ export default function StoreDashboard() {
               <DialogContent className="sm:max-w-[600px]">
                 <DialogHeader>
                   <DialogTitle>Créer un nouveau magasin</DialogTitle>
-                  <DialogDescription>
-                    Remplissez les informations pour créer votre magasin.
-                  </DialogDescription>
+                  <DialogDescription>Remplissez les informations pour créer votre magasin.</DialogDescription>
                 </DialogHeader>
                 <StoreForm
                   formData={createFormData}
@@ -251,12 +482,8 @@ export default function StoreDashboard() {
                   mode="create"
                 />
                 <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
-                    Annuler
-                  </Button>
-                  <Button onClick={handleCreateStore}>
-                    Créer le magasin
-                  </Button>
+                  <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>Annuler</Button>
+                  <Button onClick={handleCreateStore}>Créer le magasin</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -265,7 +492,6 @@ export default function StoreDashboard() {
       </div>
     )
   }
-
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">

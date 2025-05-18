@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, User, Search, X, Menu } from "lucide-react";
+import { Bell, User, Search, X, Menu, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
@@ -59,16 +59,25 @@ export function Navbar() {
     return <InfoIcon className="text-blue-500" />;
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
-    );
-  }
+  // if (isLoading) {
+  //   return (
+  //     <div className="flex justify-center items-center h-64">
+  //       <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+  //     </div>
+  //   );
+  // }
 
   return (
     <header className="fixed top-0 right-0 left-0 md:left-64 z-20 bg-white border-b">
+      {isLoading ? (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70">
+          <div className="flex flex-col items-center space-y-4 animate-pulse">
+            <Loader2 className="h-10 w-10 text-white animate-spin" />
+            <p className="text-white text-sm">Chargement en cours...</p>
+          </div>
+        </div>
+      ):(
+        <>
       {/* Barre principale */}
       <div className="h-16 md:h-20 px-4 md:px-10 flex items-center justify-between">
         {/* Bouton menu mobile */}
@@ -222,6 +231,8 @@ export function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+      </>
+      )}
     </header>
   );
 }

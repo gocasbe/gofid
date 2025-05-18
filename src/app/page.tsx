@@ -1,702 +1,719 @@
-"use client";
-// This is the server component
-export default function Page() {
-  return <LandingPageClient />;
-}
+  "use client";
+  // This is the server component
+  export default function Page() {
+    return <LandingPageClient />;
+  }
 
-// This is the client component
+  // This is the client component
 
-import Link from 'next/link';
-import { useState, useEffect } from 'react';
-import { GofidLogoLongDark } from "@/components/Gofid-logo";
-import { XIcon, Menu as MenuIcon, ArrowRightIcon, PlayIcon, CheckCircleIcon, StarIcon, ChartBarIcon, GiftIcon, SmartphoneIcon, MessageCircleIcon, ShieldCheckIcon } from 'lucide-react';
-import Image from "next/image";
-import { HelpCircle as QuestionMarkCircleIcon } from 'lucide-react';
-import { LightningBoltIcon } from '@radix-ui/react-icons';
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { motion } from 'framer-motion';
+  import Link from 'next/link';
+  import { useState, useEffect } from 'react';
+  import { GofidLogoLongDark } from "@/components/Gofid-logo";
+  import { XIcon, Menu as MenuIcon, ArrowRightIcon, PlayIcon, CheckCircleIcon, StarIcon, ChartBarIcon, GiftIcon, SmartphoneIcon, MessageCircleIcon, ShieldCheckIcon } from 'lucide-react';
+  import Image from "next/image";
+  import { HelpCircle as QuestionMarkCircleIcon } from 'lucide-react';
+  import { LightningBoltIcon } from '@radix-ui/react-icons';
+  import { ScrollArea } from "@/components/ui/scroll-area";
+  import { motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
+  // Animation variants
+  const sectionVariants = {
+    hidden: { opacity: 0, y: 50 },
+    visible: { opacity: 1, y: 0 }
+  };
 
-// Animation variants
-const sectionVariants = {
-  hidden: { opacity: 0, y: 50 },
-  visible: { opacity: 1, y: 0 }
-};
-
-function LandingPageClient() {
-  const [isClient, setIsClient] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [activeTab, setActiveTab] = useState('retail');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
+  function LandingPageClient() {
+    const [isClient, setIsClient] = useState(false);
+    const [isScrolled, setIsScrolled] = useState(false);
+    const [activeTab, setActiveTab] = useState('retail');
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const router = useRouter();
+  
+    const handleNavigation = (href: string) => {
+      setLoading(true);
+      router.push(href);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
-  const logos = [1, 2, 3, 4, 5, 6];
 
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-850 to-gray-800 text-white">
-      {/* Navigation */}
-      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-gray-900/90 backdrop-blur-md shadow-lg' : 'bg-transparent'}`}>
-        <nav className="container mx-auto px-6 py-4 flex justify-between items-center">
-          <Link href="/" className="flex items-center space-x-2">
-            <GofidLogoLongDark width={120} height={50} />
-          </Link>
-          <div className="hidden md:flex space-x-8">
-            <a href="#solutions" className="hover:text-blue-400 transition">Solutions</a>
-            <a href="#features" className="hover:text-blue-400 transition">Fonctionnalités</a>
-            <a href="#how-it-works" className="hover:text-blue-400 transition">Comment ça marche</a>
-            <a href="#testimonials" className="hover:text-blue-400 transition">Témoignages</a>
-            <a href="#contact" className="hover:text-blue-400 transition">Contact</a>
+    useEffect(() => {
+      setIsClient(true);
+    }, []);
+
+    useEffect(() => {
+      const handleScroll = () => {
+        setIsScrolled(window.scrollY > 10);
+      };
+      window.addEventListener('scroll', handleScroll);
+      return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    const logos = [1, 2, 3, 4, 5, 6];
+
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-850 to-gray-800 text-white">
+         {loading && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70">
+          <div className="flex flex-col items-center space-y-4 animate-pulse">
+            <Loader2 className="h-10 w-10 text-white animate-spin" />
+            <p className="text-white text-sm">Chargement en cours...</p>
           </div>
-          <div className="md:hidden">
-            <button className="text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-              {mobileMenuOpen ? <XIcon className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
-            </button>
-          </div>
-          <div className="hidden md:flex space-x-4">
-            <Link href="/login" className="text-white hover:text-blue-400 transition px-4 py-2">Se connecter</Link>
-            <Link href="/register" className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2 transition-all shadow-lg hover:shadow-blue-500/20">Commencer</Link>
-          </div>
-        </nav>
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-gray-800 py-4 px-6 shadow-md">
-            <div className="flex flex-col space-y-4">
-              <a href="#solutions" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Solutions</a>
-              <a href="#features" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Fonctionnalités</a>
-              <a href="#how-it-works" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Comment ça marche</a>
-              <a href="#testimonials" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Témoignages</a>
-              <a href="#contact" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Contact</a>
-              <div className="flex flex-col space-y-2 pt-4 border-t border-gray-700">
-                <Link href="/login" className="relative py-2 text-[18px] font-extrabold uppercase text-[#e1e1e1] transition-colors duration-400">Se connecter</Link>
-                <Link href="/register" className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2 text-center transition-all shadow-lg">Essai gratuit</Link>
-              </div>
+        </div>
+      )}
+        {/* Navigation */}
+        <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-gray-900/90 backdrop-blur-md shadow-lg' : 'bg-transparent'}`}>
+          <nav className="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div onClick={() => handleNavigation('/')} className="flex items-center space-x-2 cursor-pointer">
+              <GofidLogoLongDark width={120} height={50} />
             </div>
-          </div>
-        )}
-      </header>
-
-      {/* Hero Section */}
-      <motion.section className="pt-28 pb-24 md:pt-40 md:pb-32 relative overflow-hidden"
-        initial="hidden"
-        whileInView="visible"
-        variants={sectionVariants}
-        transition={{ duration: 0.5 }}>
-        <div className="absolute inset-0 bg-gradient-radial from-blue-600/10 to-transparent opacity-70"></div>
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="flex flex-col md:flex-row items-center">
-            <div className="md:w-2/3 text-center md:text-left">
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
-                Fidélisez vos clients <span className="text-blue-400">intelligemment</span>
-              </h1>
-              <p className="text-xl text-gray-300 mb-8 max-w-xl">
-                GoFid transforme chaque achat en expérience engageante avec une plateforme de fidélisation moderne, personnalisée et efficace.
-              </p>
-              <div className="flex flex-col sm:flex-row justify-center md:justify-start gap-4">
-                <Link href="/register" className="px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 flex items-center justify-center">
-                  <span>Commencer gratuitement</span>
-                  <ArrowRightIcon className="ml-2 w-5 h-5 " />
-                </Link>
-                <a href="#demo" className="px-8 py-4 border border-gray-600 hover:border-blue-400 hover:bg-gray-800/50 rounded-full text-lg font-medium transition flex items-center justify-center">
-                  <PlayIcon className="mr-2 w-5 h-5" />
-                  <span>Voir la démo</span>
-                </a>
-              </div>
+            <div className="hidden md:flex space-x-8">
+              <a href="#solutions" className="hover:text-blue-400 transition">Solutions</a>
+              <a href="#features" className="hover:text-blue-400 transition">Fonctionnalités</a>
+              <a href="#how-it-works" className="hover:text-blue-400 transition">Comment ça marche</a>
+              <a href="#testimonials" className="hover:text-blue-400 transition">Témoignages</a>
+              <a href="#contact" className="hover:text-blue-400 transition">Contact</a>
             </div>
-            <div className="md:w-1/3 mt-1 md:mt-0 flex justify-center">
-              <div className="relative">
-                <div className="absolute -inset-8 md:-inset-12 z-0 overflow-hidden rounded-3xl">
-                  <div className="absolute inset-0 bg-[conic-gradient(from_90deg_at_50%_50%,#3b82f620_0%,#6366f120_25%,#ec489920_50%,#3b82f620_75%,#6366f120_100%)] opacity-60 animate-[spin_6s_linear_infinite]"></div>
-                  <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-purple-500/10 rounded-full blur-xl animate-[float_8s_ease-in-out_infinite]"></div>
-                  <div className="absolute bottom-1/4 right-1/4 w-40 h-40 bg-blue-500/15 rounded-full blur-xl animate-[float_10s_ease-in-out_infinite_reverse]"></div>
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#00000010_100%)] opacity-20"></div>
-                </div>
-                <div className="absolute -inset-4 md:-inset-6 bg-blue-500/10 rounded-3xl blur-2xl z-0 animate-[pulse_4s_ease-in-out_infinite]"></div>
-                <div className="relative z-10 rounded-2xl shadow-2xl overflow-hidden transform transition-all duration-500 hover:scale-[1.02] group">
-                  <Image
-                    src="/images/carteFideliteMadukasp.png"
-                    alt="GoFid App Demo"
-                    width={300}
-                    height={100}
-                    className="relative z-1 w-full h-auto"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                    <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent opacity-0 group-hover:opacity-100 animate-[shine_2s_infinite]"></div>
-                  </div>
+            <div className="md:hidden">
+              <button className="text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+                {mobileMenuOpen ? <XIcon className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
+              </button>
+            </div>
+            <div className="hidden md:flex space-x-4">
+              <div onClick={() => handleNavigation('/login')} className="text-white hover:text-blue-400 transition px-4 py-2 cursor-pointer">Se connecter</div>
+              <div onClick={() => handleNavigation('/register')} className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2 transition-all shadow-lg hover:shadow-blue-500/20 cursor-pointer">Commencer</div>
+            </div>
+          </nav>
+          {mobileMenuOpen && (
+            <div className="md:hidden bg-gray-800 py-4 px-6 shadow-md">
+              <div className="flex flex-col space-y-4">
+                <a href="#solutions" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Solutions</a>
+                <a href="#features" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Fonctionnalités</a>
+                <a href="#how-it-works" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Comment ça marche</a>
+                <a href="#testimonials" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Témoignages</a>
+                <a href="#contact" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Contact</a>
+                <div className="flex flex-col space-y-2 pt-4 border-t border-gray-700">
+                  <div onClick={() => handleNavigation('/login')} className="relative py-2 text-[18px] font-extrabold uppercase text-[#e1e1e1] transition-colors duration-400 cursor-pointer">Se connecter</div>
+                  <div onClick={() => handleNavigation('/register')} className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2 text-center transition-all shadow-lg cursor-pointer">Essai gratuit</div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </motion.section>
+          )}
+        </header>
 
-      {/* Clients Logo Section */}
-      <motion.section className="py-12 bg-gray-900/50 backdrop-blur-sm border-y border-gray-800"
-        initial="hidden"
-        whileInView="visible"
-        variants={sectionVariants}
-        transition={{ duration: 0.5 }}>
-        <div className="container mx-auto px-6">
-          <p className="text-center text-gray-400 mb-8">Ils nous font confiance</p>
-          <div className="relative w-full">
-            <ScrollArea className="w-full overflow-hidden rounded-md">
-              <div className="flex w-max animate-autoscroll hover:[animation-play-state:paused] gap-6 md:gap-8 p-4">
-                {[...Array(2)].map((_, setIndex) => (
-                  <div key={setIndex} className="flex shrink-0 gap-6 md:gap-8">
-                    {logos.map((item) => (
-                      <div key={`${setIndex}-${item}`} className="relative h-20 w-40 md:h-24 md:w-48 rounded-lg overflow-hidden shadow-lg hover:scale-105 transition-transform duration-300 bg-white flex items-center justify-center p-2">
-                        <div className="bg-gray-200 w-full h-full rounded opacity-80 hover:opacity-100 transition-opacity">
-                          <Image src={`/images/partners/partner-${item}.png`} alt={`Partenaire ${item}`} width={192} height={96} className="object-contain w-full h-full" loading="lazy" />
-                        </div>
-                        <div className="absolute inset-0 bg-gradient-to-br from-transparent via-primary/10 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </ScrollArea>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* Solutions Section */}
-      <motion.section id="solutions" className="container mx-auto px-6 py-24"
-        initial="hidden"
-        whileInView="visible"
-        variants={sectionVariants}
-        transition={{ duration: 0.5 }}>
-        <h2 className="text-4xl font-bold mb-4 text-center">Solutions adaptées à tous les secteurs</h2>
-        <p className="text-gray-300 text-center max-w-3xl mx-auto mb-16">
-          GoFid s'adapte parfaitement à votre domaine d'activité avec des fonctionnalités spécifiques pour maximiser l'engagement client.
-        </p>
-        <div className="mb-12 flex justify-center">
-          <div className="inline-flex rounded-full p-1 bg-gray-800">
-            <button className={`px-6 py-3 rounded-full text-sm font-medium transition ${activeTab === 'retail' ? 'bg-blue-600 text-white' : 'text-gray-300 hover:text-white'}`} onClick={() => setActiveTab('retail')}>
-              Commerce de détail
-            </button>
-            <button className={`px-6 py-3 rounded-full text-sm font-medium transition ${activeTab === 'restaurant' ? 'bg-blue-600 text-white' : 'text-gray-300 hover:text-white'}`} onClick={() => setActiveTab('restaurant')}>
-              Restauration
-            </button>
-            <button className={`px-6 py-3 rounded-full text-sm font-medium transition ${activeTab === 'beauty' ? 'bg-blue-600 text-white' : 'text-gray-300 hover:text-white'}`} onClick={() => setActiveTab('beauty')}>
-              Beauté & Bien-être
-            </button>
-          </div>
-        </div>
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div className="order-2 md:order-1">
-            <h3 className="text-2xl font-bold mb-4">
-              {activeTab === 'retail' && "Transformez vos clients en ambassadeurs de marque"}
-              {activeTab === 'restaurant' && "Remplissez vos tables et fidélisez vos gourmets"}
-              {activeTab === 'beauty' && "Créez une communauté fidèle autour de votre salon"}
-            </h3>
-            <p className="text-gray-300 mb-6">
-              {activeTab === 'retail' && "Avec GoFid, offrez une expérience de fidélisation omnicanale. Récompensez vos clients pour leurs achats, leurs visites et leurs partages sur les réseaux sociaux."}
-              {activeTab === 'restaurant' && "GoFid aide votre restaurant à fidéliser la clientèle avec des offres personnalisées, des récompenses pour les réservations et des promotions ciblées pendant les heures creuses."}
-              {activeTab === 'beauty' && "Fidélisez votre clientèle avec des programmes de fidélité qui récompensent les visites régulières, encouragent les réservations en ligne et stimulent les ventes de produits."}
-            </p>
-            <ul className="space-y-4 mb-8">
-              {[1, 2, 3].map((item) => (
-                <li key={item} className="flex items-start">
-                  <div className="flex-shrink-0 mt-1">
-                    <CheckCircleIcon className="h-5 w-5 text-blue-400" />
-                  </div>
-                  <p className="ml-3 text-gray-300">
-                    {activeTab === 'retail' && retailFeatures[item - 1]}
-                    {activeTab === 'restaurant' && restaurantFeatures[item - 1]}
-                    {activeTab === 'beauty' && beautyFeatures[item - 1]}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <Link href={`/solutions/${activeTab}`} className="text-blue-400 flex items-center hover:text-blue-300 transition font-medium">
-              <span>En savoir plus</span>
-              <ArrowRightIcon className="ml-2 w-4 h-4" />
-            </Link>
-          </div>
-          <div className="order-1 md:order-2 flex justify-center">
-            <div className="relative">
-              <div className="absolute inset-0 bg-blue-600/20 rounded-2xl blur-2xl"></div>
-              <img src="/api/placeholder/450/360" alt={`Solution ${activeTab}`} className="relative rounded-2xl shadow-xl border border-gray-700" />
-            </div>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* Features Section */}
-      <motion.section id="features" className="container mx-auto px-6 py-24"
-        initial="hidden"
-        whileInView="visible"
-        variants={sectionVariants}
-        transition={{ duration: 0.5 }}>
-        <h2 className="text-4xl font-bold mb-4 text-center">Fonctionnalités puissantes et intuitives</h2>
-        <p className="text-gray-300 text-center max-w-3xl mx-auto mb-16">
-          GoFid combine technologie avancée et simplicité d'utilisation pour offrir une expérience de fidélisation exceptionnelle.
-        </p>
-        <div className="grid md:grid-cols-3 gap-8">
-          {features.map((feature, index) => (
-            <motion.div
-              key={index}
-              className="bg-gray-800/50 backdrop-blur-sm p-8 rounded-xl border border-gray-700/50 hover:border-blue-500/30 transition transform hover:-translate-y-1 group"
-              initial="hidden"
-              whileInView="visible"
-              variants={sectionVariants}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-            >
-              <div className="w-14 h-14 bg-blue-600/20 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-blue-600/30 transition">
-                <feature.icon className="w-7 h-7 text-blue-400" />
-              </div>
-              <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
-              <p className="text-gray-400">{feature.description}</p>
-            </motion.div>
-          ))}
-        </div>
-      </motion.section>
-
-      {/* How It Works Section */}
-      <motion.section id="how-it-works" className="py-24 bg-gradient-to-b from-gray-800 to-gray-900"
-        initial="hidden"
-        whileInView="visible"
-        variants={sectionVariants}
-        transition={{ duration: 0.5 }}>
-        <div className="container mx-auto px-6">
-          <h2 className="text-4xl font-bold mb-4 text-center">Comment ça marche</h2>
-          <p className="text-gray-300 text-center max-w-3xl mx-auto mb-16">
-            Mettre en place GoFid est simple et rapide. Suivez ces étapes pour transformer votre programme de fidélité.
-          </p>
-          <div className="grid md:grid-cols-4 gap-8">
-            {howItWorks.map((step, index) => (
-              <motion.div key={index} className="relative"
-                initial="hidden"
-                whileInView="visible"
-                variants={sectionVariants}
-                transition={{ duration: 0.5, delay: index * 0.1 }}>
-                {index < howItWorks.length - 1 && (
-                  <div className="hidden md:block absolute top-12 left-full w-full h-0.5 bg-gradient-to-r from-blue-500 to-transparent" style={{ width: 'calc(100% - 3rem)' }}></div>
-                )}
-                <div className="flex flex-col items-center text-center">
-                  <div className="w-24 h-24 rounded-full bg-blue-600/20 flex items-center justify-center mb-6 relative z-10">
-                    <span className="text-3xl font-bold text-blue-400">{index + 1}</span>
-                  </div>
-                  <h3 className="text-xl font-bold mb-3">{step.title}</h3>
-                  <p className="text-gray-400">{step.description}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-        <div className="mt-16 text-center">
-          <Link href="/demo" className="inline-flex items-center px-8 py-4 bg-white text-blue-600 hover:bg-gray-100 rounded-full text-lg font-medium transition shadow-lg">
-            <PlayIcon className="mr-2 w-5 h-5" />
-            <span>Voir la démonstration complète</span>
-          </Link>
-        </div>
-      </motion.section>
-
-      {/* Stats Section */}
-      <motion.section className="container mx-auto px-6 py-24"
-        initial="hidden"
-        whileInView="visible"
-        variants={sectionVariants}
-        transition={{ duration: 0.5 }}>
-        <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-12">
-          <h2 className="text-3xl font-bold mb-12 text-center">Impact concret sur votre activité</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <div key={index} className="text-center">
-                <p className="text-blue-400 text-4xl md:text-5xl font-bold">{stat.value}</p>
-                <p className="text-gray-300 mt-2">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </motion.section>
-
-      {/* Testimonials Section */}
-      <motion.section id="testimonials" className="bg-gray-900 py-24"
-        initial="hidden"
-        whileInView="visible"
-        variants={sectionVariants}
-        transition={{ duration: 0.5 }}>
-        <div className="container mx-auto px-6">
-          <h2 className="text-4xl font-bold mb-4 text-center">Ce que nos clients disent</h2>
-          <p className="text-gray-300 text-center max-w-3xl mx-auto mb-16">
-            Découvrez comment GoFid aide des commerçants à développer leur activité.
-          </p>
-          <div className="grid md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
-              <motion.div key={index} className="bg-gray-800/50 backdrop-blur-sm p-8 rounded-xl border border-gray-700/50 hover:border-blue-500/20 transition"
-                initial="hidden"
-                whileInView="visible"
-                variants={sectionVariants}
-                transition={{ duration: 0.5, delay: index * 0.1 }}>
-                <div className="flex mb-6">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <StarIcon key={star} className="h-5 w-5 text-yellow-400" />
-                  ))}
-                </div>
-                <p className="text-gray-300 mb-6 italic">"{testimonial.quote}"</p>
-                <div className="flex items-center">
-                  <div className="w-12 h-12 bg-blue-500 rounded-full"></div>
-                  <div className="ml-4">
-                    <p className="font-bold">{testimonial.name}</p>
-                    <p className="text-sm text-gray-400">{testimonial.company}</p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-          <div className="mt-16 text-center">
-            <Link href="/testimonials" className="inline-flex items-center px-6 py-3 border border-gray-600 hover:border-blue-400 rounded-full transition">
-              <span>Voir tous les témoignages</span>
-              <ArrowRightIcon className="ml-2 w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* CTA Section */}
-      <motion.section className="relative py-24 overflow-hidden"
-        initial="hidden"
-        whileInView="visible"
-        variants={sectionVariants}
-        transition={{ duration: 0.5 }}>
-        <div className="absolute inset-0 bg-blue-600 opacity-10"></div>
-        <div className="absolute left-0 right-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent"></div>
-        <div className="absolute left-0 right-0 bottom-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent"></div>
-        <div className="container mx-auto px-6 text-center relative z-10">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">Prêt à transformer votre expérience client ?</h2>
-          <p className="text-xl mb-8 max-w-2xl mx-auto text-gray-300">
-            Rejoignez des centaines de commerçants qui boostent leur fidélisation avec GoFid.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="/register" className="px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30">
-              Commencer gratuitement
-            </Link>
-            <Link href="/contact" className="px-8 py-4 bg-gray-800 hover:bg-gray-700 rounded-full text-lg font-medium transition">
-              Contacter un expert
-            </Link>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* Contact Section - Only render on client side */}
-      {isClient && (
-        <motion.section id="contact" className="container mx-auto px-6 py-24"
+        {/* Hero Section */}
+        <motion.section className="pt-28 pb-24 md:pt-40 md:pb-32 relative overflow-hidden"
           initial="hidden"
           whileInView="visible"
           variants={sectionVariants}
           transition={{ duration: 0.5 }}>
-          <div className="max-w-3xl mx-auto">
-            <h2 className="text-4xl font-bold mb-4 text-center">Contactez GOFID</h2>
-            <p className="text-gray-300 text-center mb-12">
-              Une question ? N'hésitez pas à nous contacter via le formulaire ci-dessous.
-            </p>
-            <form id="contactForm" className="space-y-6 bg-gray-800/50 p-8 rounded-xl border border-gray-700">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label htmlFor="lastname" className="block text-sm font-medium mb-2">
-                    Nom <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    id="lastname"
-                    name="lastname"
-                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    required
-                  />
-                  <div id="lastnameError" className="text-red-500 text-sm mt-1"></div>
-                </div>
-                <div>
-                  <label htmlFor="firstname" className="block text-sm font-medium mb-2">
-                    Prénom <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    id="firstname"
-                    name="firstname"
-                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    required
-                  />
-                  <div id="firstnameError" className="text-red-500 text-sm mt-1"></div>
+          <div className="absolute inset-0 bg-gradient-radial from-blue-600/10 to-transparent opacity-70"></div>
+          <div className="container mx-auto px-6 relative z-10">
+            <div className="flex flex-col md:flex-row items-center">
+              <div className="md:w-2/3 text-center md:text-left">
+                <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+                  Fidélisez vos clients <span className="text-blue-400">intelligemment</span>
+                </h1>
+                <p className="text-xl text-gray-300 mb-8 max-w-xl">
+                  GoFid transforme chaque achat en expérience engageante avec une plateforme de fidélisation moderne, personnalisée et efficace.
+                </p>
+                <div className="flex flex-col sm:flex-row justify-center md:justify-start gap-4">
+                  <div onClick={() => handleNavigation('/register')} className="w-full sm:w-1/3 justify-center px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 cursor-pointer flex items-center">
+                    <span>Commencer gratuitement</span>
+                    <ArrowRightIcon className="ml-2 w-5 h-5" />
+                    </div>
+                  <a href="#demo" className="px-8 py-4 border border-gray-600 hover:border-blue-400 hover:bg-gray-800/50 rounded-full text-lg font-medium transition flex items-center justify-center">
+                    <PlayIcon className="mr-2 w-5 h-5" />
+                    <span>Voir la démo</span>
+                  </a>
                 </div>
               </div>
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium mb-2">
-                  Email <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  required
-                />
-                <div id="emailError" className="text-red-500 text-sm mt-1"></div>
+              <div className="md:w-1/3 mt-1 md:mt-0 flex justify-center">
+                <div className="relative">
+                  <div className="absolute -inset-8 md:-inset-12 z-0 overflow-hidden rounded-3xl">
+                    <div className="absolute inset-0 bg-[conic-gradient(from_90deg_at_50%_50%,#3b82f620_0%,#6366f120_25%,#ec489920_50%,#3b82f620_75%,#6366f120_100%)] opacity-60 animate-[spin_6s_linear_infinite]"></div>
+                    <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-purple-500/10 rounded-full blur-xl animate-[float_8s_ease-in-out_infinite]"></div>
+                    <div className="absolute bottom-1/4 right-1/4 w-40 h-40 bg-blue-500/15 rounded-full blur-xl animate-[float_10s_ease-in-out_infinite_reverse]"></div>
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#00000010_100%)] opacity-20"></div>
+                  </div>
+                  <div className="absolute -inset-4 md:-inset-6 bg-blue-500/10 rounded-3xl blur-2xl z-0 animate-[pulse_4s_ease-in-out_infinite]"></div>
+                  <div className="relative z-10 rounded-2xl shadow-2xl overflow-hidden transform transition-all duration-500 hover:scale-[1.02] group">
+                    <Image
+                      src="/images/carteFideliteMadukasp.png"
+                      alt="GoFid App Demo"
+                      width={300}
+                      height={100}
+                      className="relative z-1 w-full h-auto"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                      <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent opacity-0 group-hover:opacity-100 animate-[shine_2s_infinite]"></div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div>
-                <label htmlFor="subject" className="block text-sm font-medium mb-2">
-                  Sujet <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="subject"
-                  name="subject"
-                  className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  required
-                />
-                <div id="subjectError" className="text-red-500 text-sm mt-1"></div>
-              </div>
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium mb-2">
-                  Message <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  rows={6}
-                  className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                  required
-                ></textarea>
-                <div id="messageError" className="text-red-500 text-sm mt-1"></div>
-              </div>
-              <div className="g-recaptcha" data-sitekey="VOTRE_CLE_SITE_RECAPTCHA"></div>
-              <div id="captchaError" className="text-red-500 text-sm mt-1"></div>
-              <div id="successMessage" className="hidden bg-green-500 text-white p-4 rounded-lg"></div>
-              <button
-                type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition duration-200"
-              >
-                Envoyer le message
-              </button>
-            </form>
+            </div>
           </div>
         </motion.section>
-      )}
 
-      <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-
-      <script dangerouslySetInnerHTML={{
-        __html: `
-          document.getElementById('contactForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            document.querySelectorAll('[id$="Error"]').forEach(el => el.textContent = '');
-            let isValid = true;
-            const formData = {
-              lastname: document.getElementById('lastname').value.trim(),
-              firstname: document.getElementById('firstname').value.trim(),
-              email: document.getElementById('email').value.trim(),
-              subject: document.getElementById('subject').value.trim(),
-              message: document.getElementById('message').value.trim(),
-              captcha: grecaptcha.getResponse(),
-            };
-
-            if (!formData.lastname) {
-              document.getElementById('lastnameError').textContent = 'Veuillez entrer votre nom';
-              isValid = false;
-            }
-            if (!formData.firstname) {
-              document.getElementById('firstnameError').textContent = 'Veuillez entrer votre prénom';
-              isValid = false;
-            }
-            if (!formData.email) {
-              document.getElementById('emailError').textContent = 'Veuillez entrer votre email';
-              isValid = false;
-            } else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(formData.email)) {
-              document.getElementById('emailError').textContent = 'Veuillez entrer un email valide';
-              isValid = false;
-            }
-            if (!formData.subject) {
-              document.getElementById('subjectError').textContent = 'Veuillez entrer un sujet';
-              isValid = false;
-            }
-            if (!formData.message) {
-              document.getElementById('messageError').textContent = 'Veuillez entrer votre message';
-              isValid = false;
-            }
-            if (!formData.captcha) {
-              document.getElementById('captchaError').textContent = 'Veuillez compléter le CAPTCHA';
-              isValid = false;
-            }
-            if (!isValid) return;
-
-            try {
-              const response = await fetch('/api/contact', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(formData),
-              });
-              const data = await response.json();
-              if (response.ok) {
-                const successMessage = document.getElementById('successMessage');
-                successMessage.textContent = data.message;
-                successMessage.classList.remove('hidden');
-                document.getElementById('contactForm').reset();
-                grecaptcha.reset();
-                setTimeout(() => {
-                  successMessage.classList.add('hidden');
-                }, 5000);
-              } else {
-                throw new Error(data.message || 'Erreur lors de l\'envoi du formulaire');
-              }
-            } catch (error) {
-              document.getElementById('captchaError').textContent = error.message;
-            }
-          });
-        `
-      }} />
-
-      {/* Footer */}
-      <footer className="bg-gray-900 pt-16 pb-6 border-t border-gray-800">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-16">
-            <div className="col-span-2">
-              <Link href="/" className="inline-block mb-6">
-                <GofidLogoLongDark width={120} height={50} />
-              </Link>
-              <p className="text-gray-400 mb-4">
-                GoFid révolutionne la fidélisation client avec une plateforme intelligente qui récompense chaque interaction.
-              </p>
+        {/* Clients Logo Section */}
+        <motion.section className="py-12 bg-gray-900/50 backdrop-blur-sm border-y border-gray-800"
+          initial="hidden"
+          whileInView="visible"
+          variants={sectionVariants}
+          transition={{ duration: 0.5 }}>
+          <div className="container mx-auto px-6">
+            <p className="text-center text-gray-400 mb-8">Ils nous font confiance</p>
+            <div className="relative w-full">
+              <ScrollArea className="w-full overflow-hidden rounded-md">
+                <div className="flex w-max animate-autoscroll hover:[animation-play-state:paused] gap-6 md:gap-8 p-4">
+                  {[...Array(2)].map((_, setIndex) => (
+                    <div key={setIndex} className="flex shrink-0 gap-6 md:gap-8">
+                      {logos.map((item) => (
+                        <div key={`${setIndex}-${item}`} className="relative h-20 w-40 md:h-24 md:w-48 rounded-lg overflow-hidden shadow-lg hover:scale-105 transition-transform duration-300 bg-white flex items-center justify-center p-2">
+                          <div className="bg-gray-200 w-full h-full rounded opacity-80 hover:opacity-100 transition-opacity">
+                            <Image src={`/images/partners/partner-${item}.png`} alt={`Partenaire ${item}`} width={192} height={96} className="object-contain w-full h-full" loading="lazy" />
+                          </div>
+                          <div className="absolute inset-0 bg-gradient-to-br from-transparent via-primary/10 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
             </div>
-            <div>
-              <h3 className="font-bold mb-4">Produit</h3>
-              <ul className="space-y-2">
-                {['Solution', 'Fonctionnalités', 'Comment ça marche', 'Témoignages'].map((item, i) => (
-                  <li key={i}>
-                    <Link href={`#${item.toLowerCase().replace(' ', '-')}`} className="text-gray-400 hover:text-blue-400 transition">
-                      {item}
-                    </Link>
+          </div>
+        </motion.section>
+
+        {/* Solutions Section */}
+        <motion.section id="solutions" className="container mx-auto px-6 py-24"
+          initial="hidden"
+          whileInView="visible"
+          variants={sectionVariants}
+          transition={{ duration: 0.5 }}>
+          <h2 className="text-4xl font-bold mb-4 text-center">Solutions adaptées à tous les secteurs</h2>
+          <p className="text-gray-300 text-center max-w-3xl mx-auto mb-16">
+            GoFid s'adapte parfaitement à votre domaine d'activité avec des fonctionnalités spécifiques pour maximiser l'engagement client.
+          </p>
+          <div className="mb-12 flex justify-center">
+            <div className="inline-flex rounded-full p-1 bg-gray-800">
+              <button className={`px-6 py-3 rounded-full text-sm font-medium transition ${activeTab === 'retail' ? 'bg-blue-600 text-white' : 'text-gray-300 hover:text-white'}`} onClick={() => setActiveTab('retail')}>
+                Commerce de détail
+              </button>
+              <button className={`px-6 py-3 rounded-full text-sm font-medium transition ${activeTab === 'restaurant' ? 'bg-blue-600 text-white' : 'text-gray-300 hover:text-white'}`} onClick={() => setActiveTab('restaurant')}>
+                Restauration
+              </button>
+              <button className={`px-6 py-3 rounded-full text-sm font-medium transition ${activeTab === 'beauty' ? 'bg-blue-600 text-white' : 'text-gray-300 hover:text-white'}`} onClick={() => setActiveTab('beauty')}>
+                Beauté & Bien-être
+              </button>
+            </div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div className="order-2 md:order-1">
+              <h3 className="text-2xl font-bold mb-4">
+                {activeTab === 'retail' && "Transformez vos clients en ambassadeurs de marque"}
+                {activeTab === 'restaurant' && "Remplissez vos tables et fidélisez vos gourmets"}
+                {activeTab === 'beauty' && "Créez une communauté fidèle autour de votre salon"}
+              </h3>
+              <p className="text-gray-300 mb-6">
+                {activeTab === 'retail' && "Avec GoFid, offrez une expérience de fidélisation omnicanale. Récompensez vos clients pour leurs achats, leurs visites et leurs partages sur les réseaux sociaux."}
+                {activeTab === 'restaurant' && "GoFid aide votre restaurant à fidéliser la clientèle avec des offres personnalisées, des récompenses pour les réservations et des promotions ciblées pendant les heures creuses."}
+                {activeTab === 'beauty' && "Fidélisez votre clientèle avec des programmes de fidélité qui récompensent les visites régulières, encouragent les réservations en ligne et stimulent les ventes de produits."}
+              </p>
+              <ul className="space-y-4 mb-8">
+                {[1, 2, 3].map((item) => (
+                  <li key={item} className="flex items-start">
+                    <div className="flex-shrink-0 mt-1">
+                      <CheckCircleIcon className="h-5 w-5 text-blue-400" />
+                    </div>
+                    <p className="ml-3 text-gray-300">
+                      {activeTab === 'retail' && retailFeatures[item - 1]}
+                      {activeTab === 'restaurant' && restaurantFeatures[item - 1]}
+                      {activeTab === 'beauty' && beautyFeatures[item - 1]}
+                    </p>
                   </li>
                 ))}
               </ul>
+              <div onClick={() => handleNavigation(`/solutions/${activeTab}`)} className="text-blue-400 flex items-center hover:text-blue-300 transition font-medium cursor-pointer">
+                <span>En savoir plus</span>
+                <ArrowRightIcon className="ml-2 w-4 h-4" />
+              </div>
             </div>
-            <div>
-              <h3 className="font-bold mb-4">Entreprise</h3>
-              <ul className="space-y-2">
-                <li>
-                  <Link href="#contact" className="text-gray-400 hover:text-blue-400 transition">Contact</Link>
-                </li>
-              </ul>
+            <div className="order-1 md:order-2 flex justify-center">
+              <div className="relative">
+                <div className="absolute inset-0 bg-blue-600/20 rounded-2xl blur-2xl"></div>
+                <img src="/api/placeholder/450/360" alt={`Solution ${activeTab}`} className="relative rounded-2xl shadow-xl border border-gray-700" />
+              </div>
             </div>
           </div>
-          <div className="border-t border-gray-800 pt-6 flex flex-col md:flex-row items-center justify-between">
-            <p className="text-gray-400">&copy; {new Date().getFullYear()} GoFid. Tous droits réservés.</p>
-            <div className="flex space-x-6 mt-4 md:mt-0">
-              {['Mentions légales', 'Politique de confidentialité', 'CGU'].map((item, i) => (
-                <Link key={i} href="#" className="text-gray-400 hover:text-blue-400 transition text-sm">{item}</Link>
+        </motion.section>
+
+        {/* Features Section */}
+        <motion.section id="features" className="container mx-auto px-6 py-24"
+          initial="hidden"
+          whileInView="visible"
+          variants={sectionVariants}
+          transition={{ duration: 0.5 }}>
+          <h2 className="text-4xl font-bold mb-4 text-center">Fonctionnalités puissantes et intuitives</h2>
+          <p className="text-gray-300 text-center max-w-3xl mx-auto mb-16">
+            GoFid combine technologie avancée et simplicité d'utilisation pour offrir une expérience de fidélisation exceptionnelle.
+          </p>
+          <div className="grid md:grid-cols-3 gap-8">
+            {features.map((feature, index) => (
+              <motion.div
+                key={index}
+                className="bg-gray-800/50 backdrop-blur-sm p-8 rounded-xl border border-gray-700/50 hover:border-blue-500/30 transition transform hover:-translate-y-1 group"
+                initial="hidden"
+                whileInView="visible"
+                variants={sectionVariants}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+              >
+                <div className="w-14 h-14 bg-blue-600/20 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-blue-600/30 transition">
+                  <feature.icon className="w-7 h-7 text-blue-400" />
+                </div>
+                <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
+                <p className="text-gray-400">{feature.description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* How It Works Section */}
+        <motion.section id="how-it-works" className="py-24 bg-gradient-to-b from-gray-800 to-gray-900"
+          initial="hidden"
+          whileInView="visible"
+          variants={sectionVariants}
+          transition={{ duration: 0.5 }}>
+          <div className="container mx-auto px-6">
+            <h2 className="text-4xl font-bold mb-4 text-center">Comment ça marche</h2>
+            <p className="text-gray-300 text-center max-w-3xl mx-auto mb-16">
+              Mettre en place GoFid est simple et rapide. Suivez ces étapes pour transformer votre programme de fidélité.
+            </p>
+            <div className="grid md:grid-cols-4 gap-8">
+              {howItWorks.map((step, index) => (
+                <motion.div key={index} className="relative"
+                  initial="hidden"
+                  whileInView="visible"
+                  variants={sectionVariants}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}>
+                  {index < howItWorks.length - 1 && (
+                    <div className="hidden md:block absolute top-12 left-full w-full h-0.5 bg-gradient-to-r from-blue-500 to-transparent" style={{ width: 'calc(100% - 3rem)' }}></div>
+                  )}
+                  <div className="flex flex-col items-center text-center">
+                    <div className="w-24 h-24 rounded-full bg-blue-600/20 flex items-center justify-center mb-6 relative z-10">
+                      <span className="text-3xl font-bold text-blue-400">{index + 1}</span>
+                    </div>
+                    <h3 className="text-xl font-bold mb-3">{step.title}</h3>
+                    <p className="text-gray-400">{step.description}</p>
+                  </div>
+                </motion.div>
               ))}
             </div>
           </div>
-        </div>
-      </footer>
-    </div>
-  );
-}
+          <div className="mt-16 text-center">
+            <div onClick={() => handleNavigation('/demo')} className="inline-flex items-center px-8 py-4 bg-white text-blue-600 hover:bg-gray-100 rounded-full text-lg font-medium transition shadow-lg cursor-pointer">
+              <PlayIcon className="mr-2 w-5 h-5" />
+              <span>Voir la démonstration complète</span>
+            </div>
+          </div>
+        </motion.section>
 
-// Solution-specific features
-const retailFeatures = [
-  "Programme de fidélité basé sur les points avec récompenses pour chaque euro dépensé",
-  "Campagnes personnalisées en fonction des préférences et de l'historique d'achat",
-  "Intégration facile avec votre système de caisse et votre plateforme e-commerce"
-];
+        {/* Stats Section */}
+        <motion.section className="container mx-auto px-6 py-24"
+          initial="hidden"
+          whileInView="visible"
+          variants={sectionVariants}
+          transition={{ duration: 0.5 }}>
+          <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-12">
+            <h2 className="text-3xl font-bold mb-12 text-center">Impact concret sur votre activité</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+              {stats.map((stat, index) => (
+                <div key={index} className="text-center">
+                  <p className="text-blue-400 text-4xl md:text-5xl font-bold">{stat.value}</p>
+                  <p className="text-gray-300 mt-2">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.section>
 
-const restaurantFeatures = [
-  "Récompenses pour les réservations en ligne et commandes à emporter",
-  "Promotions automatisées pendant les heures creuses pour optimiser le remplissage",
-  "Offres spéciales pour les anniversaires et occasions importantes de vos clients"
-];
+        {/* Testimonials Section */}
+        <motion.section id="testimonials" className="bg-gray-900 py-24"
+          initial="hidden"
+          whileInView="visible"
+          variants={sectionVariants}
+          transition={{ duration: 0.5 }}>
+          <div className="container mx-auto px-6">
+            <h2 className="text-4xl font-bold mb-4 text-center">Ce que nos clients disent</h2>
+            <p className="text-gray-300 text-center max-w-3xl mx-auto mb-16">
+              Découvrez comment GoFid aide des commerçants à développer leur activité.
+            </p>
+            <div className="grid md:grid-cols-3 gap-8">
+              {testimonials.map((testimonial, index) => (
+                <motion.div key={index} className="bg-gray-800/50 backdrop-blur-sm p-8 rounded-xl border border-gray-700/50 hover:border-blue-500/20 transition"
+                  initial="hidden"
+                  whileInView="visible"
+                  variants={sectionVariants}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}>
+                  <div className="flex mb-6">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <StarIcon key={star} className="h-5 w-5 text-yellow-400" />
+                    ))}
+                  </div>
+                  <p className="text-gray-300 mb-6 italic">"{testimonial.quote}"</p>
+                  <div className="flex items-center">
+                    <div className="w-12 h-12 bg-blue-500 rounded-full"></div>
+                    <div className="ml-4">
+                      <p className="font-bold">{testimonial.name}</p>
+                      <p className="text-sm text-gray-400">{testimonial.company}</p>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+            <div className="mt-16 text-center">
+              <div onClick={() => handleNavigation('/testimonials')} className="inline-flex items-center px-6 py-3 border border-gray-600 hover:border-blue-400 rounded-full transition cursor-pointer">
+                <span>Voir tous les témoignages</span>
+                <ArrowRightIcon className="ml-2 w-4 h-4" />
+              </div>
+            </div>
+          </div>
+        </motion.section>
 
-const beautyFeatures = [
-  "Système de réservation intégré avec rappels automatiques et fidélisation",
-  "Recommandations de produits personnalisées basées sur les services utilisés",
-  "Programme de parrainage pour attirer de nouveaux clients"
-];
+        {/* CTA Section */}
+        <motion.section className="relative py-24 overflow-hidden"
+          initial="hidden"
+          whileInView="visible"
+          variants={sectionVariants}
+          transition={{ duration: 0.5 }}>
+          <div className="absolute inset-0 bg-blue-600 opacity-10"></div>
+          <div className="absolute left-0 right-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent"></div>
+          <div className="absolute left-0 right-0 bottom-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent"></div>
+          <div className="container mx-auto px-6 text-center relative z-10">
+            <h2 className="text-3xl md:text-4xl font-bold mb-6">Prêt à transformer votre expérience client ?</h2>
+            <p className="text-xl mb-8 max-w-2xl mx-auto text-gray-300">
+              Rejoignez des centaines de commerçants qui boostent leur fidélisation avec GoFid.
+            </p>
+            <div className="flex flex-col sm:flex-row justify-center gap-4">
+              <div onClick={() => handleNavigation('/register')} className="px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 cursor-pointer">
+                Commencer gratuitement
+              </div>
+              <div onClick={() => handleNavigation('/contact')} className="px-8 py-4 bg-gray-800 hover:bg-gray-700 rounded-full text-lg font-medium transition cursor-pointer">
+                Contacter un expert
+              </div>
+            </div>
+          </div>
+        </motion.section>
 
-// How it works steps
-const howItWorks = [
-  {
-    title: "Inscrivez-vous",
-    description: "Créez votre compte et configurez votre profil d'entreprise en quelques minutes."
-  },
-  {
-    title: "Personnalisez",
-    description: "Définissez vos règles de fidélisation, récompenses et campagnes selon vos objectifs."
-  },
-  {
-    title: "Intégrez",
-    description: "Connectez GoFid à vos systèmes existants avec nos intégrations simples."
-  },
-  {
-    title: "Lancez",
-    description: "Invitez vos clients à rejoindre votre programme et commencez à les fidéliser."
+        {/* Contact Section - Only render on client side */}
+        {isClient && (
+          <motion.section id="contact" className="container mx-auto px-6 py-24"
+            initial="hidden"
+            whileInView="visible"
+            variants={sectionVariants}
+            transition={{ duration: 0.5 }}>
+            <div className="max-w-3xl mx-auto">
+              <h2 className="text-4xl font-bold mb-4 text-center">Contactez GOFID</h2>
+              <p className="text-gray-300 text-center mb-12">
+                Une question ? N'hésitez pas à nous contacter via le formulaire ci-dessous.
+              </p>
+              <form id="contactForm" className="space-y-6 bg-gray-800/50 p-8 rounded-xl border border-gray-700">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label htmlFor="lastname" className="block text-sm font-medium mb-2">
+                      Nom <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="lastname"
+                      name="lastname"
+                      className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      required
+                    />
+                    <div id="lastnameError" className="text-red-500 text-sm mt-1"></div>
+                  </div>
+                  <div>
+                    <label htmlFor="firstname" className="block text-sm font-medium mb-2">
+                      Prénom <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="firstname"
+                      name="firstname"
+                      className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      required
+                    />
+                    <div id="firstnameError" className="text-red-500 text-sm mt-1"></div>
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="email" className="block text-sm font-medium mb-2">
+                    Email <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                  />
+                  <div id="emailError" className="text-red-500 text-sm mt-1"></div>
+                </div>
+                <div>
+                  <label htmlFor="subject" className="block text-sm font-medium mb-2">
+                    Sujet <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="subject"
+                    name="subject"
+                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                  />
+                  <div id="subjectError" className="text-red-500 text-sm mt-1"></div>
+                </div>
+                <div>
+                  <label htmlFor="message" className="block text-sm font-medium mb-2">
+                    Message <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows={6}
+                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                    required
+                  ></textarea>
+                  <div id="messageError" className="text-red-500 text-sm mt-1"></div>
+                </div>
+                <div className="g-recaptcha" data-sitekey="VOTRE_CLE_SITE_RECAPTCHA"></div>
+                <div id="captchaError" className="text-red-500 text-sm mt-1"></div>
+                <div id="successMessage" className="hidden bg-green-500 text-white p-4 rounded-lg"></div>
+                <button
+                  type="submit"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition duration-200"
+                >
+                  Envoyer le message
+                </button>
+              </form>
+            </div>
+          </motion.section>
+        )}
+
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+        <script dangerouslySetInnerHTML={{
+          __html: `
+            document.getElementById('contactForm').addEventListener('submit', async function(e) {
+              e.preventDefault();
+              document.querySelectorAll('[id$="Error"]').forEach(el => el.textContent = '');
+              let isValid = true;
+              const formData = {
+                lastname: document.getElementById('lastname').value.trim(),
+                firstname: document.getElementById('firstname').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                subject: document.getElementById('subject').value.trim(),
+                message: document.getElementById('message').value.trim(),
+                captcha: grecaptcha.getResponse(),
+              };
+
+              if (!formData.lastname) {
+                document.getElementById('lastnameError').textContent = 'Veuillez entrer votre nom';
+                isValid = false;
+              }
+              if (!formData.firstname) {
+                document.getElementById('firstnameError').textContent = 'Veuillez entrer votre prénom';
+                isValid = false;
+              }
+              if (!formData.email) {
+                document.getElementById('emailError').textContent = 'Veuillez entrer votre email';
+                isValid = false;
+              } else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(formData.email)) {
+                document.getElementById('emailError').textContent = 'Veuillez entrer un email valide';
+                isValid = false;
+              }
+              if (!formData.subject) {
+                document.getElementById('subjectError').textContent = 'Veuillez entrer un sujet';
+                isValid = false;
+              }
+              if (!formData.message) {
+                document.getElementById('messageError').textContent = 'Veuillez entrer votre message';
+                isValid = false;
+              }
+              if (!formData.captcha) {
+                document.getElementById('captchaError').textContent = 'Veuillez compléter le CAPTCHA';
+                isValid = false;
+              }
+              if (!isValid) return;
+
+              try {
+                const response = await fetch('/api/contact', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify(formData),
+                });
+                const data = await response.json();
+                if (response.ok) {
+                  const successMessage = document.getElementById('successMessage');
+                  successMessage.textContent = data.message;
+                  successMessage.classList.remove('hidden');
+                  document.getElementById('contactForm').reset();
+                  grecaptcha.reset();
+                  setTimeout(() => {
+                    successMessage.classList.add('hidden');
+                  }, 5000);
+                } else {
+                  throw new Error(data.message || 'Erreur lors de l\'envoi du formulaire');
+                }
+              } catch (error) {
+                document.getElementById('captchaError').textContent = error.message;
+              }
+            });
+          `
+        }} />
+
+        {/* Footer */}
+        <footer className="bg-gray-900 pt-16 pb-6 border-t border-gray-800">
+          <div className="container mx-auto px-6">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-16">
+              <div className="col-span-2">
+                <Link href="/" className="inline-block mb-6">
+                  <GofidLogoLongDark width={120} height={50} />
+                </Link>
+                <p className="text-gray-400 mb-4">
+                  GoFid révolutionne la fidélisation client avec une plateforme intelligente qui récompense chaque interaction.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-bold mb-4">Produit</h3>
+                <ul className="space-y-2">
+                  {['Solution', 'Fonctionnalités', 'Comment ça marche', 'Témoignages'].map((item, i) => (
+                    <li key={i}>
+                      <Link href={`#${item.toLowerCase().replace(' ', '-')}`} className="text-gray-400 hover:text-blue-400 transition">
+                        {item}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-bold mb-4">Entreprise</h3>
+                <ul className="space-y-2">
+                  <li>
+                    <Link href="#contact" className="text-gray-400 hover:text-blue-400 transition">Contact</Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div className="border-t border-gray-800 pt-6 flex flex-col md:flex-row items-center justify-between">
+              <p className="text-gray-400">&copy; {new Date().getFullYear()} GoFid. Tous droits réservés.</p>
+              <div className="flex space-x-6 mt-4 md:mt-0">
+                {['Mentions légales', 'Politique de confidentialité', 'CGU'].map((item, i) => (
+                  <Link key={i} href="#" className="text-gray-400 hover:text-blue-400 transition text-sm">{item}</Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </footer>
+      </div>
+    );
   }
-];
 
-// Stats section data
-const stats = [
-  { value: "+32%", label: "Augmentation du taux de fidélisation" },
-  { value: "+28%", label: "Hausse du panier moyen" },
-  { value: "+46%", label: "Plus de visites répétées" },
-  { value: "1000+", label: "Installations actives" }
-];
+  // Solution-specific features
+  const retailFeatures = [
+    "Programme de fidélité basé sur les points avec récompenses pour chaque euro dépensé",
+    "Campagnes personnalisées en fonction des préférences et de l'historique d'achat",
+    "Intégration facile avec votre système de caisse et votre plateforme e-commerce"
+  ];
 
-// Testimonials data
-const testimonials = [
-  {
-    quote: "GoFid nous a permis de fidéliser notre clientèle et d'augmenter significativement notre chiffre d'affaires.",
-    name: "Marie D.",
-    company: "Maduka-sp "
-  },
-  {
-    quote: "Une solution simple à mettre en place et très appréciée par nos clients.",
-    name: "Thomas R.",
-    company: "Afroshop",
-  },
-  {
-    quote: "Le support client est exceptionnel et l'application est incroyablement intuitive.", name: "Sophie M.",
-    company: "Boutique Mode & Style",
-  },
-];
+  const restaurantFeatures = [
+    "Récompenses pour les réservations en ligne et commandes à emporter",
+    "Promotions automatisées pendant les heures creuses pour optimiser le remplissage",
+    "Offres spéciales pour les anniversaires et occasions importantes de vos clients"
+  ];
 
-// Features data
-const features = [
-  {
-    icon: LightningBoltIcon,
-    title: "Programme de fidélité omnicanal",
-    description: "Offrez une expérience cohérente à vos clients sur tous les points de contact - magasin physique, en ligne et mobile.",
-  },
-  {
-    icon: GiftIcon,
-    title: "Récompenses personnalisées",
-    description: "Créez des offres sur mesure basées sur l'historique d'achat et les préférences de vos clients.",
-  },
-  {
-    icon: ChartBarIcon,
-    title: "Analytiques avancées",
-    description: "Obtenez des insights précieux sur le comportement de vos clients et l'efficacité de votre programme.",
-  },
-  {
-    icon: SmartphoneIcon,
-    title: "Application mobile intégrée",
-    description: "Permettez à vos clients de consulter leurs points, récompenses et offres directement depuis leur smartphone.",
-  },
-  {
-    icon: MessageCircleIcon,
-    title: "Engagement multicanal",
-    description: "Communiquez avec vos clients via email, SMS, et notifications push pour des campagnes ciblées et efficaces.",
-  },
-  {
-    icon: ShieldCheckIcon,
-    title: "Sécurité des données",
-    description: "Protégez les informations de vos clients avec un système conforme au RGPD et des protocoles de sécurité avancés.",
-  },
-];
+  const beautyFeatures = [
+    "Système de réservation intégré avec rappels automatiques et fidélisation",
+    "Recommandations de produits personnalisées basées sur les services utilisés",
+    "Programme de parrainage pour attirer de nouveaux clients"
+  ];
+
+  // How it works steps
+  const howItWorks = [
+    {
+      title: "Inscrivez-vous",
+      description: "Créez votre compte et configurez votre profil d'entreprise en quelques minutes."
+    },
+    {
+      title: "Personnalisez",
+      description: "Définissez vos règles de fidélisation, récompenses et campagnes selon vos objectifs."
+    },
+    {
+      title: "Intégrez",
+      description: "Connectez GoFid à vos systèmes existants avec nos intégrations simples."
+    },
+    {
+      title: "Lancez",
+      description: "Invitez vos clients à rejoindre votre programme et commencez à les fidéliser."
+    }
+  ];
+
+  // Stats section data
+  const stats = [
+    { value: "+32%", label: "Augmentation du taux de fidélisation" },
+    { value: "+28%", label: "Hausse du panier moyen" },
+    { value: "+46%", label: "Plus de visites répétées" },
+    { value: "1000+", label: "Installations actives" }
+  ];
+
+  // Testimonials data
+  const testimonials = [
+    {
+      quote: "GoFid nous a permis de fidéliser notre clientèle et d'augmenter significativement notre chiffre d'affaires.",
+      name: "Marie D.",
+      company: "Maduka-sp "
+    },
+    {
+      quote: "Une solution simple à mettre en place et très appréciée par nos clients.",
+      name: "Thomas R.",
+      company: "Afroshop",
+    },
+    {
+      quote: "Le support client est exceptionnel et l'application est incroyablement intuitive.", name: "Sophie M.",
+      company: "Boutique Mode & Style",
+    },
+  ];
+
+  // Features data
+  const features = [
+    {
+      icon: LightningBoltIcon,
+      title: "Programme de fidélité omnicanal",
+      description: "Offrez une expérience cohérente à vos clients sur tous les points de contact - magasin physique, en ligne et mobile.",
+    },
+    {
+      icon: GiftIcon,
+      title: "Récompenses personnalisées",
+      description: "Créez des offres sur mesure basées sur l'historique d'achat et les préférences de vos clients.",
+    },
+    {
+      icon: ChartBarIcon,
+      title: "Analytiques avancées",
+      description: "Obtenez des insights précieux sur le comportement de vos clients et l'efficacité de votre programme.",
+    },
+    {
+      icon: SmartphoneIcon,
+      title: "Application mobile intégrée",
+      description: "Permettez à vos clients de consulter leurs points, récompenses et offres directement depuis leur smartphone.",
+    },
+    {
+      icon: MessageCircleIcon,
+      title: "Engagement multicanal",
+      description: "Communiquez avec vos clients via email, SMS, et notifications push pour des campagnes ciblées et efficaces.",
+    },
+    {
+      icon: ShieldCheckIcon,
+      title: "Sécurité des données",
+      description: "Protégez les informations de vos clients avec un système conforme au RGPD et des protocoles de sécurité avancés.",
+    },
+  ];

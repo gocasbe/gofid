@@ -195,7 +195,7 @@ export default function LoyaltyProgramDashboard() {
 
   // Responsive breakpoints
   const [isMobile, setIsMobile] = useState(false)
-
+//============================================== 
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768)
@@ -208,56 +208,18 @@ export default function LoyaltyProgramDashboard() {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    const fetchUser = async () => {
+    const fetchUserAndStores = async () => {
       try {
-        // Récupérer le token JWT depuis le localStorage ou un cookie
-        const token = localStorage.getItem("authToken"); // Ou utilisez un cookie si nécessaire
+        // Récupérer les infos utilisateur
+        const userResponse = await axios.get(`${API_URL}/api/auth/me`, axiosConfig())
+        const userData = userResponse.data.user
+        setUser(userData)
+        localStorage.setItem("userId", userData.id)
 
-        if (!token) {
-          throw new Error("Token non disponible");
-        }
-
-        // Effectuer la requête GET vers /api/auth/me
-        const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/auth/me`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`, // Ajouter le token dans les en-têtes
-            },
-          }
-        );
-
-        // Mettre à jour l'état avec les données utilisateur
-        setUser(response.data.user);
-        localStorage.setItem("userId", response.data.id)
-        console.log("Informations utilisateur :", response.data.user);
-      } catch (err) {
-        console.error(
-          "Erreur lors de la récupération des informations utilisateur:",
-          err
-        );
-        if (typeof err === "object" && err !== null && "response" in err) {
-          const errorWithResponse = err as {
-            response?: { data?: { message?: string } };
-          };
-          setError(
-            errorWithResponse.response?.data?.message || "Erreur inconnue"
-          );
-        } else {
-          setError("Erreur inconnue");
-        }
-      }
-    };
-  
-    fetchUser();
-  }, []);
-  useEffect(() => {
-    const fetchStores = async () => {
-      try {
-        if (!user?.id) return;
-        const data = await getUserStores(user.id.toString())
-        if (data.length > 0) {
-          const storeData = data[0]
+        // Récupérer les magasins de l'utilisateur
+        const storeRes = await axios.get(`${API_URL}/api/stores/user/${userData.id}`, axiosConfig())
+        if (Array.isArray(storeRes.data) && storeRes.data.length > 0) {
+          const storeData = storeRes.data[0]
           console.log("Programme de fidelite:", storeData.loyaltyProgram)
           setStore(storeData)
           setProgram(storeData.loyaltyProgram)
@@ -267,13 +229,19 @@ export default function LoyaltyProgramDashboard() {
           }))
         }
       } catch (err) {
-        setError('Erreur lors du chargement des magasins')
+        console.error("Erreur lors de la récupération des données:", err)
+        if (axios.isAxiosError(err) && err.response?.data?.message) {
+          setError(err.response.data.message)
+        } else {
+          setError("Erreur inconnue")
+        }
       } finally {
         setLoading(false)
       }
     }
-    fetchStores()
-  },[user])
+
+    fetchUserAndStores()
+  }, [])
 
   // Gestion de la création
   const handleCreate = async () => {
