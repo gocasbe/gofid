@@ -64,15 +64,15 @@ import { Loader2 } from 'lucide-react';
         {/* Navigation */}
         <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-gray-900/90 backdrop-blur-md shadow-lg' : 'bg-transparent'}`}>
           <nav className="container mx-auto px-6 py-4 flex justify-between items-center">
-            <div onClick={() => handleNavigation('/')} className="flex items-center space-x-2 cursor-pointer">
+            <div onClick={() =>  router.push('/')} className="flex items-center space-x-2 cursor-pointer">
               <GofidLogoLongDark width={120} height={50} />
             </div>
             <div className="hidden md:flex space-x-8">
               <a href="#solutions" className="hover:text-blue-400 transition">Solutions</a>
               <a href="#features" className="hover:text-blue-400 transition">Fonctionnalités</a>
               <a href="#how-it-works" className="hover:text-blue-400 transition">Comment ça marche</a>
-              <a href="#testimonials" className="hover:text-blue-400 transition">Témoignages</a>
-              <a href="#contact" className="hover:text-blue-400 transition">Contact</a>
+              {/* <a href="#testimonials" className="hover:text-blue-400 transition">Témoignages</a>
+              <a href="#contact" className="hover:text-blue-400 transition">Contact</a> */}
             </div>
             <div className="md:hidden">
               <button className="text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
@@ -90,8 +90,8 @@ import { Loader2 } from 'lucide-react';
                 <a href="#solutions" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Solutions</a>
                 <a href="#features" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Fonctionnalités</a>
                 <a href="#how-it-works" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Comment ça marche</a>
-                <a href="#testimonials" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Témoignages</a>
-                <a href="#contact" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Contact</a>
+                {/* <a href="#testimonials" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Témoignages</a>
+                <a href="#contact" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Contact</a> */}
                 <div className="flex flex-col space-y-2 pt-4 border-t border-gray-700">
                   <div onClick={() => handleNavigation('/login')} className="relative py-2 text-[18px] font-extrabold uppercase text-[#e1e1e1] transition-colors duration-400 cursor-pointer">Se connecter</div>
                   <div onClick={() => handleNavigation('/register')} className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2 text-center transition-all shadow-lg cursor-pointer">Essai gratuit</div>
@@ -119,13 +119,13 @@ import { Loader2 } from 'lucide-react';
                 </p>
                 <div className="flex flex-col sm:flex-row justify-center md:justify-start gap-4">
                   <div onClick={() => handleNavigation('/register')} className="w-full sm:w-1/3 justify-center px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 cursor-pointer flex items-center">
-                    <span>Commencer gratuitement</span>
+                    <span>Commencer</span>
                     <ArrowRightIcon className="ml-2 w-5 h-5" />
                     </div>
-                  <a href="#demo" className="px-8 py-4 border border-gray-600 hover:border-blue-400 hover:bg-gray-800/50 rounded-full text-lg font-medium transition flex items-center justify-center">
+                  {/* <a href="#demo" className="px-8 py-4 border border-gray-600 hover:border-blue-400 hover:bg-gray-800/50 rounded-full text-lg font-medium transition flex items-center justify-center">
                     <PlayIcon className="mr-2 w-5 h-5" />
                     <span>Voir la démo</span>
-                  </a>
+                  </a> */}
                 </div>
               </div>
               <div className="md:w-1/3 mt-1 md:mt-0 flex justify-center">
@@ -156,7 +156,7 @@ import { Loader2 } from 'lucide-react';
         </motion.section>
 
         {/* Clients Logo Section */}
-        <motion.section className="py-12 bg-gray-900/50 backdrop-blur-sm border-y border-gray-800"
+        {/* <motion.section className="py-12 bg-gray-900/50 backdrop-blur-sm border-y border-gray-800"
           initial="hidden"
           whileInView="visible"
           variants={sectionVariants}
@@ -182,7 +182,7 @@ import { Loader2 } from 'lucide-react';
               </ScrollArea>
             </div>
           </div>
-        </motion.section>
+        </motion.section> */}
 
         {/* Solutions Section */}
         <motion.section id="solutions" className="container mx-auto px-6 py-24"
@@ -207,8 +207,8 @@ import { Loader2 } from 'lucide-react';
               </button>
             </div>
           </div>
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="order-2 md:order-1">
+          <div className="grid md:grid-cols-1 nogap-12 items-center justify-center">
+            <div className="order-2 md:order-1 max-w-3xl mx-auto text-center">
               <h3 className="text-2xl font-bold mb-4">
                 {activeTab === 'retail' && "Transformez vos clients en ambassadeurs de marque"}
                 {activeTab === 'restaurant' && "Remplissez vos tables et fidélisez vos gourmets"}
@@ -233,17 +233,17 @@ import { Loader2 } from 'lucide-react';
                   </li>
                 ))}
               </ul>
-              <div onClick={() => handleNavigation(`/solutions/${activeTab}`)} className="text-blue-400 flex items-center hover:text-blue-300 transition font-medium cursor-pointer">
+              {/* <div onClick={() => handleNavigation(`/solutions/${activeTab}`)} className="text-blue-400 flex items-center hover:text-blue-300 transition font-medium cursor-pointer">
                 <span>En savoir plus</span>
                 <ArrowRightIcon className="ml-2 w-4 h-4" />
-              </div>
+              </div> */}
             </div>
-            <div className="order-1 md:order-2 flex justify-center">
+            {/* <div className="order-1 md:order-2 flex justify-center">
               <div className="relative">
                 <div className="absolute inset-0 bg-blue-600/20 rounded-2xl blur-2xl"></div>
                 <img src="/api/placeholder/450/360" alt={`Solution ${activeTab}`} className="relative rounded-2xl shadow-xl border border-gray-700" />
               </div>
-            </div>
+            </div> */}
           </div>
         </motion.section>
 
@@ -309,12 +309,12 @@ import { Loader2 } from 'lucide-react';
               ))}
             </div>
           </div>
-          <div className="mt-16 text-center">
+          {/* <div className="mt-16 text-center">
             <div onClick={() => handleNavigation('/demo')} className="inline-flex items-center px-8 py-4 bg-white text-blue-600 hover:bg-gray-100 rounded-full text-lg font-medium transition shadow-lg cursor-pointer">
               <PlayIcon className="mr-2 w-5 h-5" />
               <span>Voir la démonstration complète</span>
             </div>
-          </div>
+          </div> */}
         </motion.section>
 
         {/* Stats Section */}
@@ -324,8 +324,8 @@ import { Loader2 } from 'lucide-react';
           variants={sectionVariants}
           transition={{ duration: 0.5 }}>
           <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-12">
-            <h2 className="text-3xl font-bold mb-12 text-center">Impact concret sur votre activité</h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <h2 className="text-3xl font-bold mb-12 text-center">Impact previsionel sur votre activité</h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
               {stats.map((stat, index) => (
                 <div key={index} className="text-center">
                   <p className="text-blue-400 text-4xl md:text-5xl font-bold">{stat.value}</p>
@@ -337,7 +337,7 @@ import { Loader2 } from 'lucide-react';
         </motion.section>
 
         {/* Testimonials Section */}
-        <motion.section id="testimonials" className="bg-gray-900 py-24"
+        {/* <motion.section id="testimonials" className="bg-gray-900 py-24"
           initial="hidden"
           whileInView="visible"
           variants={sectionVariants}
@@ -377,7 +377,7 @@ import { Loader2 } from 'lucide-react';
               </div>
             </div>
           </div>
-        </motion.section>
+        </motion.section> */}
 
         {/* CTA Section */}
         <motion.section className="relative py-24 overflow-hidden"
@@ -395,17 +395,17 @@ import { Loader2 } from 'lucide-react';
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <div onClick={() => handleNavigation('/register')} className="px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 cursor-pointer">
-                Commencer gratuitement
+                Commencer 
               </div>
-              <div onClick={() => handleNavigation('/contact')} className="px-8 py-4 bg-gray-800 hover:bg-gray-700 rounded-full text-lg font-medium transition cursor-pointer">
+              {/* <div onClick={() => handleNavigation('/contact')} className="px-8 py-4 bg-gray-800 hover:bg-gray-700 rounded-full text-lg font-medium transition cursor-pointer">
                 Contacter un expert
-              </div>
+              </div> */}
             </div>
           </div>
         </motion.section>
 
         {/* Contact Section - Only render on client side */}
-        {isClient && (
+        {/* {isClient && (
           <motion.section id="contact" className="container mx-auto px-6 py-24"
             initial="hidden"
             whileInView="visible"
@@ -570,7 +570,64 @@ import { Loader2 } from 'lucide-react';
               }
             });
           `
-        }} />
+        }} /> */}
+
+        {/* ajoute une section sur la reglementationsur les donnees Europeennes pour preciser que les donnees des utilisateur ne serons pas utiliser a des fins commerciales */}
+        <motion.section className="py-16 bg-gray-900/50 backdrop-blur-sm border-y border-gray-800"
+          initial="hidden"
+          whileInView="visible"
+          variants={sectionVariants}
+          transition={{ duration: 0.5 }}>
+          <div className="container mx-auto px-6">
+            <div className="flex flex-col md:flex-row items-center gap-12">
+              <div className="md:w-1/2">
+                <div className="flex items-center gap-4 mb-6">
+                  <ShieldCheckIcon className="w-8 h-8 text-blue-400" />
+                  <h2 className="text-2xl font-bold">Protection des données</h2>
+                </div>
+                <p className="text-gray-300 mb-6">
+                  Conformément au Règlement Général sur la Protection des Données (RGPD) de l'Union Européenne, nous nous engageons à :
+                </p>
+                <ul className="space-y-4">
+                  <li className="flex items-start gap-3">
+                    <CheckCircleIcon className="w-6 h-6 text-blue-400 shrink-0 mt-1" />
+                    <span className="text-gray-300">Ne jamais vendre ou commercialiser vos données personnelles à des tiers</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <CheckCircleIcon className="w-6 h-6 text-blue-400 shrink-0 mt-1" />
+                    <span className="text-gray-300">Utiliser vos données uniquement pour améliorer votre expérience et nos services</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <CheckCircleIcon className="w-6 h-6 text-blue-400 shrink-0 mt-1" />
+                    <span className="text-gray-300">Assurer la sécurité et la confidentialité de vos informations personnelles</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <CheckCircleIcon className="w-6 h-6 text-blue-400 shrink-0 mt-1" />
+                    <span className="text-gray-300">Vous permettre d'accéder, modifier ou supprimer vos données à tout moment</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="md:w-1/2 flex justify-center">
+                <div className="relative w-full max-w-md">
+                  <div className="absolute inset-0 bg-blue-500/10 rounded-2xl blur-xl"></div>
+                  <div className="relative bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-xl p-8">
+                    <div className="flex items-center gap-4 mb-6">
+                      <LightningBoltIcon className="w-6 h-6 text-blue-400" />
+                      <h3 className="text-xl font-semibold">Hébergement sécurisé en Europe</h3>
+                    </div>
+                    <p className="text-gray-300 mb-6">
+                      Toutes vos données sont hébergées sur des serveurs sécurisés situés dans l'Union Européenne, en conformité avec les normes les plus strictes de protection des données.
+                    </p>
+                    <div className="flex items-center gap-2 text-sm text-gray-400">
+                      <ShieldCheckIcon className="w-5 h-5 text-green-400" />
+                      <span>Certifié conforme RGPD</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </motion.section>
 
         {/* Footer */}
         <footer className="bg-gray-900 pt-16 pb-6 border-t border-gray-800">
@@ -587,7 +644,7 @@ import { Loader2 } from 'lucide-react';
               <div>
                 <h3 className="font-bold mb-4">Produit</h3>
                 <ul className="space-y-2">
-                  {['Solution', 'Fonctionnalités', 'Comment ça marche', 'Témoignages'].map((item, i) => (
+                  {['Solution', 'Fonctionnalités', 'Comment ça marche'].map((item, i) => (
                     <li key={i}>
                       <Link href={`#${item.toLowerCase().replace(' ', '-')}`} className="text-gray-400 hover:text-blue-400 transition">
                         {item}
@@ -596,17 +653,20 @@ import { Loader2 } from 'lucide-react';
                   ))}
                 </ul>
               </div>
-              <div>
+              {/* <div>
                 <h3 className="font-bold mb-4">Entreprise</h3>
                 <ul className="space-y-2">
                   <li>
                     <Link href="#contact" className="text-gray-400 hover:text-blue-400 transition">Contact</Link>
                   </li>
                 </ul>
-              </div>
+              </div> */}
             </div>
             <div className="border-t border-gray-800 pt-6 flex flex-col md:flex-row items-center justify-between">
-              <p className="text-gray-400">&copy; {new Date().getFullYear()} GoFid. Tous droits réservés.</p>
+              <div className="flex flex-col md:flex-row items-center">
+                <p className="text-gray-400">&copy; {new Date().getFullYear()} GoFid. Tous droits réservés.</p>
+                <p className="text-gray-400 md:ml-2">Développé par <a href="https://gocas.be" className="text-blue-400 hover:text-blue-300 transition">Gocas.be</a></p>
+              </div>
               <div className="flex space-x-6 mt-4 md:mt-0">
                 {['Mentions légales', 'Politique de confidentialité', 'CGU'].map((item, i) => (
                   <Link key={i} href="#" className="text-gray-400 hover:text-blue-400 transition text-sm">{item}</Link>
@@ -663,7 +723,7 @@ import { Loader2 } from 'lucide-react';
     { value: "+32%", label: "Augmentation du taux de fidélisation" },
     { value: "+28%", label: "Hausse du panier moyen" },
     { value: "+46%", label: "Plus de visites répétées" },
-    { value: "1000+", label: "Installations actives" }
+    // { value: "1000+", label: "Installations actives" }
   ];
 
   // Testimonials data

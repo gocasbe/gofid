@@ -109,7 +109,14 @@ export default function LoginPage() {
           icon: "✅",
           style: { backgroundColor: "green", color: "white" },
         });
-        router.push("/dashboard"); // Redirection vers la page du tableau de bord
+        // rediriger le user en fonction de son role
+        // if (response.data.role === "ADMIN") {
+        //   router.push("/admin/dashboard");
+        // } else {
+        //   router.push("/dashboard");
+        // }
+        
+         router.push("/dashboard"); // Redirection vers la page du tableau de bord
             } else {
         toast.error("Erreur de connexion!", {
           description: response.data.message || "Une erreur est survenue.",

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -40,7 +41,7 @@ const navItemsMobile = [
   { name: "Paramètres", href: "/parametres", icon: Settings },
 ];
 const navItemsMobileAdmin = [
-  { name: "Tableau de bord", href: "/admin/dashboard", icon: Home },
+  { name: "Tableau de bord", href: "/dashboard", icon: Home },
   // { name: "Transactions", href: "/transactions", icon: History },
   // { name: "Notifications", href: "/notifications", icon: Bell },
   { name: "Fidélité", href: "/admin/fidelite", icon: Badge },
@@ -49,8 +50,11 @@ const navItemsMobileAdmin = [
 ];
 
 const adminItems = [
-  { name: "Tableau de bord", href: "/admin/dashboard", icon: Home },
+  { name: "Tableau de bord", href:
+     "/dashboard", icon: Home },
   { name: "Transactions", href: "/transactions", icon: History },
+  { name:"scanner une facture",href:'/scan', icon:Scan},
+  
   { name: "Notifications", href: "/notifications", icon: Bell },
   { name: "Programmes de fidélité", href: "/admin/fidelite", icon: Badge },
   { name: "Gestion des utilisateurs", href: "/admin/users", icon: UserCog },
