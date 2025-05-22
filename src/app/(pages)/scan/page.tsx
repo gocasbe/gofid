@@ -445,7 +445,7 @@ export default function InvoiceScanner() {
         {/* En-tête responsive */}
         <div className="bg-gradient-to-r from-blue-600 to-blue-800 p-4 sm:p-6 text-white">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold">Scanner votre facture MADUKA</h1>
-          <p className="mt-1 sm:mt-2 text-sm sm:text-base opacity-90">Obtenez des points fidélité pour chaque achat</p>
+          <p className="mt-1 sm:mt-2 text-sm sm:text-base opacity-90">Obtenez des points fidélité pour chaque achat a partir de 20€</p>
         </div>
 
         {/* Zone principale avec espacement adaptatif */}

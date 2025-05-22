@@ -6,11 +6,18 @@ import { CameraIcon, EditIcon } from './component/icons';
 // import { SocialAccounts as ImportedSocialAccounts } from './component/social-accounts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import QRDisplay from "@/components/QRDisplay";
 import { toast } from 'sonner';
 import { useUpdateUserInfo } from '@/services/user.api';
 import { User } from '@/types/types.interface';
 import axios from 'axios';
 import Loader from '@/components/loader/loader';
+import { API_URL, axiosConfig } from '@/lib/axios-config';
+
+
+
+
+
 
 export default function ClientProfilePage() {
   const [editMode, setEditMode] = useState(false);
@@ -18,32 +25,49 @@ export default function ClientProfilePage() {
   const [profilePreview, setProfilePreview] = useState<string>('');
   const [profileFile, setProfileFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [qrCodeData, setQRCodeData] = useState<any>(null);
+  const [qrError, setError] = useState<string | null>(null);
+  
 
+  
   const profileInputRef = useRef<HTMLInputElement>(null);
-
-  // Récupération des données utilisateur à l'ouverture de la page
+  // Récupération des données utilisateur et du QR code à l'ouverture de la page
   useEffect(() => {
-    const fetchUser = async () => {
+    const fetchUserAndQRCode = async () => {
       try {
-        const token = localStorage.getItem('authToken');
-        if (!token) throw new Error('Token non disponible');
+        
+        // Récupération des données utilisateur
+        const userResponse = await axios.get(`${API_URL}/api/auth/me`, axiosConfig());
 
-        const response = await axios.get(`${process.env.BACKEND_URL}/api/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const userData = userResponse.data?.user;
+        setData(userData);
+        setProfilePreview(userData?.photo_profil || '');
+        localStorage.setItem('userId', userData?.id);
 
-        setData(response.data?.user);
-        setProfilePreview(response.data?.user?.photo_profil || '');
-        localStorage.setItem('userId', response.data?.id);
+        // Récupération du QR code avec l'ID utilisateur
+        if (userData?.id) {
+          const qrResponse = await axios.get(`${API_URL}/api/points/qrcode/${userData.id}`, axiosConfig());
+
+          if (qrResponse.data?.data) {
+            const qrData = {
+              userId: qrResponse.data.data.userId,
+              hash: qrResponse.data.data.hash,
+              timestamp: qrResponse.data.data.timestamp
+            };
+            setQRCodeData(qrData.hash);
+            console.log("qrData.hash",qrData.hash);
+          }
+        }
       } catch (err) {
-        console.error('Erreur lors de la récupération des informations utilisateur:', err);
-        setError('Impossible de récupérer les données utilisateur.');
+        console.error('Erreur lors de la récupération des données:', err);
+        setError('Impossible de récupérer les données');
+        toast.error('Erreur lors du chargement des données');
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchUser();
+    fetchUserAndQRCode();
   }, []);
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -214,6 +238,9 @@ export default function ClientProfilePage() {
                   <span>{data.email}</span>
                   {data.telephone && <span>{data.telephone}</span>}
                 </div>
+                <div className="flex justify-center w-full mt-4">
+                 {data.type_utilisateur === "CLIENT" && <QRDisplay userId={qrCodeData} />}
+                </div>
               </div>
             )}
             {editMode && data && (
@@ -222,6 +249,9 @@ export default function ClientProfilePage() {
                 <div className="flex flex-wrap justify-center gap-4 mt-3 text-sm text-gray-500">
                   <span>{data.email}</span>
                   {data.telephone && <span>{data.telephone}</span>}
+                </div>
+                <div className="flex justify-center w-full mt-4">
+                  {data.type_utilisateur === "CLIENT" && <QRDisplay userId={qrCodeData} />}
                 </div>
               </div>
             )}

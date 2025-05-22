@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client"
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import dynamic from 'next/dynamic'
@@ -29,6 +29,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Progress } from '@/components/ui/progress'
 import { toast } from 'sonner'
 import axios from 'axios'
+import { API_URL, axiosConfig } from '@/lib/axios-config'
 
 // Dynamically import QRCode with no SSR
 const QRCodeComponent = dynamic(() => import('react-qr-code'), {
@@ -86,34 +87,28 @@ export default function ClientManagementPage() {
     if (!isClient) return
 
     const newPointsMap: Record<number, number> = {}
-    await Promise.all(
-      userIds.map(async (id) => {
-        try {
-          const response = await axios.get(
-            `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/${id}/points`,
-            {
-              headers: {
-                Authorization: `Bearer ${getAuthToken()}`,
-              },
-            }
-          )
-          newPointsMap[id] = response.data.totalPoints
-        } catch (error) {
-          console.error(`Erreur lors de la récupération des points pour l'utilisateur ${id}:`, error)
-          newPointsMap[id] = 0
-        }
-      })
-    )
+    // await Promise.all(
+    //   userIds.map(async (id) => {
+    //     try {
+    //       const response = await axios.get(
+    //         `${API_URL}/api/users/${id}/points`, axiosConfig()
+    //       )
+    //       newPointsMap[id] = response.data.totalPoints
+    //     } catch (error) {
+    //       console.error(`Erreur lors de la récupération des points pour l'utilisateur ${id}:`, error)
+    //       newPointsMap[id] = 0
+    //     }
+    //   })
+    // )
     setPointsMap(newPointsMap)
   }
 
-  // Modify useEffect to only run on client side
   useEffect(() => {
     if (!isClient || !filteredUsers.length) return
     
     const userIds = filteredUsers.map((user: { id: number }) => user.id)
     loadPoints(userIds)
-  }, [filteredUsers])
+  }, []) // Add filteredUsers as dependency
 
   // Handle status toggle
   const toggleUserStatus = (userId: number) => {
@@ -204,12 +199,7 @@ export default function ClientManagementPage() {
   const fetchPoints = async (selectedUserId: any) => {
     try {
       const response = await axios.get(
-        `${process.env.BACKEND_URL}/api/users/${selectedUserId}/points`,
-        {
-          headers: {
-            Authorization: `Bearer ${getAuthToken()}`,
-          },
-        }
+        `${API_URL}/api/users/${selectedUserId}/points`, axiosConfig()
       );
       console.log("Points récupérés :", response.data.totalPoints);
       return response.data.totalPoints;
@@ -217,21 +207,51 @@ export default function ClientManagementPage() {
       console.error("Erreur lors de la récupération des points:", error);
     }
   };
+  const stableFilteredUsers = useMemo(() => filteredUsers, [filteredUsers]);
 
-  // Utiliser React Query pour gérer les points des clients
-  const { data: usersWithPoints } = useQuery({
-    queryKey: ['usersPoints', filteredUsers],
-    queryFn: async () => {
-      const usersWithTheirPoints = await Promise.all(filteredUsers.map(async (user) => {
+const { data: usersWithPoints } = useQuery({
+  queryKey: ['usersPoints', stableFilteredUsers.map(user => user.id)],
+  queryFn: async () => {
+    if (!stableFilteredUsers || stableFilteredUsers.length === 0) return [];
+
+    const usersWithTheirPoints = await Promise.all(
+      stableFilteredUsers.map(async (user) => {
         const points = await fetchPoints(user.id);
         return { ...user, points };
-      }));
-      return usersWithTheirPoints;
-    },
-    enabled: filteredUsers.length > 0,
-    staleTime: 30000, // 30 secondes avant de considérer les données comme périmées
-    //cacheTime: 300000, // Garder en cache pendant 5 minutes
-  });
+      })
+    );
+    return usersWithTheirPoints;
+  },
+  enabled: !!stableFilteredUsers?.length,
+  staleTime: 30000,
+  gcTime: 300000,
+  refetchOnWindowFocus: false,
+  refetchOnMount: false,
+  refetchInterval: false,
+  placeholderData: (previousData) => previousData
+});
+
+
+  // // Utiliser React Query pour gérer les points des clients avec une meilleure gestion du cache
+  // const { data: usersWithPoints } = useQuery({
+  //   queryKey: ['usersPoints', JSON.stringify(filteredUsers)], // Stringify pour éviter les références changeantes
+  //   queryFn: async () => {
+  //     if (!filteredUsers?.length) return [];
+  //     const usersWithTheirPoints = await Promise.all(
+  //       filteredUsers.map(async (user) => {
+  //         const points = await fetchPoints(user.id);
+  //         return { ...user, points };
+  //       })
+  //     );
+  //     return usersWithTheirPoints;
+  //   },
+  //   enabled: !!filteredUsers?.length,
+  //   staleTime: 30000,
+  //   gcTime: 300000,
+  //   refetchOnWindowFocus: false,
+  //   refetchOnMount: false,
+  //   refetchInterval: false // Désactive le refetch automatique
+  // });
 
   return (
     <div className="min-h-screen bg-gray-50 p-2 sm:p-4 md:p-6">

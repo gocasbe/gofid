@@ -831,6 +831,7 @@ if (!user) {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-3 grid gap-3">
+                {user.type_utilisateur === "CLIENT" && (
                 <QuickAction
                   icon={Scan}
                   title="Scanner une facture"
@@ -838,7 +839,8 @@ if (!user) {
                   href="/scan"
                   color="blue"
                 />
-
+                )}
+                  {user.type_utilisateur === "CLIENT" && (
                 <QuickAction
                   icon={Gift}
                   title="Échanger vos points"
@@ -846,7 +848,7 @@ if (!user) {
                   href="/rewards"
                   color="purple"
                 />
-
+              )}
                 <QuickAction
                   icon={History}
                   title="Historique"
@@ -1016,7 +1018,7 @@ if (!user) {
         </div>
 
         {/* Événements à venir (seulement pour les admins) */}
-        {user.type_utilisateur === "ADMIN" && (
+        {/* {user.type_utilisateur === "ADMIN" && (
           <div 
             className={`transition-all duration-700 delay-500 ${isPageLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
           >
@@ -1065,7 +1067,7 @@ if (!user) {
               </CardContent>
             </Card>
           </div>
-        )}
+        )} */}
       </div>
     </main>
   );
