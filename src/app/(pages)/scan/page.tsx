@@ -718,7 +718,7 @@ function processReceiptWithRegex(text: string): Receipt | null {
                 <span className="text-xs sm:text-sm">Analyse en cours...</span>
               </div>
             ) : (
-              "Analyser la facture"
+              "Gagner des points"
             )}
           </Button>
 
