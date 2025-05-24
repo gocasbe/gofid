@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { GofidLogoLongLigth, GofidLogoShortLigth } from "../Gofid-logo";
 import { useAuth, useLogout } from "@/services/auth.apis";
 import { toast } from "sonner";
+import { formatDistanceWithOptions } from 'date-fns/fp';
 
 // Définition des éléments de navigation
 const navItems = [
@@ -61,7 +62,6 @@ const adminItems = [
   { name: "Gestion des magasins", href: "/admin/store", icon: Store },
   { name: "Profil", href: "/profile", icon: User },
 ];
-
 export function ClientSidebar() {
   const router = useRouter();
   const { mutate, data, isPending, isError } = useAuth();

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, forwardRef } from "react";
 import { useRouter } from "next/navigation";
 
 import Tesseract from "tesseract.js";
@@ -57,6 +57,14 @@ interface Receipt {
   employe?: string;
   message?: string;
 }
+
+// Fix for ref warning: wrap Input in forwardRef in your input.tsx
+// Example:
+// const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
+//   (props, ref) => <input ref={ref} {...props} />
+// );
+// export { Input };
+
 export default function InvoiceScanner() {
   // Hook pour vérifier la connexion de l'utilisateur==============================
   useAutoLogin({ path: "/scan" });
@@ -78,7 +86,7 @@ export default function InvoiceScanner() {
 
   // Fetch les fichiers de l'API=========================================
   const { data: stores, isLoading: storesLoading, error: storesError } = useStores();
-
+// console.log("Stores:", stores, "Loading:", storesLoading, "Error:", storesError);
   useEffect(() => {
     if (storesError) {
       toast.error("Erreur lors de la récupération des magasins.", {
@@ -121,15 +129,15 @@ export default function InvoiceScanner() {
     console.log("Fichier sélectionné :", file);
   };
 
-  const cleanJsonResponse = (jsonString: string) => {
-    try {
-      const cleaned = jsonString.replace(/```json/g, "").replace(/```/g, "").trim();
-      return JSON.parse(cleaned);
-    } catch (e) {
-      console.error("Failed to clean JSON:", e);
-      throw new Error("Invalid JSON format from API");
-    }
-  };
+  // const cleanJsonResponse = (jsonString: string) => {
+  //   try {
+  //     const cleaned = jsonString.replace(/```json/g, "").replace(/```/g, "").trim();
+  //     return JSON.parse(cleaned);
+  //   } catch (e) {
+  //     console.error("Failed to clean JSON:", e);
+  //     throw new Error("Invalid JSON format from API");
+  //   }
+  // };
 
   useEffect(() => {
     if (result != null) {
@@ -139,26 +147,26 @@ export default function InvoiceScanner() {
 
 
 
-  const generateDownloadLink = (data: Receipt) => {
-    const content = `
-      Facture MADUKA
-      ==============
+  // const generateDownloadLink = (data: Receipt) => {
+  //   const content = `
+  //     Facture MADUKA
+  //     ==============
       
-      Commerçant: ${data.nom_commercant || 'Non spécifié'}
-      Adresse: ${data.adresse || 'Non spécifiée'}
-      Date: ${data.date || 'Non spécifiée'} ${data.heure || ''}
+  //     Commerçant: ${data.nom_commercant || 'Non spécifié'}
+  //     Adresse: ${data.adresse || 'Non spécifiée'}
+  //     Date: ${data.date || 'Non spécifiée'} ${data.heure || ''}
       
-      Produits:
-      ${data.produits.map(p => `- ${p.libelle}: ${p.quantite} x ${p.prix_unitaire}€`).join('\n')}
+  //     Produits:
+  //     ${data.produits.map(p => `- ${p.libelle}: ${p.quantite} x ${p.prix_unitaire}€`).join('\n')}
       
-      Total TTC: ${data.total_TTC}€
-      TVA: ${data.numero_TVA || 'Non spécifiée'}
-    `;
+  //     Total TTC: ${data.total_TTC}€
+  //     TVA: ${data.numero_TVA || 'Non spécifiée'}
+  //   `;
     
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    setDownloadUrl(url);
-  };
+  //   const blob = new Blob([content], { type: 'text/plain' });
+  //   const url = URL.createObjectURL(blob);
+  //   setDownloadUrl(url);
+  // };
 
 
   const handleUpload = async () => {
@@ -188,7 +196,7 @@ export default function InvoiceScanner() {
       if (!receipt.date) missing.push("date");
       if (!receipt.total_TTC || receipt.total_TTC === 0) missing.push("total");
       if (receipt.produits.length === 0) missing.push("produits");
-      if (!receipt.nom_commercant) missing.push("nom commerçant");
+      if (!receipt.nom_commercant) missing.push("nom commerçant");  
 
       if (missing.length > 0) {
         throw new Error(`Champs manquants : ${missing.join(", ")}`);
@@ -211,87 +219,271 @@ export default function InvoiceScanner() {
       setTimeout(() => setProgress(0), 2000);
     }
   };
+  // function processReceiptWithRegex(text: string): Receipt | null {
+  //   // Reconnaissance flexible du nom du magasin
+  //   if (
+  //     !/MADUKA?/i.test(text) &&
+  //     !/AFRICA SHOP/i.test(text)
+  //   ) {
+  //     console.log("Attention : ce document ne ressemble pas à une facture Maduka !");
+  //     // On continue quand même pour tenter d'extraire les infos
+  //   }
 
-  function processReceiptWithRegex(text: string): Receipt | null {
-    if (!text.includes("MADUKA")) return null;
+  //   const receipt: Receipt = {
+  //     produits: [],
+  //     total_TTC: 0,
+  //   };
 
-    const receipt: Receipt = {
-      produits: [],
-      total_TTC: 0,
-    };
+  //   // Nom commerçant : MADUKA, MADUK A, MADUK, AFRICA SHOP
+  //   const nameMatch = text.match(/(MADUKA?|AFRICA SHOP)/i);
+  //   receipt.nom_commercant = nameMatch ? nameMatch[0].replace(/\s+$/, "") : "";
 
-    const nameMatch = text.match(/MADUKA[\s\S]*?SHOP/i);
-    receipt.nom_commercant = nameMatch ? nameMatch[0].trim() : "";
+  //   // Adresse (extraction plus souple)
+  //   const addressMatch = text.match(/AVENUE\s+ROI\s+ALBERT\s+\d+/i);
+  //   receipt.adresse = addressMatch ? addressMatch[0].trim() : "";
 
-    const addressMatch = text.match(/PLACES DE (?:CUESHES|CUESMES) (\d+)/i);
-    receipt.adresse = addressMatch ? `PLACES DE CUESMES ${addressMatch[1]}` : "";
+  //   // Code postal et ville (ex: 7012 JEMAPPES)
+  //   const postalCityMatch = text.match(/(\d{4})\s+([A-ZÉÈÀÂÎÔÛÇ\-]+)/i);
+  //   if (postalCityMatch) {
+  //     receipt.code_postal = postalCityMatch[1];
+  //     receipt.ville = postalCityMatch[2];
+  //   }
 
-    const postalCityMatch = text.match(/(\d{4})[\s]*(?:CUESHES|CUESMES)/i);
-    if (postalCityMatch) {
-      receipt.code_postal = postalCityMatch[1];
-      receipt.ville = "CUESMES";
-    }
+  //   // Téléphone (ex: +32 467 75 44 15)
+  //   const phoneMatch = text.match(/\+(\d{2})\s*(\d{3})\s*(\d{2})\s*(\d{2})\s*(\d{2})/);
+  //   receipt.telephone = phoneMatch
+  //     ? `+${phoneMatch[1]} ${phoneMatch[2]} ${phoneMatch[3]} ${phoneMatch[4]} ${phoneMatch[5]}`
+  //     : "";
 
-    const phoneMatch = text.match(/\+(\d{2})[\s]*(\d{3})[\s]*(\d{2})[\s]*(\d{2})[\s]*(\d{2})/);
-    receipt.telephone = phoneMatch
-      ? `+${phoneMatch[1]} ${phoneMatch[2]} ${phoneMatch[3]} ${phoneMatch[4]} ${phoneMatch[5]}`
-      : "";
+  //   // Date et heure (ex: 16/05/2025 VEN 17:04)
+  //   const dateTimeMatch = text.match(/(\d{2}\/\d{2}\/\d{4})\s+([A-Z]{3})\s+(\d{2}:\d{2})/i);
+  //   if (dateTimeMatch) {
+  //     receipt.date = dateTimeMatch[1];
+  //     receipt.jour = dateTimeMatch[2];
+  //     receipt.heure = dateTimeMatch[3];
+  //   } else {
+  //     // fallback date seule
+  //     const dateMatch = text.match(/(\d{2}\/\d{2}\/\d{4})/);
+  //     receipt.date = dateMatch ? dateMatch[1] : "";
+  //     // fallback heure seule
+  //     const timeMatch = text.match(/(\d{2}:\d{2})/);
+  //     receipt.heure = timeMatch ? timeMatch[1] : "";
+  //   }
 
-    const dateMatch = text.match(/(\d{2}\/\d{2}\/\d{4})/);
-    receipt.date = dateMatch ? dateMatch[1] : "";
+  //   // TVA (ex: TVA: BE 1008.001.234)
+  //   const tvaMatch = text.match(/TVA:?\s*BE\s*([\d\.]+)/i);
+  //   receipt.numero_TVA = tvaMatch ? `BE${tvaMatch[1].replace(/\s+/g, "")}` : "";
 
-    const dayMatch = text.match(/(\d{2}\/\d{2}\/\d{4})\s+(LUN|MAR|MER|JEU|VEN|SAM|DIM)/i);
-    receipt.jour = dayMatch ? dayMatch[2] : "";
+  //   // Extraction des produits
+  //   const lines = text.split("\n");
+  //   let foundProducts = false;
+  //   for (const line of lines) {
+  //     const l = line.trim();
 
-    const timeMatch = text.match(/(\d{2}:\d{2})/);
-    receipt.heure = timeMatch ? timeMatch[1] : "";
+  //     // Détection du début des produits (souple)
+  //     if (
+  //       /NON ALCOOL|VIANDE|TUBERCULES|GRAINES|POISSON/i.test(l)
+  //     ) {
+  //       foundProducts = true;
+  //     }
 
-    const tvaMatch = text.match(/TVA:?\s*(BE\s*[\d\.\s]+)/i);
-    receipt.numero_TVA = tvaMatch ? tvaMatch[1].replace(/\s+/g, "") : "";
+  //     // Extraction produit/prix (ex: NON ALCOOL t2.50, VIANDE t6.50, GRAINES £10.39)
+  //     if (foundProducts) {
+  //       // Cherche un libellé suivi d'un prix (t ou £ ou €)
+  //       const prodMatch = l.match(/^([A-ZÉÈÀÂÎÔÛÇ\s\-]+)[^\d]*(?:[t£€])\s?(\d+[\.,]\d{2})/i);
+  //       if (prodMatch) {
+  //         const libelle = prodMatch[1].trim();
+  //         const prix = parseFloat(prodMatch[2].replace(",", "."));
+  //         receipt.produits.push({
+  //           libelle: libelle || "Produit",
+  //           quantite: 1,
+  //           prix_unitaire: prix,
+  //         });
+  //         continue;
+  //       }
+  //     }
 
-    const lines = text.split("\n");
-    let foundProducts = false;
+  //     // Extraction du total (ex: TOTAL £32.89)
+  //     const totalMatch = l.match(/TOTAL\s*[£€t]\s?(\d+[\.,]\d{2})/i);
+  //     if (totalMatch) {
+  //       receipt.total_TTC = parseFloat(totalMatch[1].replace(",", "."));
+  //       console.log("Total TTC extrait :", receipt.total_TTC);
+  //     }
 
-    for (const line of lines) {
-      if (line.includes("POISSON") || line.includes("GRAINES")) {
-        foundProducts = true;
-      }
+  //     // Méthode de paiement (ex: CB1 t32.89)
+  //     const paymentMatch = l.match(/CB\d+\s*[£€t]\s?(\d+[\.,]\d{2})/i);
+  //     if (paymentMatch) {
+  //       receipt.methode_paiement = "CB";
+  //     }
 
-      const productLine = line.trim();
-      const priceMatch = productLine.match(/(.*?)(?:[tT\s]*)[£€](\d+\.\d{2})/);
-      if (foundProducts && priceMatch) {
-        const libelle = priceMatch[1].trim().replace(/[^A-Z\s]/gi, "");
-        const prix = parseFloat(priceMatch[2]);
+  //     // Employé (ex: EHPLOYE 01 028520 00000 ou EMPLOYE 01 ...)
+  //     const employeeMatch = l.match(/EMP?H?LOYE\s+(\d+)/i);
+  //     if (employeeMatch) {
+  //       receipt.employe = employeeMatch[1];
+  //     }
 
-        receipt.produits.push({
-          libelle: libelle || "Produit",
-          quantite: 1,
-          prix_unitaire: prix,
-        });
-      }
+  //     // Message de fin
+  //     if (l.toUpperCase().includes("MERCI ET À BIENTOT")) {
+  //       receipt.message = "MERCI ET À BIENTOT";
+  //     }
+  //   }
 
-      const totalMatch = line.match(/TOTAL\s+[£€](\d+\.\d{2})/i);
-      if (totalMatch) {
-        receipt.total_TTC = parseFloat(totalMatch[1]);
-      }
+  //   return receipt;
+  // }
 
-      const paymentMatch = line.match(/CB\d+\s+[£€](\d+\.\d{2})/i);
-      if (paymentMatch) {
-        receipt.methode_paiement = "CB";
-      }
 
-      const employeeMatch = line.match(/EMPLOYE\s+(\d+)/i);
-      if (employeeMatch) {
-        receipt.employe = employeeMatch[1];
-      }
 
-      if (line.toUpperCase().includes("MERCI ET À BIENTOT")) {
-        receipt.message = "MERCI ET À BIENTOT";
-      }
-    }
+function processReceiptWithRegex(text: string): Receipt | null {
+  // Nettoyage du texte pour améliorer l'extraction
+  const cleanText = text
+    .replace(/\s+/g, ' ') // Remplace les espaces multiples par un seul
+    .replace(/\|/g, ' ')  // Remplace les pipes par des espaces
+    .trim();
 
-    return receipt;
+  console.log("Texte nettoyé :", cleanText);
+
+  // Reconnaissance flexible du nom du magasin
+  if (
+    !/MADUKA?/i.test(cleanText) &&
+    !/AFRICA SHOP/i.test(cleanText)
+  ) {
+    console.log("Attention : ce document ne ressemble pas à une facture Maduka !");
+    // On continue quand même pour tenter d'extraire les infos
   }
+
+  const receipt: Receipt = {
+    produits: [],
+    total_TTC: 0,
+  };
+
+  // Nom commerçant : MADUKA, MADUK A, MADUK, AFRICA SHOP
+  const nameMatch = cleanText.match(/(MADUKA?|AFRICA SHOP)/i);
+  receipt.nom_commercant = nameMatch ? nameMatch[0].replace(/\s+$/, "") : "MADUKA SP AFRICA SHOP";
+
+  // Adresse - recherche flexible pour "PLACES DE CUESHES" ou similaire
+  const addressMatch = cleanText.match(/PLACES?\s+DE\s+[A-Z\s]+\d+/i) || 
+                      cleanText.match(/[A-Z\s]+\d+(?=\s+\d{4})/i);
+  receipt.adresse = addressMatch ? addressMatch[0].trim() : "";
+
+  // Code postal et ville - recherche plus flexible
+  const postalCityMatch = cleanText.match(/(\d{4})\s+([A-ZÉÈÀÂÎÔÛÇ\-\s]+)(?=\s*\+)/i) ||
+                         cleanText.match(/(\d{4})\s+([A-ZÉÈÀÂÎÔÛÇ\-\s]+)/i);
+  if (postalCityMatch) {
+    receipt.code_postal = postalCityMatch[1];
+    receipt.ville = postalCityMatch[2].trim();
+  }
+
+  // Téléphone - plus flexible pour gérer les espaces
+  const phoneMatch = cleanText.match(/\+(\d{2})\s*(\d{3})\s*(\d{2})\s*(\d{2})\s*(\d{2})/);
+  receipt.telephone = phoneMatch
+    ? `+${phoneMatch[1]} ${phoneMatch[2]} ${phoneMatch[3]} ${phoneMatch[4]} ${phoneMatch[5]}`
+    : "";
+
+  // Date et heure - gestion plus flexible
+  const dateTimeMatch = cleanText.match(/(\d{2}\/\d{2}\/\d{4})\s+([A-Z]{3})\s+(\d{2}:\s?\d{2})/i);
+  if (dateTimeMatch) {
+    receipt.date = dateTimeMatch[1];
+    receipt.jour = dateTimeMatch[2];
+    receipt.heure = dateTimeMatch[3].replace(/\s/g, ''); // Supprime les espaces dans l'heure
+  } else {
+    // fallback date seule
+    const dateMatch = cleanText.match(/(\d{2}\/\d{2}\/\d{4})/);
+    receipt.date = dateMatch ? dateMatch[1] : "";
+    // fallback heure seule
+    const timeMatch = cleanText.match(/(\d{2}:\s?\d{2})/);
+    receipt.heure = timeMatch ? timeMatch[1].replace(/\s/g, '') : "";
+  }
+
+  // TVA - recherche plus flexible
+  const tvaMatch = cleanText.match(/TVA:?\s*BE\s*([\d\.\s]+)/i);
+  receipt.numero_TVA = tvaMatch ? `BE${tvaMatch[1].replace(/\s+/g, "")}` : "";
+
+  // Extraction des produits - approche plus robuste
+  const lines = cleanText.split(/\s+(?=[A-Z]{4,})|(?<=\d{2})\s+(?=[A-Z]{4,})/);
+  
+  console.log("Lignes divisées :", lines);
+
+  // Recherche de patterns produit + prix dans le texte
+  const productPatterns = [
+    // Pattern principal: PRODUIT [symbole]prix
+    /([A-ZÉÈÀÂÎÔÛÇ\s\-]{3,}?)\s*[£€t]\s*(\d+[\.,]\d{2})/gi,
+    // Pattern alternatif: cherche les mots clés de produits suivis d'un prix
+    /(POISSON|VIANDE|GRAINES|TUBERCULES|NON ALCOOL|BOISSON)\s*[£€t]\s*(\d+[\.,]\d{2})/gi
+  ];
+
+// Pattern unique et générique pour tous les produits
+  // Utilisation du pattern principal
+  let match;
+  const productRegex = /([A-ZÉÈÀÂÎÔÛÇ\s\-]{3,}?)\s*[£€t]\s*(\d+[\.,]\d{2})/gi;
+  
+  while ((match = productRegex.exec(cleanText)) !== null) {
+    const libelle = match[1].trim();
+    const prix = parseFloat(match[2].replace(",", "."));
+    
+    // Filtrer les faux positifs (éviter TOTAL, CB1, etc.)
+    if (!libelle.match(/^(TOTAL|CB\d*|EMPLOYE?|TVA)$/i) && prix > 0) {
+      receipt.produits.push({
+        libelle: libelle || "Produit",
+        quantite: 1,
+        prix_unitaire: prix,
+      });
+      console.log(`Produit trouvé: ${libelle} - ${prix}€`);
+    }
+  }
+
+  // Extraction du total - patterns multiples pour plus de robustesse
+  const totalPatterns = [
+    /TOTAL\s*[£€t]\s*(\d+[\.,]\d{2})/i,
+    /TOTAL\s+[£€t](\d+[\.,]\d{2})/i,
+    /TOTAL[£€t]\s*(\d+[\.,]\d{2})/i
+  ];
+
+  for (const pattern of totalPatterns) {
+    const totalMatch = cleanText.match(pattern);
+    if (totalMatch) {
+      receipt.total_TTC = parseFloat(totalMatch[1].replace(",", "."));
+      console.log("Total TTC extrait :", receipt.total_TTC);
+      break;
+    }
+  }
+
+  // Si pas de total trouvé, calculer à partir des produits
+  if (receipt.total_TTC === 0 && receipt.produits.length > 0) {
+    receipt.total_TTC = receipt.produits.reduce((sum, prod) => sum + prod.prix_unitaire, 0);
+    console.log("Total calculé à partir des produits :", receipt.total_TTC);
+  }
+
+  // Méthode de paiement
+  const paymentMatch = cleanText.match(/CB\d*\s*[£€t]\s*(\d+[\.,]\d{2})/i);
+  if (paymentMatch) {
+    receipt.methode_paiement = "CB";
+  }
+
+  // Employé - pattern plus flexible
+  const employeeMatch = cleanText.match(/EMP?H?LOYE?\s+(\d+)/i);
+  if (employeeMatch) {
+    receipt.employe = employeeMatch[1];
+  }
+
+  // Message de fin
+  if (cleanText.toUpperCase().includes("MERCI ET A BIENTOT") || 
+      cleanText.toUpperCase().includes("MERCI ET À BIENTOT")) {
+    receipt.message = "MERCI ET À BIENTOT";
+  }
+
+  // Validation finale
+  console.log("Reçu extrait :", receipt);
+  
+  // Retourner null seulement si vraiment aucune donnée utile n'est extraite
+  if (!receipt.nom_commercant && receipt.produits.length === 0 && receipt.total_TTC === 0) {
+    console.log("Aucune donnée utile extraite");
+    return null;
+  }
+
+  return receipt;
+}
+
+
 
   const resetForm = () => {
     setImage(null);
@@ -375,6 +567,7 @@ export default function InvoiceScanner() {
         magasin_id: stores?.[0]?.id,
         adresse: result.adresse,
       };
+      console.log("Données de la facture :", data);
 
       if (data.montant < 1) {
         toast.error("Le montant doit être supérieur ou égal à 1€.", {
@@ -483,7 +676,7 @@ export default function InvoiceScanner() {
                 <span className="text-xs sm:text-sm text-gray-500">
                   Formats supportés: PNG, JPG, JPEG, PDF
                 </span>
-                <div className="mt-2 sm:mt-4 flex flex-col sm:flex-row gap-2 sm:gap-3 w-full max-w-xs mx-auto">
+                <div className="mt-2 sm:mt-4 flex flex-col sm:flex-row gap-1 sm:gap-3 w-full max-w-xs mx-auto content-center items-center"> 
                   <Button
                     variant="outline"
                     onClick={(e) => {
@@ -496,7 +689,7 @@ export default function InvoiceScanner() {
                     <Upload className="w-3 h-3 sm:w-4 sm:h-4" />
                     Importer un fichier
                   </Button>
-                  <Button
+                  {/* <Button
                     variant="secondary"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -507,7 +700,7 @@ export default function InvoiceScanner() {
                   >
                     <Scan className="w-3 h-3 sm:w-4 sm:h-4" />
                     Prendre une photo
-                  </Button>
+                  </Button> */}
                 </div>
               </div>
             )}
@@ -613,12 +806,12 @@ export default function InvoiceScanner() {
                 </div>
               </div>
 
-              <Button
+              {/* <Button
                 onClick={() => result && postInvoice()}
                 className="w-full py-4 sm:py-6 text-sm sm:text-lg font-medium bg-green-600 hover:bg-green-700"
               >
                 Valider et obtenir mes points
-              </Button>
+              </Button> */}
             </div>
           )}
 

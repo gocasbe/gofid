@@ -81,9 +81,10 @@ export default function RegisterPage() {
       });
 
       // Rediriger vers la page de vérification d'email
-      setTimeout(() => {
-        router.push('/verify-email?email=' + encodeURIComponent(values.email));
-      }, 2000);
+      router.push('/login');
+      // setTimeout(() => {
+      //   router.push('/verify-email?email=' + encodeURIComponent(values.email));
+      // }, 2000);
 
     } catch (error: any) {
       toast.error("Erreur lors de l'inscription!", {
