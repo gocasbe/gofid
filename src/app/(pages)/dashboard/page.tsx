@@ -600,7 +600,7 @@ if (!user) {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-            <div className="flex flex-col items-center w-full md:w-auto">
+            {/* <div className="flex flex-col items-center w-full md:w-auto">
               <div className="flex justify-center w-full">
                 <QRDisplay userId={String(user.id)} />
               </div>
@@ -610,7 +610,7 @@ if (!user) {
               >
                 <Star className="h-3 w-3" /> Niveau {userLevel.level}
               </Badge>
-            </div>
+            </div> */}
             {/* <div className="relative">
               <Button
                 variant="outline"

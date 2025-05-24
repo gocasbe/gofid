@@ -81,7 +81,7 @@ import { Loader2 } from 'lucide-react';
             </div>
             <div className="hidden md:flex space-x-4">
               <div onClick={() => handleNavigation('/login')} className="text-white hover:text-blue-400 transition px-4 py-2 cursor-pointer">Se connecter</div>
-              <div onClick={() => handleNavigation('/register')} className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2 transition-all shadow-lg hover:shadow-blue-500/20 cursor-pointer">Commencer</div>
+              <div onClick={() => handleNavigation('/register')} className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2 transition-all shadow-lg hover:shadow-blue-500/20 cursor-pointer">S'inscrire</div>
             </div>
           </nav>
           {mobileMenuOpen && (
@@ -94,7 +94,7 @@ import { Loader2 } from 'lucide-react';
                 <a href="#contact" className="hover:text-blue-400 transition py-2" onClick={() => setMobileMenuOpen(false)}>Contact</a> */}
                 <div className="flex flex-col space-y-2 pt-4 border-t border-gray-700">
                   <div onClick={() => handleNavigation('/login')} className="relative py-2 text-[18px] font-extrabold uppercase text-[#e1e1e1] transition-colors duration-400 cursor-pointer">Se connecter</div>
-                  <div onClick={() => handleNavigation('/register')} className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2 text-center transition-all shadow-lg cursor-pointer">Essai gratuit</div>
+                  <div onClick={() => handleNavigation('/register')} className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2 text-center transition-all shadow-lg cursor-pointer">S'inscrire</div>
                 </div>
               </div>
             </div>
@@ -116,10 +116,10 @@ import { Loader2 } from 'lucide-react';
                 </h1>
                 <p className="text-xl text-gray-300 mb-8 max-w-xl">
                   GoFid transforme chaque achat en expérience engageante avec une plateforme de fidélisation moderne, personnalisée et efficace.
-                </p>
+                </p>  
                 <div className="flex flex-col sm:flex-row justify-center md:justify-start gap-4">
                   <div onClick={() => handleNavigation('/register')} className="w-full sm:w-1/3 justify-center px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 cursor-pointer flex items-center">
-                    <span>Commencer</span>
+                    <span>S'inscrire</span>
                     <ArrowRightIcon className="ml-2 w-5 h-5" />
                     </div>
                   {/* <a href="#demo" className="px-8 py-4 border border-gray-600 hover:border-blue-400 hover:bg-gray-800/50 rounded-full text-lg font-medium transition flex items-center justify-center">
@@ -395,7 +395,7 @@ import { Loader2 } from 'lucide-react';
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <div onClick={() => handleNavigation('/register')} className="px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 cursor-pointer">
-                Commencer 
+                S'inscrire 
               </div>
               {/* <div onClick={() => handleNavigation('/contact')} className="px-8 py-4 bg-gray-800 hover:bg-gray-700 rounded-full text-lg font-medium transition cursor-pointer">
                 Contacter un expert

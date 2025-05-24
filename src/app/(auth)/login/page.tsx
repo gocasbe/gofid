@@ -95,11 +95,11 @@ export default function LoginPage() {
       if (response.status === 200) {
         // Si la connexion est réussie, on récupère le token
         const token = response.data.token;
-        localStorage.setItem("userId", response.data.id)
-        console.log("Token de connexion :", token);
+        localStorage.setItem("userId", response.data.user.id)
+        console.log("Token de connexion :", response.data);
         // Stocker le token dans le localStorage ou sessionStorage
         localStorage.setItem("authToken", token);
-        localStorage.setItem("userId", response.data.id);
+        localStorage.setItem("userId", response.data.user.id);
 
         // Afficher un message de succès
         toast.success("Connexion réussie!", {
@@ -110,13 +110,16 @@ export default function LoginPage() {
           style: { backgroundColor: "green", color: "white" },
         });
         // rediriger le user en fonction de son role
-        // if (response.data.role === "ADMIN") {
-        //   router.push("/admin/dashboard");
-        // } else {
-        //   router.push("/dashboard");
-        // }
+        if (response.data.user.type_utilisateur === "ADMIN") {
+          router.push("/admin/dashboard");
+        } else {
+          router.push("/dashboard");
+        }
+
+        //  push vers client or admin dashboard
+        // if(response.data.type_utilisateur === "CLIENT")
         
-         router.push("/dashboard"); // Redirection vers la page du tableau de bord
+        //  router.push("/admin/dashboard"); // Redirection vers la page du tableau de bord
             } else {
         toast.error("Erreur de connexion!", {
           description: response.data.message || "Une erreur est survenue.",

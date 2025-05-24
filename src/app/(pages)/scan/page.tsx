@@ -395,7 +395,8 @@ function processReceiptWithRegex(text: string): Receipt | null {
   }
 
   // TVA - recherche plus flexible
-  const tvaMatch = cleanText.match(/TVA:?\s*BE\s*([\d\.\s]+)/i);
+  const tvaMatch = cleanText.match(/TVA:?\s*BE\s*([\d\.\s]+)/i)||cleanText.match(/TVA;?\s*BE\s*([\d\.\s]+)/i);
+  
   receipt.numero_TVA = tvaMatch ? `BE${tvaMatch[1].replace(/\s+/g, "")}` : "";
 
   // Extraction des produits - approche plus robuste
