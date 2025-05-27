@@ -50,8 +50,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useTransactionHistory, useUserById } from "@/services/user.api";
 import QRScanner2 from "@/components/client/QRScanner";
 import Loader from "@/components/loader/loader";
-// Importer la librairie jsqr pour décoder le QR code
-import jsQR from "jsqr";
 import {
   Dialog,
   DialogContent,
@@ -119,6 +117,7 @@ interface QRScannerProps {
 
 
 // Composant Scanner QR réel
+/*
 function QRScanner({ isOpen, onClose, onScanSuccess }: QRScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -230,7 +229,7 @@ function QRScanner({ isOpen, onClose, onScanSuccess }: QRScannerProps) {
                 ref={canvasRef}
                 style={{ display: "none" }}
               />
-              {/* Overlay de scan */}
+              {/* Overlay de scan 
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div className="border-2 border-white border-dashed w-48 h-48 rounded-lg flex items-center justify-center">
                   <div className="text-white text-center">
@@ -261,8 +260,7 @@ function QRScanner({ isOpen, onClose, onScanSuccess }: QRScannerProps) {
       </DialogContent>
     </Dialog>
   );
-}
-
+*/
 // Composant formulaire d'ajout de points
 function AddPointsDialog({
   isOpen,
@@ -997,12 +995,15 @@ export default function DashboardPage() {
                       <Scan className="h-8 w-8 text-white" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold text-gray-900">Scanner un QR Code</h2>
+                      <h2 className="text-xl font-bold text-gray-900">Attribuer des points</h2>
                       <p className="text-gray-600">Ajoutez des points aux clients en scannant leur QR code</p>
                     </div>
                   </div>
                   <Button
-                    onClick={() => setShowQRScanner(true)}
+                    onClick={() => {
+                      router.push('/admin/add-points');
+                      //setShowQRScanner(true);
+                    }}
                     size="lg"
                     className="bg-blue-500 hover:bg-blue-600 text-white px-8 py-3 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
                   >
@@ -1311,7 +1312,7 @@ export default function DashboardPage() {
         onClose={() => setShowQRScanner(false)}
         onScanSuccess={handleQRScanSuccess}
       /> */}
-
+ <p>Valeur scannée : {scannedQRData || "Aucune donnée scannée"}</p>
       <AddPointsDialog
         isOpen={showAddPointsDialog}
         onClose={() => {
@@ -1321,6 +1322,7 @@ export default function DashboardPage() {
         qrData={scannedQRData}
         onSubmit={handleAddPoints}
       />
+      
     </main>
   );
 }

@@ -16,7 +16,9 @@ import {
   Badge,
   UserCog,
   Store,
-  Loader2
+  Loader2,
+  MessageCircle,
+Gift
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -29,9 +31,10 @@ import { formatDistanceWithOptions } from 'date-fns/fp';
 // Définition des éléments de navigation
 const navItems = [
   { name: "Tableau de bord", href: "/dashboard", icon: Home },
-  { name: "Scanner votre facture", href: "/scan", icon: Scan },
+  { name: "Scanner", href: "/scan", icon: Scan },
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Profil", href: "/profile", icon: User },
+  { name: "Contacter Admin", href: "/contact", icon: MessageCircle },
 ];
 
 const navItemsMobile = [
@@ -40,6 +43,7 @@ const navItemsMobile = [
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Profil", href: "/profile", icon: User },
   { name: "Paramètres", href: "/parametres", icon: Settings },
+  { name: "Contacter Admin", href: "/contact", icon: MessageCircle },
 ];
 const navItemsMobileAdmin = [
   { name: "Tableau de bord", href: "/admin/dashboard", icon: Home },
@@ -48,11 +52,13 @@ const navItemsMobileAdmin = [
   { name: "Fidélité", href: "/admin/fidelite", icon: Badge },
   { name: "Clients", href: "/admin/users", icon: UserCog },
   { name: "Magasins", href: "/admin/store", icon: Store },
+  { name: "Add points", href: "/admin/add-points", icon: User },
 ];
 
 const adminItems = [
   { name: "Tableau de bord", href:
      "/admin/dashboard", icon: Home },
+     { name: "Add points", href: "/admin/add-points", icon: Gift },
   { name: "Transactions", href: "/transactions", icon: History },
   // { name:"scanner une facture",href:'/scan', icon:Scan},
   
@@ -651,65 +657,35 @@ export function ClientSidebar() {
         transition={{ type: "spring", damping: 20, stiffness: 300 }}
       >
         <div className="grid grid-cols-4 h-full">
-          {!isAdmin && navItems.map((item) => {
-            const isActive = pathname === item.href;
-            
-            return (
-              <motion.div
-                key={item.name}
-                onClick={() => handleNavigation(item.href)}
-                className={cn(
-                  "flex flex-col items-center justify-center text-xs text-center px-1 cursor-pointer",
-                  isActive
-                    ? "text-[#1E93D1] font-medium"
-                    : "text-gray-500"
-                )}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="bottomNavIndicator"
-                    className="absolute top-0 h-0.5 w-12 bg-[#1E93D1] rounded-b-full"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                  />
-                )}
-                <item.icon className="h-5 w-5 mb-1" />
-                <span className="text-center w-full">{item.name}</span>
-              </motion.div>
-            );
+          {!isAdmin && navItems.slice(0, 4).map((item) => {
+        const isActive = pathname === item.href;
+        
+        return (
+          <motion.div
+            key={item.name}
+            onClick={() => handleNavigation(item.href)}
+            className={cn(
+          "flex flex-col items-center justify-center text-xs text-center px-1 cursor-pointer",
+          isActive
+            ? "text-[#1E93D1] font-medium"
+            : "text-gray-500"
+            )}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+          >
+            {isActive && (
+          <motion.div
+            layoutId="bottomNavIndicator"
+            className="absolute top-0 h-0.5 w-12 bg-[#1E93D1] rounded-b-full"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          />
+            )}
+            <item.icon className="h-5 w-5 mb-1" />
+            <span className="text-center w-full">{item.name}</span>
+          </motion.div>
+        );
           })}
-            {/* {isAdmin && navItemsAdmin.map((item) => {
-            const isActive = pathname === item.href;
-            
-            return (
-              <motion.div
-                key={item.name}
-                onClick={() => handleNavigation(item.href)}
-                className={cn(
-                  "flex flex-col items-center justify-center text-xs text-center px-1 cursor-pointer",
-                  isActive
-                    ? "text-[#1E93D1] font-medium"
-                    : "text-gray-500"
-                )}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="bottomNavIndicator"
-                    className="absolute top-0 h-0.5 w-12 bg-[#1E93D1] rounded-b-full"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                  />
-                )}
-                <item.icon className="h-5 w-5 mb-1" />
-                <span className="text-center w-full">{item.name}</span>
-              </motion.div>
-            );
-          })} */}
-          
         </div>
       </motion.nav>
 

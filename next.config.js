@@ -30,6 +30,13 @@ const nextConfig = {
 
     return config;
   },
+  // Add experimental features to handle build issues
+  experimental: {
+    // This helps with SSR/SSG issues
+    serverActions: true,
+    // Improved error handling during build
+    serverComponentsExternalPackages: ['mysql2']
+  }
 };
 
 // module.exports = nextConfig;

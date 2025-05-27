@@ -18,7 +18,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 
 // Schéma de validation avec Zod ================
@@ -29,34 +29,17 @@ const loginSchema = z.object({
     .min(8, "Le mot de passe doit contenir au moins 8 caractères"),
 });
 
-
-
-
 // Fonction de connexion
 export default function LoginPage() {
-  
-  // variables ==============================================
   const router = useRouter();
-  // const onSubmit = async (values: z.infer<typeof loginSchema>) => {
-  //   try {
-  //     console.log(values);
-  //     // Simulate an async login operation
-  //     await new Promise((resolve) => setTimeout(resolve, 2000));
-  //     toast.success("Connexion réussie !");
-  //     router.push("/dashboard");
-  //   } catch {
-  //     toast.error("Une erreur s'est produite lors de la connexion.");
-  //   }
-  // };
-  const {
-    formState: { errors },
-  } = useForm();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-
-  // Fonctions ========================================================
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -65,22 +48,11 @@ export default function LoginPage() {
     },
   });
 
-  // onsubmit
   const onSubmit = async (values: z.infer<typeof loginSchema>) => {
-    await onSubmitLogin(values); // Utilisez la fonction onSubmitLogin définie ci-dessus
-  };
-
-  // Fonction de soumission du formulaire
-  const onSubmitLogin = async (values: {
-    email: string;
-    mot_de_passe: string;
-  }) => {
-    console.log(values); // Affiche les valeurs du formulaire pour le debug
-    setLoading(true); // Afficher le loader
-
+    if (!mounted) return;
+    
+    setLoading(true);
     try {
-      const token = localStorage.getItem("authToken");
-     
       const response = await axios.post(
         `${process.env.BACKEND_URL}/api/auth/login`,
         values,
@@ -91,17 +63,12 @@ export default function LoginPage() {
         }
       );
 
-      // Vérifier la réponse de l'API
       if (response.status === 200) {
-        // Si la connexion est réussie, on récupère le token
-        const token = response.data.token;
-        localStorage.setItem("userId", response.data.user.id)
-        console.log("Token de connexion :", response.data);
-        // Stocker le token dans le localStorage ou sessionStorage
-        localStorage.setItem("authToken", token);
-        localStorage.setItem("userId", response.data.user.id);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem("authToken", response.data.token);
+          localStorage.setItem("userId", response.data.user.id);
+        }
 
-        // Afficher un message de succès
         toast.success("Connexion réussie!", {
           description: "Vous êtes connecté avec succès.",
           duration: 3000,
@@ -109,44 +76,31 @@ export default function LoginPage() {
           icon: "✅",
           style: { backgroundColor: "green", color: "white" },
         });
-        // rediriger le user en fonction de son role
+
         if (response.data.user.type_utilisateur === "ADMIN") {
           router.push("/admin/dashboard");
         } else {
           router.push("/dashboard");
         }
-
-        //  push vers client or admin dashboard
-        // if(response.data.type_utilisateur === "CLIENT")
-        
-        //  router.push("/admin/dashboard"); // Redirection vers la page du tableau de bord
-            } else {
-        toast.error("Erreur de connexion!", {
-          description: response.data.message || "Une erreur est survenue.",
-          duration: 3000,
-          position: "top-right",
-          icon: "❌",
-          style: { backgroundColor: "red", color: "white" },
-        });
-            }
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          } catch (error: any) {
-            console.error("Erreur lors de la connexion :", error);
-            toast.error("Erreur de connexion!", {
-        description:
-          error.response?.data?.message || "Une erreur interne est survenue.",
+      }
+    } catch (error: any) {
+      console.error("Erreur lors de la connexion :", error);
+      toast.error("Erreur de connexion!", {
+        description: error.response?.data?.message || "Une erreur interne est survenue.",
         duration: 3000,
         position: "top-right",
         icon: "❌",
         style: { backgroundColor: "red", color: "white" },
-            });
+      });
     } finally {
-      setLoading(false); // Masquer le loader après l'opération
+      setLoading(false);
     }
   };
 
+  if (!mounted) {
+    return null;
+  }
 
-  // Affichage ==========================================================
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 to-gray-800 text-white flex items-center justify-center px-6">
       <div className="w-full max-w-md bg-gray-800 p-8 rounded-xl shadow-lg">
@@ -175,7 +129,7 @@ export default function LoginPage() {
             />
             <FormField
               control={form.control}
-              name="mot_de_passe" 
+              name="mot_de_passe"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Mot de passe</FormLabel>
@@ -198,7 +152,6 @@ export default function LoginPage() {
                         ) : (
                           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-gray-400">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                           </svg>
                         )}
                       </button>
@@ -210,35 +163,27 @@ export default function LoginPage() {
             />
             <Button
               type="submit"
-              variant="default"
-              disabled={!form.formState.isValid}
-              className={`w-full bg-blue-600 hover:bg-blue-700 text-lg font-medium rounded-full transition flex items-center justify-center ${
-                form.formState.isSubmitting
-                  ? "opacity-50 cursor-not-allowed"
-                  : ""
-              }`}
+              className="w-full bg-blue-600 hover:bg-blue-700"
+              disabled={loading}
             >
-              {form.formState.isSubmitting ? (
-                <Loader2 className="animate-spin" />
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Connexion en cours...
+                </>
               ) : (
-                <>Se connecter</>
+                "Se connecter"
               )}
             </Button>
           </form>
         </Form>
         <div className="mt-6 text-center">
           <Link
-            href="/forgot-mot_de_passe"
-            className="text-sm text-gray-400 hover:text-blue-400"
+            href="/register"
+            className="text-blue-400 hover:text-blue-300 transition-colors"
           >
-            Mot de passe oublié ?
+            Pas encore de compte ? Inscrivez-vous
           </Link>
-          <p className="text-sm text-gray-400 mt-4">
-            Pas encore de compte ?{" "}
-            <Link href="/register" className="text-blue-400 hover:underline">
-              S'inscrire
-            </Link>
-          </p>
         </div>
       </div>
     </div>

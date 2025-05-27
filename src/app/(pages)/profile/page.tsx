@@ -15,7 +15,15 @@ import Loader from '@/components/loader/loader';
 import { API_URL, axiosConfig } from '@/lib/axios-config';
 
 
-
+interface QRCodeResponse {
+  data: {
+    userId: number;
+    hash: string;
+    nom: string;
+    email?: string;
+    timestamp: string;
+  }
+}
 
 
 
@@ -25,7 +33,7 @@ export default function ClientProfilePage() {
   const [profilePreview, setProfilePreview] = useState<string>('');
   const [profileFile, setProfileFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [qrCodeData, setQRCodeData] = useState<any>(null);
+  const [qrCodeData, setQRCodeData] = useState<QRCodeResponse | null>(null);
   const [qrError, setError] = useState<string | null>(null);
   
 
@@ -35,7 +43,6 @@ export default function ClientProfilePage() {
   useEffect(() => {
     const fetchUserAndQRCode = async () => {
       try {
-        
         // Récupération des données utilisateur
         const userResponse = await axios.get(`${API_URL}/api/auth/me`, axiosConfig());
 
@@ -50,12 +57,16 @@ export default function ClientProfilePage() {
 
           if (qrResponse.data?.data) {
             const qrData = {
-              userId: qrResponse.data.data.userId,
-              hash: qrResponse.data.data.hash,
-              timestamp: qrResponse.data.data.timestamp
+              data: {
+                userId: qrResponse.data.data.userId,
+                hash: qrResponse.data.data.hash,
+                nom: qrResponse.data.data.nom,
+                email: qrResponse.data.data.email || '', // Assurez-vous que l'email est toujours une chaîne
+                timestamp: qrResponse.data.data.timestamp
+              }
             };
-            setQRCodeData(qrData.hash);
-            console.log("qrData.hash",qrData.hash);
+            setQRCodeData(qrData);
+            console.log("qrData.hash", qrData);
           }
         }
       } catch (err) {
@@ -67,9 +78,38 @@ export default function ClientProfilePage() {
       }
     };
 
+    // Initial fetch
     fetchUserAndQRCode();
-  }, []);
 
+    // Set up interval to fetch new QR code every 5 minutes
+    const interval = setInterval(() => {
+      if (data?.id) {
+        axios.get(`${API_URL}/api/points/qrcode/${data.id}`, axiosConfig())
+          .then(qrResponse => {
+            if (qrResponse.data?.data) {
+              const qrData = {
+                data: {
+                  userId: qrResponse.data.data.userId,
+                  hash: qrResponse.data.data.hash,
+                  nom: qrResponse.data.data.nom,
+                  email: qrResponse.data.data.email,
+                  timestamp: qrResponse.data.data.timestamp
+                }
+              };
+              setQRCodeData(qrData);
+            }
+          })
+          .catch(err => {
+            console.error('Erreur lors du rafraîchissement du QR code:', err);
+          });
+      }
+    }, 5 * 60 * 1000); // 5 minutes in milliseconds
+
+    // Cleanup interval on component unmount
+    return () => clearInterval(interval);
+  }, [data?.id]);
+
+  
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { mutate: updateUserInfo, isPending, isSuccess } = useUpdateUserInfo();
 
@@ -172,35 +212,35 @@ export default function ClientProfilePage() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
 
           {/* Couverture avec dégradé */}
-          <div className="h-40 w-full bg-gradient-to-r from-blue-600 to-purple-500 relative">
+          <div className="h-40 w-full bg-gradient-to-r from-blue-100 to-[#2b6cb0] relative">
             {/* Photo de profil centrée */}
             <div className="absolute -bottom-16 left-1/2 transform -translate-x-1/2">
-              <div className="relative group">
-                <Image
-                  src={profilePreview || '/images/default-profile.png'}
-                  width={128}
-                  height={128}
-                  className="rounded-full border-4 border-white shadow-lg object-cover"
-                  alt="Photo de profil"
+              <div className="relative group w-32 h-32 rounded-full">
+              <Image
+                src={profilePreview || '/images/default-profile.png'}
+                width={128}
+                height={128}
+                className="rounded-full border-4 border-white shadow-lg object-cover w-32 h-32"
+                alt="Photo de profil"
+              />
+              {editMode && (
+                <Button
+                variant="secondary"
+                size="icon"
+                className="absolute bottom-0 right-0 rounded-full w-10 h-10"
+                onClick={() => profileInputRef.current?.click()}
+                >
+                <CameraIcon className="h-5 w-5" />
+                <input
+                  type="file"
+                  name="profilePhoto"
+                  ref={profileInputRef}
+                  className="hidden"
+                  onChange={handleChange}
+                  accept="image/*"
                 />
-                {editMode && (
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    className="absolute bottom-0 right-0 rounded-full w-10 h-10"
-                    onClick={() => profileInputRef.current?.click()}
-                  >
-                    <CameraIcon className="h-5 w-5" />
-                    <input
-                      type="file"
-                      name="profilePhoto"
-                      ref={profileInputRef}
-                      className="hidden"
-                      onChange={handleChange}
-                      accept="image/*"
-                    />
-                  </Button>
-                )}
+                </Button>
+              )}
               </div>
             </div>
           </div>
@@ -239,7 +279,7 @@ export default function ClientProfilePage() {
                   {data.telephone && <span>{data.telephone}</span>}
                 </div>
                 <div className="flex justify-center w-full mt-4">
-                 {data.type_utilisateur === "CLIENT" && <QRDisplay userId={qrCodeData} />}
+                {data.type_utilisateur === "CLIENT" && <QRDisplay userId={JSON.stringify(qrCodeData)} />}
                 </div>
               </div>
             )}
@@ -251,7 +291,7 @@ export default function ClientProfilePage() {
                   {data.telephone && <span>{data.telephone}</span>}
                 </div>
                 <div className="flex justify-center w-full mt-4">
-                  {data.type_utilisateur === "CLIENT" && <QRDisplay userId={qrCodeData} />}
+                  {data.type_utilisateur === "CLIENT" && <QRDisplay userId={JSON.stringify(qrCodeData)} />}
                 </div>
               </div>
             )}
