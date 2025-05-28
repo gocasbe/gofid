@@ -37,11 +37,12 @@ const config: Config = {
     
     
       colors: {
+        mainColor: "#2093d1",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
           // DEFAULT: 'hsl(var(--primary))',
-          DEFAULT: "#131b2b",
+          DEFAULT: "#2093d1",
           foreground: "hsl(var(--primary-foreground))",
         },
         secondary: {

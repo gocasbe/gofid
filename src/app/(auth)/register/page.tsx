@@ -27,6 +27,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { mainColor } from "@/utils/colors";
 const url = process.env.BACKEND_URL;
 
 console.log("URL:", url);
@@ -269,7 +270,7 @@ export default function RegisterPage() {
               type="submit"
               variant="default"
               disabled={!form.formState.isValid}
-              className={`w-full bg-blue-600 hover:bg-blue-700 text-lg font-medium rounded-full transition flex items-center justify-center ${
+              className={`w-full bg-[${mainColor}] hover:bg-blue-700 text-lg font-medium rounded-full transition flex items-center justify-center ${
                 form.formState.isSubmitting
                   ? "opacity-50 cursor-not-allowed"
                   : ""
@@ -285,7 +286,7 @@ export default function RegisterPage() {
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-400">
             Déjà un compte ?{" "}
-            <Link href="/login" className="text-blue-400 hover:underline">
+            <Link href="/login" className={`text-[${mainColor}] hover:underline`}>
               Se connecter
             </Link>
           </p>

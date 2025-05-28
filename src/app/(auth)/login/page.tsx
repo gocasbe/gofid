@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import axios from "axios";
+import { mainColor } from "@/utils/colors";
 
 // Schéma de validation avec Zod ================
 const loginSchema = z.object({
@@ -163,7 +164,7 @@ export default function LoginPage() {
             />
             <Button
               type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700"
+              className={`w-full bg-[${mainColor}] hover:bg-blue-700`}
               disabled={loading}
             >
               {loading ? (
@@ -180,9 +181,9 @@ export default function LoginPage() {
         <div className="mt-6 text-center">
           <Link
             href="/register"
-            className="text-blue-400 hover:text-blue-300 transition-colors"
+            className="text-gray-400 text-sm transition-colors"
           >
-            Pas encore de compte ? Inscrivez-vous
+            Pas encore de compte ? <span className={`text-[${mainColor}] hover:underline transition-colors`}>S'inscrire</span>
           </Link>
         </div>
       </div>
