@@ -18,8 +18,16 @@ import {
   Store,
   Loader2,
   MessageCircle,
-Gift
+Gift,
+RemoveFormatting,
+// reward icon
+LucideRemoveFormatting
+
 } from "lucide-react";
+
+// import reward icons
+import { Award } from "lucide-react";
+
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -59,6 +67,8 @@ const adminItems = [
   { name: "Tableau de bord", href:
      "/admin/dashboard", icon: Home },
      { name: "Add points", href: "/admin/add-points", icon: Gift },
+     { name: "Remove points", href: "/admin/remove-points", icon: Award },
+     
   { name: "Transactions", href: "/transactions", icon: History },
   // { name:"scanner une facture",href:'/scan', icon:Scan},
   
