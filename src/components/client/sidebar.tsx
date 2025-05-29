@@ -387,6 +387,29 @@ export function ClientSidebar() {
 
         {/* Pied de la sidebar */}
         <div className="p-4 border-t">
+       
+          {/* parametres */}
+          <motion.div
+            onClick={() => handleNavigation("/parametres")}
+            className={cn(
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 cursor-pointer",
+              isDesktopSidebarExpanded ? "justify-start" : "justify-center"
+            )}
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+          >
+            <Settings className="h-5 w-5" />
+            <motion.span
+              variants={textVariants}
+              initial="visible"
+              animate={isDesktopSidebarExpanded ? "visible" : "hidden"}
+              className="whitespace-nowrap"
+            >
+              Paramètres
+            </motion.span>
+          </motion.div>
+          <div className="p-1 border-t"></div>
+          {/* deconnexion */}
           <motion.div
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
@@ -395,10 +418,10 @@ export function ClientSidebar() {
               onClick={() => {
                 setLoading(true);
                 logout();
-                toast.success("Déconnexion réussie!", {
-                  description: "Vous avez été déconnecté.",
-                  className: "bg-green-500 text-white",
-                });
+                // toast.success("Déconnexion réussie!", {
+                //   description: "Vous avez été déconnecté.",
+                //   className: "bg-green-500 text-white",
+                // });
                 setTimeout(() => setLoading(false), 500);
               }}
               variant="secondary"
@@ -422,27 +445,9 @@ export function ClientSidebar() {
             </Button>
           </motion.div>
 
-          <div className="p-1 border-t"></div>
-          
-          <motion.div
-            onClick={() => handleNavigation("/parametres")}
-            className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 cursor-pointer",
-              isDesktopSidebarExpanded ? "justify-start" : "justify-center"
-            )}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-          >
-            <Settings className="h-5 w-5" />
-            <motion.span
-              variants={textVariants}
-              initial="visible"
-              animate={isDesktopSidebarExpanded ? "visible" : "hidden"}
-              className="whitespace-nowrap"
-            >
-              Paramètres
-            </motion.span>
-          </motion.div>
+         
+
+
         </div>
       </motion.aside>
 
@@ -606,6 +611,24 @@ export function ClientSidebar() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
               >
+              
+
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
+                    <User className="h-5 w-5 text-gray-700" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-sm">Utilisateur</p>
+                    {isPending && <p className="text-xs text-gray-500">Chargement...</p>}
+                    {isError && <p className="text-xs text-red-500">Erreur de chargement</p>}
+                    {!isPending && !isError && (
+                      <p className="text-xs text-gray-500">
+                        {data?.data?.user?.email || "Email non disponible"}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
                 <motion.div
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
@@ -628,21 +651,6 @@ export function ClientSidebar() {
                   </Button>
                 </motion.div>
 
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
-                    <User className="h-5 w-5 text-gray-700" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-sm">Utilisateur</p>
-                    {isPending && <p className="text-xs text-gray-500">Chargement...</p>}
-                    {isError && <p className="text-xs text-red-500">Erreur de chargement</p>}
-                    {!isPending && !isError && (
-                      <p className="text-xs text-gray-500">
-                        {data?.data?.user?.email || "Email non disponible"}
-                      </p>
-                    )}
-                  </div>
-                </div>
               </motion.div>
             </motion.div>
           </>

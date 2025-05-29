@@ -22,7 +22,7 @@ import useAutoLogin from "@/hooks/usecheckLogin";
 import { toast } from "sonner";
 import { useStores } from "@/services/store.apis";
 import Loader from "@/components/loader/loader";
-
+import { mainColor } from "@/utils/colors";
 interface InvoiceData {
   adresse: string;
   telephone: string;
@@ -637,7 +637,7 @@ function processReceiptWithRegex(text: string): Receipt | null {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         {/* En-tête responsive */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-800 p-4 sm:p-6 text-white">
+        <div className={`bg-[${mainColor}] from-[${mainColor}] to-[${mainColor}] p-4 sm:p-6 text-white`}>
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold">Scanner votre facture MADUKA</h1>
           <p className="mt-1 sm:mt-2 text-sm sm:text-base opacity-90">Obtenez des points fidélité pour chaque achat a partir de 20€</p>
         </div>
@@ -670,7 +670,7 @@ function processReceiptWithRegex(text: string): Receipt | null {
               </>
             ) : (
               <div className="text-center space-y-2 sm:space-y-4 p-4 sm:p-8">
-                <UploadCloud className="mx-auto w-8 h-8 sm:w-12 sm:h-12 text-blue-500" />
+                <UploadCloud className={`mx-auto w-8 h-8 sm:w-12 sm:h-12 text-[${mainColor}]`} />
                 <p className="text-base sm:text-lg font-medium text-gray-700">
                   Glissez-déposez votre facture ici
                 </p>

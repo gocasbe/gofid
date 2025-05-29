@@ -125,7 +125,7 @@ import { mainColor } from '@/utils/colors';
                     <span>S'inscrire</span>
                     <ArrowRightIcon className="ml-2 w-5 h-5" />
                     </div>
-                    <div onClick={() => handleNavigation('/register')} className={` mb-8 w-full sm:w-1/5 justify-center px-8 py-0 bbg-[${mainColor}] hover:text-[${mainColor}] rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 cursor-pointer flex items-center`}>
+                    <div onClick={() => handleNavigation('/login')} className={` md:hidden mb-8 w-full sm:w-1/5 justify-center px-8 py-0 bbg-[${mainColor}] hover:text-[${mainColor}] rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 cursor-pointer flex items-center`}>
                     <span>Se connecter</span>
                     </div>
                   {/* <a href="#demo" className="px-8 py-4 border border-gray-600 hover:border-blue-400 hover:bg-gray-800/50 rounded-full text-lg font-medium transition flex items-center justify-center">
@@ -673,11 +673,11 @@ import { mainColor } from '@/utils/colors';
                 <p className="text-gray-400">&copy; {new Date().getFullYear()} GoFid. Tous droits réservés.</p>
                 <p className="text-gray-400 md:ml-2">Développé par <a href="https://gocas.be" className="text-blue-400 hover:text-blue-300 transition">Gocas.be</a></p>
               </div>
-              <div className="flex space-x-6 mt-4 md:mt-0">
+              {/* <div className="flex space-x-6 mt-4 md:mt-0">
                 {['Mentions légales', 'Politique de confidentialité', 'CGU'].map((item, i) => (
                   <Link key={i} href="#" className="text-gray-400 hover:text-blue-400 transition text-sm">{item}</Link>
                 ))}
-              </div>
+              </div> */}
             </div>
           </div>
         </footer>

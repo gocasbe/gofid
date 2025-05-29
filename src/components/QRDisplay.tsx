@@ -6,8 +6,6 @@ import download from 'downloadjs';
 import { useRef } from 'react';
 import * as htmlToImage from 'html-to-image';
 
-
-
 export default function QRDisplay({ userId }: { userId: string }) {
   const qrRef = useRef<HTMLDivElement>(null);
 
@@ -31,36 +29,72 @@ export default function QRDisplay({ userId }: { userId: string }) {
       });
   };
 
-
   return (
     <div className="mt-6">
       <Dialog.Root>
         <Dialog.Trigger asChild>
           <button
-            className="cursor-pointer border p-2 rounded hover:bg-gray-100"
+            className="cursor-pointer bg-white p-6 rounded-xl hover:bg-[#1e92d108] transition-all duration-300 shadow-lg hover:shadow-xl border-2 border-[#1E93D1]/20"
             aria-label="Open QR Code"
             title="Open QR Code"
           >
-            <QRCodeCanvas value={userId} size={150} color='#155dfc'/>
+            <div className="relative">
+              <QRCodeCanvas 
+                value={userId}
+                size={150}
+                color='#1E93D1'
+                level="H"
+                style={{
+                  padding: '12px',
+                  borderRadius: '12px',
+                }}
+                imageSettings={{
+                  src: '/images/gofid-logo.png',
+                  height: 24,
+                  width: 24,
+                  excavate: true,
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-br from-transparent to-[#1e92d108] rounded-xl" />
+            </div>
           </button>
         </Dialog.Trigger>
 
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 bg-black/50 z-50" />
-          <Dialog.Content className="fixed inset-0 bg-white p-6 flex flex-col justify-center items-center z-50">
-            <div ref={qrRef} className="bg-white p-6 rounded shadow-md">
-              <QRCodeCanvas value={userId} size={300} />
+          <Dialog.Overlay className="fixed inset-0 bg-black/60 z-50 backdrop-blur-sm" />
+          <Dialog.Content className="fixed inset-0 bg-white/95 p-8 flex flex-col justify-center items-center z-50">
+            <div 
+              ref={qrRef} 
+              className="bg-white p-10 rounded-2xl shadow-2xl border-2 border-[#1E93D1]/20 relative overflow-hidden"
+            >
+              <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[#1E93D1] to-[#64B5F6]" />
+              <QRCodeCanvas 
+                value={userId}
+                size={300}
+                color='#1E93D1'
+                level="H"
+                style={{
+                  padding: '20px',
+                  borderRadius: '20px',
+                }}
+                imageSettings={{
+                  src: '/images/logo.png',
+                  height: 48,
+                  width: 48,
+                  excavate: true,
+                }}
+              />
             </div>
 
-            <div className="mt-4 flex gap-4">
-              <button
+            <div className="mt-8 flex gap-4">
+              {/* <button
                 onClick={downloadQR}
-                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                className="px-8 py-3 bg-[#1E93D1] text-white rounded-lg hover:bg-[#1E93D1]/90 transition-all duration-300 font-medium shadow-lg hover:shadow-xl active:scale-95"
               >
                 Télécharger QR Code
-              </button>
+              </button> */}
               <Dialog.Close asChild>
-                <button className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
+                <button className="px-8 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-all duration-300 font-medium active:scale-95">
                   Fermer
                 </button>
               </Dialog.Close>

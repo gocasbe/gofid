@@ -13,6 +13,7 @@ import { User } from '@/types/types.interface';
 import axios from 'axios';
 import Loader from '@/components/loader/loader';
 import { API_URL, axiosConfig } from '@/lib/axios-config';
+import { mainColor } from '@/utils/colors';
 
 
 interface QRCodeResponse {
@@ -212,7 +213,7 @@ export default function ClientProfilePage() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
 
           {/* Couverture avec dégradé */}
-          <div className="h-40 w-full bg-gradient-to-r from-blue-100 to-[#2b6cb0] relative">
+          <div className={`h-40 w-full bg-[${mainColor}] relative`}>
             {/* Photo de profil centrée */}
             <div className="absolute -bottom-16 left-1/2 transform -translate-x-1/2">
               <div className="relative group w-32 h-32 rounded-full">
