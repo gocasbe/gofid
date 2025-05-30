@@ -33,7 +33,7 @@ const nextConfig = {
   // Add experimental features to handle build issues
   experimental: {
     // This helps with SSR/SSG issues
-    serverActions: true,
+    // serverActions: true,
     // Improved error handling during build
     serverComponentsExternalPackages: ['mysql2']
   }
