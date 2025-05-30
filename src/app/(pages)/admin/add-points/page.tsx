@@ -148,6 +148,45 @@ const [montant, setMontant] = useState<number>(0);
   };
 
   // Fonction pour ajouter des points
+  // const addPointsByQRCode = async (params: {
+  //   qrData: QRCodeResponse['data'];
+  //   montant: number;
+  //   magasin_id: string;
+  // }) => {
+  //   console.log("Données a envoyer:", params);
+  //   setIsSubmitting(true);
+  //   try {
+  //     const response = await axios.post(
+  //       `${API_URL}/api/points/add-by-qrcode`,
+  //       {
+  //         qrData: params.qrData,
+  //         montant: params.montant,
+  //         magasin_id: params.magasin_id,
+  //         points: Math.floor(params.montant),
+  //       },
+  //       axiosConfig()
+  //     );
+      
+  //     // La requête a réussi, on affiche le succès
+  //     toast.success("Points ajoutés avec succès", {
+  //       description: `${response.data.data.data.points_added} points ont été attribués`,
+  //     });
+      
+  //     form.reset();
+  //     setScannedQRData(null);
+  //     setError(null); // On réinitialise l'erreur
+      
+  //   } catch (err: any) {
+  //     const errorMsg = err.response?.data?.message || "Erreur lors de l'ajout des points";
+  //     setError(errorMsg);
+  //     toast.error(errorMsg);
+  //   } finally {
+  //     setIsSubmitting(false);
+  //   }
+  // };
+
+
+
   const addPointsByQRCode = async (params: {
     qrData: QRCodeResponse['data'];
     montant: number;
@@ -157,26 +196,45 @@ const [montant, setMontant] = useState<number>(0);
     setIsSubmitting(true);
     try {
       const response = await axios.post(
-        `${API_URL}/api/points/add-by-qrcode`,
+        `${API_URL}/api/points/add-by-qrcode`,  // Removed duplicate 'api'
         {
           qrData: params.qrData,
           montant: params.montant,
-          magasin_id: params.magasin_id,
-          points: Math.floor(params.montant),
+          magasin_id: params.magasin_id
         },
         axiosConfig()
       );
-console.log("Réponse de l'API:", response);
+      
+      // La requête a réussi, on affiche le succès
       toast.success("Points ajoutés avec succès", {
-        description: `${response.data.data.data.points_added} points ont été attribués`,
+        description: `${response.data.data.points_added} points ont été attribués. Nouveau solde: ${response.data.data.new_balance} points`,
       });
       
       form.reset();
       setScannedQRData(null);
+      setError(null);
+      
     } catch (err: any) {
-      const errorMsg = err.response?.data?.message + " (Code erreur: " + err.response?.data?.error_code + ")" || "Erreur lors de l'ajout des points";
-      setError(errorMsg);
-      toast.error(errorMsg);
+      console.error('Erreur détaillée:', err);
+      const errorMsg = err.response?.data?.message || "Erreur lors de l'ajout des points";
+      const errorCode = err.response?.data?.error_code;
+      
+      // Gestion des erreurs spécifiques
+      let displayMessage = errorMsg;
+      switch(errorCode) {
+        case 'UNAUTHORIZED_STORE':
+          displayMessage = "Vous n'êtes pas autorisé à gérer les points pour ce magasin";
+          break;
+        case 'USER_NOT_FOUND':
+          displayMessage = "Utilisateur non trouvé";
+          break;
+        case 'qrcodeinvalid':
+          displayMessage = "QR code invalide ou expiré";
+          break;
+      }
+      
+      setError(displayMessage);
+      toast.error(displayMessage);
     } finally {
       setIsSubmitting(false);
     }

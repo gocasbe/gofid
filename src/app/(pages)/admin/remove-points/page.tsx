@@ -34,6 +34,7 @@ import { Loader2, Scan } from 'lucide-react';
 import axios from 'axios';
 import { API_URL, axiosConfig } from '@/lib/axios-config';
 import { Store } from '@/types/types.interface';
+import { mainColor } from '@/utils/colors';
 
 // Schema de validation
 const removePointsSchema = z.object({
@@ -191,17 +192,17 @@ export default function RemovePointsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-red-50 to-white p-4 flex flex-col items-center">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 flex flex-col items-center">
       {/* Header stylé */}
       <div className="w-full max-w-md text-center mb-8">
-        <h1 className="text-4xl font-extrabold text-red-600 mb-2">POINTS-</h1>
+        <h1 className={`text-4xl font-extrabold text-[${mainColor}] mb-2`}>POINTS-</h1>
         <p className="text-gray-500">Retrait de points en 1 scan</p>
       </div>
 
       {/* Carte principale */}
       <div className="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden border border-red-100">
         {/* Bandeau */}
-        <div className="bg-red-600 p-4 text-white text-center">
+        <div className={`bg-[${mainColor}] p-4 text-white text-center`}>
           <Scan className="h-6 w-6 mx-auto mb-2" />
           <h2 className="text-xl font-bold">Scanner & Retirer</h2>
         </div>
@@ -217,7 +218,7 @@ export default function RemovePointsPage() {
                   className={`w-full py-8 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-lg ${
                     scannedQRData 
                       ? 'bg-gradient-to-r from-green-600 to-green-700 hover:from-green-600 hover:to-green-600 text-white' 
-                      : 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-600 text-white'
+                      : `bg-[${mainColor}] hover:from-[${mainColor}] hover:to-[${mainColor}] text-white`
                   }`}
                 >
                   <div className="flex flex-col items-center space-y-3">
