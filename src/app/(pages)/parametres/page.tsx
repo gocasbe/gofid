@@ -160,7 +160,7 @@ export default function SettingsPage() {
             </SettingsSection>
 
             {/* Notifications */}
-            <SettingsSection title="Notifications" icon={<BellIcon className="h-5 w-5" />}>
+            {/* <SettingsSection title="Notifications" icon={<BellIcon className="h-5 w-5" />}>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -186,7 +186,7 @@ export default function SettingsPage() {
                   <Switch
                     id="sms-notifications"
                     checked={settings.notifications.sms}
-                    onCheckedChange={(checked) => handleChange('notifications.sms', checked)}
+                    //onCheckedChange={(checked) => handleChange('notifications.sms', checked)}
                   />
                 </div>
                 <Separator />
@@ -200,11 +200,11 @@ export default function SettingsPage() {
                   <Switch
                     id="push-notifications"
                     checked={settings.notifications.push}
-                    onCheckedChange={(checked) => handleChange('notifications.push', checked)}
+                    //onCheckedChange={(checked) => handleChange('notifications.push', checked)}
                   />
                 </div>
               </div>
-            </SettingsSection>
+            </SettingsSection> */}
 
             {/* Sécurité */}
             <SettingsSection title="Sécurité" icon={<LockClosedIcon className="h-5 w-5" />}>

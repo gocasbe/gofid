@@ -144,7 +144,7 @@ export default function RemovePointsPage() {
   };
 
   // Fonction pour retirer des points
-  const removePointsByQRCode = async (params: {
+  const removePointsByQRCode2 = async (params: {
     qrData: QRCodeResponse['data'];
     points: number;
     magasin_id: string;
@@ -176,7 +176,66 @@ export default function RemovePointsPage() {
       setIsSubmitting(false);
     }
   };
-
+  const removePointsByQRCode = async (params: {
+    qrData: QRCodeResponse['data'];
+    points: number;
+    magasin_id: string;
+    raison?: string;
+  }) => {
+    console.log("Données a envoyer:", params);
+    setIsSubmitting(true);
+    try {
+      const response = await axios.post(
+        `${API_URL}/api/points/remove-by-qrcode`,
+        {
+          qrData: params.qrData,
+          points: params.points,
+          magasin_id: params.magasin_id,
+          raison: params.raison || 'Retrait de points'
+        },
+        axiosConfig()
+      );
+      
+      // La requête a réussi, on affiche le succès
+      toast.success("Points retirés avec succès", {
+        description: `${response.data.data.points_removed} points ont été retirés. Nouveau solde: ${response.data.data.new_balance} points`,
+      });
+      
+      form.reset();
+      setScannedQRData(null);
+      setError(null);
+      
+    } catch (err: any) {
+      console.error('Erreur détaillée:', err);
+      const errorMsg = err.response?.data?.message || "Erreur lors du retrait des points";
+      const errorCode = err.response?.data?.error_code;
+      
+      // Gestion des erreurs spécifiques
+      let displayMessage = errorMsg;
+      switch(errorCode) {
+        case 'UNAUTHORIZED_STORE':
+          displayMessage = "Vous n'êtes pas autorisé à gérer les points pour ce magasin";
+          break;
+        case 'USER_NOT_FOUND':
+          displayMessage = "Utilisateur non trouvé";
+          break;
+        case 'qrcodeinvalid':
+          displayMessage = "QR code invalide ou expiré";
+          break;
+        case 'INSUFFICIENT_POINTS':
+          displayMessage = "Solde de points insuffisant";
+          break;
+        case 'MINIMUM_POINTS_REQUIRED':
+          displayMessage = "Le client doit avoir un minimum de 10 points pour effectuer un retrait";
+          break;
+      }
+      
+      setError(displayMessage);
+      toast.error(displayMessage);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }; 
   // Soumission du formulaire
   const onSubmit = (data: RemovePointsFormData) => {
     if (!scannedQRData) {
@@ -268,20 +327,19 @@ export default function RemovePointsPage() {
                   {/* Nombre de points à retirer */}
                   <FormField
                     control={form.control}
-                    name="points"
+                    name="points" 
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Points à retirer</FormLabel>
                         <FormControl>
                           <Input
                             type="number"
-                            min="10"
-                            placeholder="Minimum 10 points"
+                            disabled
                             {...field}
+                            value={10}
                             onChange={(e) => {
-                              const value = parseInt(e.target.value);
-                              field.onChange(value);
-                              setPoints(value);
+                              field.onChange(10);
+                              setPoints(10);
                             }}
                           />
                         </FormControl>

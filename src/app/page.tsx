@@ -121,12 +121,12 @@ import { mainColor } from '@/utils/colors';
                 <div className="flex flex-col sm:flex-row justify-center md:justify-start gap-4">
                    
                   
-                  <div onClick={() => handleNavigation('/register')} className={` mb-3 w-full sm:w-1/5 justify-center px-8 py-4 bg-[${mainColor}] hover:bg-blue-700 rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 cursor-pointer flex items-center`}>
-                    <span>S'inscrire</span>
+                  <div onClick={() => handleNavigation('/login')} className={` mb-3 w-full sm:w-1/3 justify-center px-8 py-4 bg-[${mainColor}] hover:bg-blue-700 rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 cursor-pointer flex items-center`}>
+                    <span>Se connecter</span>
                     <ArrowRightIcon className="ml-2 w-5 h-5" />
                     </div>
-                    <div onClick={() => handleNavigation('/login')} className={` md:hidden mb-8 w-full sm:w-1/5 justify-center px-8 py-0 bbg-[${mainColor}] hover:text-[${mainColor}] rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 cursor-pointer flex items-center`}>
-                    <span>Se connecter</span>
+                    <div onClick={() => handleNavigation('/register')} className={` md:hidden mb-8 w-full sm:w-1/5 justify-center px-8 py-0 bbg-[${mainColor}] hover:text-[${mainColor}] rounded-full text-lg font-medium transition shadow-lg hover:shadow-blue-500/30 cursor-pointer flex items-center`}>
+                    <span>S'inscrire</span>
                     </div>
                   {/* <a href="#demo" className="px-8 py-4 border border-gray-600 hover:border-blue-400 hover:bg-gray-800/50 rounded-full text-lg font-medium transition flex items-center justify-center">
                     <PlayIcon className="mr-2 w-5 h-5" />

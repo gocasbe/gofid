@@ -162,6 +162,14 @@ export default function LoginPage() {
                 </FormItem>
               )}
             />
+            <div className="flex justify-end">
+              <Link
+                href="/forgot-password"
+                className="text-sm text-gray-400 hover:text-blue-400 transition-colors"
+              >
+                Mot de passe oublié ?
+              </Link>
+            </div>
             <Button
               type="submit"
               className={`w-full bg-[${mainColor}] hover:bg-blue-700`}
