@@ -38,12 +38,8 @@ export const useUpdateNotificationStatus = () => {
     mutationFn: async ({ id, lue }) => {
       const res = await axios.put(
         `${API_URL}/api/notifications/${id}/status`,
-        { lue },
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        }
+          { lue },
+          axiosConfig()
       );
       return res.data;
     },
@@ -53,28 +49,9 @@ export const useUpdateNotificationStatus = () => {
   });
 };
 
-// Hook pour créer une notification
-export const useCreateNotification = () => {
-  const queryClient = useQueryClient();
 
-  return useMutation<NotificationResponse, Error, CreateNotificationPayload>({
-    mutationFn: async (notificationData) => {
-      const res = await axios.post(
-        `${API_URL}/api/notifications`,
-        notificationData,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        }
-      );
-      return res.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
-    },
-  });
-};
+// mark all read
+
 
 // Hook pour supprimer une notification
 export const useDeleteNotification = () => {
@@ -82,14 +59,12 @@ export const useDeleteNotification = () => {
 
   return useMutation<void, Error, number>({
     mutationFn: async (id) => {
-      await axios.delete(`${API_URL}/api/notifications/${id}`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
+      await axios.delete(`${API_URL}/api/notifications/${id}`, axiosConfig());
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
 };
+
+

@@ -367,7 +367,7 @@ const { data: usersWithPoints } = useQuery({
                                 <ToggleLeft className="h-4 w-4 text-gray-400" />
                               )}
                             </Button>
-                            <Button
+                            {/* <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => generateUserQR(user.id)}
@@ -382,7 +382,7 @@ const { data: usersWithPoints } = useQuery({
                               className="p-1 sm:p-2"
                             >
                               <Edit className="h-4 w-4" />
-                            </Button>
+                            </Button> */}
                           </div>
                         </TableCell>
                       </TableRow>
