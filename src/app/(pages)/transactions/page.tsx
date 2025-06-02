@@ -10,12 +10,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CheckCircle2, Clock, Filter, ArrowRight, AlertCircle } from "lucide-react";
+import { CheckCircle2, Clock, Filter, ArrowRight, AlertCircle, History } from "lucide-react";
 import useAutoLogin from "@/hooks/usecheckLogin";
 import axios from "axios";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Card, CardContent } from "@/components/ui/card";
 import Loader from "@/components/loader/loader";
+import { mainColor } from "@/utils/colors";
+import { motion } from "framer-motion";
+import { colors } from "@/utils/colors";
 
 interface Transaction {
   id: number;
@@ -217,117 +220,115 @@ if (isLoading) {
   return <Loader message="Chargement des transactions..." />;
 }
   return (
-    <div className="flex-1 w-full p-4 md:p-6 bg-gray-50 min-h-screen">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col space-y-4 md:space-y-6">
-          {/* Header */}
-          <div className="flex flex-col md:flex-row justify-between items-start gap-4">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">
-                Historique des transactions
-              </h1>
-              <p className="text-gray-500 mt-1">
-                Vos achats et points accumulés
-              </p>
-            </div>
-
-            {/* Filtres */}
-            <div className="w-full md:w-auto">
-              <div className="flex items-center gap-2 mb-2">
-                <Filter className="h-4 w-4 text-gray-500" />
-                <span className="text-sm text-gray-500">Filtrer :</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant={filter === "all" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setFilter("all")}
-                >
-                  Toutes
-                </Button>
-                <Button
-                  variant={filter === "validated" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setFilter("validated")}
-                >
-                  Validées
-                </Button>
-                <Button
-                  variant={filter === "pending" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setFilter("pending")}
-                >
-                  En attente
-                </Button>
-                <Button
-                  variant={filter === "rejected" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setFilter("rejected")}
-                >
-                  Rejetées
-                </Button>
-              </div>
-            </div>
+    <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
+      <div className="container mx-auto p-4 sm:p-6 space-y-6">
+        {/* En-tête avec animation */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+        >
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#2093d1] to-[#F25828] bg-clip-text text-transparent">
+              Historique des transactions
+            </h1>
+            <p className="text-sm mt-1" style={{ color: colors.darkGray }}>
+              Consultez l'historique de vos transactions et leur statut
+            </p>
           </div>
 
-          {/* Afficher un message d'erreur si nécessaire */}
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg flex items-center">
-              <AlertCircle className="h-5 w-5 mr-2" />
-              {error}
-            </div>
-          )}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant={filter === "all" ? "default" : "outline"}
+              size="sm"
+              className={filter === "all" ? "bg-[#F25828] hover:bg-[#F25828]/90 text-white" : "hover:bg-[#F25828]/10"}
+              onClick={() => setFilter("all")}
+            >
+              Toutes
+            </Button>
+            <Button
+              variant={filter === "validated" ? "default" : "outline"}
+              size="sm"
+              className={filter === "validated" ? "bg-[#F25828] hover:bg-[#F25828]/90 text-white" : "hover:bg-[#F25828]/10"}
+              onClick={() => setFilter("validated")}
+            >
+              Validées
+            </Button>
+            <Button
+              variant={filter === "pending" ? "default" : "outline"}
+              size="sm"
+              className={filter === "pending" ? "bg-[#F25828] hover:bg-[#F25828]/90 text-white" : "hover:bg-[#F25828]/10"}
+              onClick={() => setFilter("pending")}
+            >
+              En attente
+            </Button>
+            <Button
+              variant={filter === "rejected" ? "default" : "outline"}
+              size="sm"
+              className={filter === "rejected" ? "bg-[#F25828] hover:bg-[#F25828]/90 text-white" : "hover:bg-[#F25828]/10"}
+              onClick={() => setFilter("rejected")}
+            >
+              Rejetées
+            </Button>
+          </div>
+        </motion.div>
 
-          {/* État de chargement */}
-          {isLoading ? (
-            <div className="text-center py-12">
-              {/* <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-              <p className="text-gray-500">Chargement des transactions...</p> */}
+        {/* État de chargement */}
+        {isLoading ? (
+          <div className="flex justify-center p-8">
+            <Loader size="sm" message="Chargement des transactions..." />
+          </div>
+        ) : transactions.length === 0 ? (
+          <div className="text-center p-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#F25828]/10 mb-4">
+              <History className="w-8 h-8 text-[#F25828]" />
             </div>
-          ) : (
-            <>
-              {/* Affichage mobile des transactions (cartes) */}
-              <div className="md:hidden space-y-4">
-                {transactions.length > 0 ? (
-                  transactions.map(renderMobileCard)
-                ) : (
-                  <div className="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-500">
-                    Aucune transaction trouvée pour ce filtre
-                  </div>
-                )}
-              </div>
-
-              {/* Affichage desktop (tableau) */}
-              <div className="hidden md:block">
-                <ScrollArea className="w-full whitespace-nowrap rounded-lg border bg-white shadow-sm">
+            <h3 className="text-lg font-medium mb-2" style={{ color: colors.darkGray }}>Aucune transaction</h3>
+            <p style={{ color: colors.gray }}>Vous n'avez pas encore effectué de transaction.</p>
+          </div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <Card className="border-gray-100 overflow-hidden">
+              <div className="h-1 bg-gradient-to-r from-[#2093d1] to-[#F25828] rounded-t-xl" />
+              <CardContent className="p-0">
+                <ScrollArea className="w-full">
                   <div className="p-1">
                     <Table>
                       <TableHeader className="bg-gray-50">
                         <TableRow>
-                          <TableHead className="w-[120px]">Date</TableHead>
-                          <TableHead>Commerçant</TableHead>
-                          <TableHead className="text-right">Montant</TableHead>
-                          <TableHead className="text-right">Points</TableHead>
-                          <TableHead>Statut</TableHead>
+                          <TableHead className="w-[120px]" style={{ color: colors.darkGray }}>Date</TableHead>
+                          <TableHead style={{ color: colors.darkGray }}>Commerçant</TableHead>
+                          <TableHead className="text-right" style={{ color: colors.darkGray }}>Montant</TableHead>
+                          <TableHead className="text-right" style={{ color: colors.darkGray }}>Points</TableHead>
+                          <TableHead style={{ color: colors.darkGray }}>Statut</TableHead>
                           <TableHead className="w-[50px]"></TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {transactions.map((tx) => (
                           <TableRow key={tx.id} className="hover:bg-gray-50">
-                            <TableCell className="font-medium">
+                            <TableCell className="font-medium" style={{ color: colors.darkGray }}>
                               {new Date(tx.date).toLocaleDateString("fr-FR")}
                             </TableCell>
-                            <TableCell>{tx.magasin || "N/A"}</TableCell>
-                            <TableCell className="text-right">
+                            <TableCell style={{ color: colors.darkGray }}>{tx.magasin || "N/A"}</TableCell>
+                            <TableCell className="text-right" style={{ color: colors.darkGray }}>
                               {formatMontant(tx.montant)}
                             </TableCell>
-                            <TableCell className="text-right text-primary font-medium">
+                            <TableCell className="text-right font-medium text-[#F25828]">
                               +{tx.points}
                             </TableCell>
                             <TableCell>{getStatusBadge(tx.statut)}</TableCell>
                             <TableCell>
-                              <Button variant="ghost" size="sm">
+                              <Button 
+                                variant="ghost" 
+                                size="sm"
+                                className="hover:bg-[#F25828]/10 hover:text-[#F25828]"
+                              >
                                 <ArrowRight className="h-4 w-4" />
                               </Button>
                             </TableCell>
@@ -337,16 +338,11 @@ if (isLoading) {
                     </Table>
                   </div>
                   <ScrollBar orientation="horizontal" />
-                  {transactions.length === 0 && (
-                    <div className="p-8 text-center text-gray-500">
-                      Aucune transaction trouvée pour ce filtre
-                    </div>
-                  )}
                 </ScrollArea>
-              </div>
-            </>
-          )}
-        </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
       </div>
     </div>
   );

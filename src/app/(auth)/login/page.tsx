@@ -15,12 +15,13 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Loader2 } from "lucide-react";
+import { Loader2, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { mainColor } from "@/utils/colors";
+import { colors } from "@/utils/colors";
+import Image from "next/image";
 
 // Schéma de validation avec Zod ================
 const loginSchema = z.object({
@@ -36,9 +37,14 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [isPageLoaded, setIsPageLoaded] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    const timer = setTimeout(() => {
+      setIsPageLoaded(true);
+    }, 100);
+    return () => clearTimeout(timer);
   }, []);
 
   const form = useForm<z.infer<typeof loginSchema>>({
@@ -103,96 +109,137 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 to-gray-800 text-white flex items-center justify-center px-6">
-      <div className="w-full max-w-md bg-gray-800 p-8 rounded-xl shadow-lg">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold mb-2">Connexion</h1>
-          <p className="text-gray-400">Connectez-vous à votre compte GoFid</p>
-        </div>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="email@exemple.com"
-                      {...field}
-                      className="bg-gray-700 text-white"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="mot_de_passe"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Mot de passe</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Input
-                        type={showPassword ? "text" : "password"}
-                        {...field}
-                        className="bg-gray-700 text-white pr-10"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                      >
-                        {showPassword ? (
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-gray-400">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-                          </svg>
-                        ) : (
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-gray-400">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                          </svg>
-                        )}
-                      </button>
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="flex justify-end">
-              <Link
-                href="/forgot-password"
-                className="text-sm text-gray-400 hover:text-blue-400 transition-colors"
-              >
-                Mot de passe oublié ?
-              </Link>
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header avec retour */}
+      <div className="w-full p-4 flex items-center">
+        <button 
+          onClick={() => router.push('/')}
+          className="flex items-center text-gray-600 hover:text-gray-900 transition-colors"
+        >
+          <ArrowLeft className="h-5 w-5 mr-2" />
+          Retour
+        </button>
+      </div>
+
+      {/* Contenu principal */}
+      <div className="flex-1 flex items-center justify-center px-6 py-12">
+        <div 
+          className={`w-full max-w-md transition-all duration-700 ${
+            isPageLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+          }`}
+        >
+          <div className="text-center mb-8">
+            <div className="flex justify-center mb-6">
+              <Image
+                src="/images/logoMaduka2.png"
+                alt="Logo"
+                width={150}
+                height={150}
+                className="ml-0"
+              />
             </div>
-            <Button
-              type="submit"
-              className={`w-full bg-[${mainColor}] hover:bg-blue-700`}
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Connexion en cours...
-                </>
-              ) : (
-                "Se connecter"
-              )}
-            </Button>
-          </form>
-        </Form>
-        <div className="mt-6 text-center">
-          <Link
-            href="/register"
-            className="text-gray-400 text-sm transition-colors"
-          >
-            Pas encore de compte ? <span className={`text-[${mainColor}] hover:underline transition-colors`}>S'inscrire</span>
-          </Link>
+            <h1 className="text-3xl font-bold mb-2" style={{ color: colors.darkGray }}>
+              Connexion
+            </h1>
+            <p style={{ color: colors.darkGray }}>
+              Connectez-vous à votre compte Maduka SP
+            </p>
+          </div>
+
+          <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel style={{ color: colors.darkGray }}>Email</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="email@exemple.com"
+                          {...field}
+                          className="bg-gray-50 border-gray-200 focus:border-orange-500 focus:ring-orange-500"
+                        />
+                      </FormControl>
+                      <FormMessage className="text-red-500" />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="mot_de_passe"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel style={{ color: colors.darkGray }}>Mot de passe</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Input
+                            type={showPassword ? "text" : "password"}
+                            {...field}
+                            className="bg-gray-50 border-gray-200 focus:border-orange-500 focus:ring-orange-500 pr-10"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                          >
+                            {showPassword ? (
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-gray-400">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                              </svg>
+                            ) : (
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-gray-400">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                              </svg>
+                            )}
+                          </button>
+                        </div>
+                      </FormControl>
+                      <FormMessage className="text-red-500" />
+                    </FormItem>
+                  )}
+                />
+                <div className="flex justify-end">
+                  <Link
+                    href="/forgot-password"
+                    className="text-sm hover:text-orange-600 transition-colors"
+                    style={{ color: colors.darkGray }}
+                  >
+                    Mot de passe oublié ?
+                  </Link>
+                </div>
+                <Button
+                  type="submit"
+                  className="w-full text-white hover:bg-orange-700 transition-colors"
+                  style={{ backgroundColor: colors.orange }}
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Connexion en cours...
+                    </>
+                  ) : (
+                    "Se connecter"
+                  )}
+                </Button>
+              </form>
+            </Form>
+          </div>
+
+          <div className="mt-6 text-center">
+            <p style={{ color: colors.darkGray }}>
+              Pas encore de compte ?{" "}
+              <Link
+                href="/register"
+                className="font-medium hover:text-orange-700 transition-colors"
+                style={{ color: colors.orange }}
+              >
+                S'inscrire
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

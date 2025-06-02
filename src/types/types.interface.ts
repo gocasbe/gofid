@@ -360,15 +360,16 @@ export interface UpdatePasswordPayload {
   passwordData: { oldPassword: string; newPassword: string };
 }
 export interface Transaction {
-    id: number;
-    date: string;
-    magasin: string;
-    magasin_logo: string | null;
-    montant: string;
-    points: string;
-    statut: string;
-    facture_id: number | null;
-    description: string | null;
+  id: number;
+  date: string;
+  magasin: string;
+  magasin_logo: string | null;
+  montant: string;
+  points: string;
+  statut: string;
+  facture_id: number | null;
+  description: string;
+  [key: string]: string | number | null; // Index signature pour les propriétés supplémentaires
 }
 
 export interface TransactionResponse {

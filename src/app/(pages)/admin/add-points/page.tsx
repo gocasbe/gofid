@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, JSX } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -30,10 +30,12 @@ import {
   FormMessage 
 } from '@/components/ui/form';
 import { toast } from "sonner";
-import { Loader2, Scan } from 'lucide-react';
+import { Loader2, Scan, ArrowLeft, User, CreditCard, Building2 } from 'lucide-react';
 import axios from 'axios';
 import { API_URL, axiosConfig } from '@/lib/axios-config';
 import { Store } from '@/types/types.interface';
+import { colors } from '@/utils/colors';
+import { motion } from 'framer-motion';
 
 // Schema de validation
 const addPointsSchema = z.object({
@@ -62,7 +64,7 @@ export default function AddPointsPage() {
   const [storeData, setStoreData] = useState<Store[]>([]);
   const [selectedStoreId, setSelectedStoreId] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
-const [montant, setMontant] = useState<number>(0);
+  const [montant, setMontant] = useState<number>(0);
   // Initialisation du formulaire
   const form = useForm<AddPointsFormData>({
     resolver: zodResolver(addPointsSchema),
@@ -147,46 +149,6 @@ const [montant, setMontant] = useState<number>(0);
     setIsQRScannerOpen(true);
   };
 
-  // Fonction pour ajouter des points
-  // const addPointsByQRCode = async (params: {
-  //   qrData: QRCodeResponse['data'];
-  //   montant: number;
-  //   magasin_id: string;
-  // }) => {
-  //   console.log("Données a envoyer:", params);
-  //   setIsSubmitting(true);
-  //   try {
-  //     const response = await axios.post(
-  //       `${API_URL}/api/points/add-by-qrcode`,
-  //       {
-  //         qrData: params.qrData,
-  //         montant: params.montant,
-  //         magasin_id: params.magasin_id,
-  //         points: Math.floor(params.montant),
-  //       },
-  //       axiosConfig()
-  //     );
-      
-  //     // La requête a réussi, on affiche le succès
-  //     toast.success("Points ajoutés avec succès", {
-  //       description: `${response.data.data.data.points_added} points ont été attribués`,
-  //     });
-      
-  //     form.reset();
-  //     setScannedQRData(null);
-  //     setError(null); // On réinitialise l'erreur
-      
-  //   } catch (err: any) {
-  //     const errorMsg = err.response?.data?.message || "Erreur lors de l'ajout des points";
-  //     setError(errorMsg);
-  //     toast.error(errorMsg);
-  //   } finally {
-  //     setIsSubmitting(false);
-  //   }
-  // };
-
-
-
   const addPointsByQRCode = async (params: {
     qrData: QRCodeResponse['data'];
     montant: number;
@@ -254,235 +216,188 @@ const [montant, setMontant] = useState<number>(0);
     });
   };
 
-  // return (
-  //   <main className="container mx-auto p-4 max-w-2xl">
-  //     <h1 className="text-2xl font-bold mb-6">Ajouter des Points</h1>
-      
-  //     <div className="bg-white rounded-lg shadow p-6">
-  //       <Form {...form}>
-  //         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-  //           <div className="space-y-4">
-  //             <div>
-  //               <Button 
-  //               type="button" 
-  //               onClick={handleOpenScanner}
-  //               size="lg"
-  //               className="w-full sm:w-auto bg-blue-500 hover:bg-blue-600 text-white px-8 py-3 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
-  //               >
-  //               <Scan className="mr-2 h-5 w-5" />
-  //               {scannedQRData ? "QR Code scanné" : "Scanner le QR Code"}
-  //               </Button>
-  //             {scannedQRData && (
-  //               <p className="mt-2 text-sm text-green-600">
-  //               Utilisateur scanné: ID {scannedQRData.userId}
-  //               </p>
-  //             )}
-  //             </div>
-
-  //             <FormField
-  //             control={form.control}
-  //             name="montant"
-  //             render={({ field }) => (
-  //               <FormItem>
-  //               <FormLabel>Montant (€)</FormLabel>
-  //               <FormControl>
-  //                 <Input
-  //                 type="number"
-  //                 step="1"
-  //                 min="0"
-  //                 {...field}
-  //                 onChange={(e) => {setMontant(parseFloat(e.target.value) || 0); field.onChange(parseFloat(e.target.value) || 0)}}
-  //                 />
-  //               </FormControl>
-  //               <FormMessage />
-  //               <p className="text-sm text-muted-foreground mt-1">
-  //                 {form.watch("montant") > 0
-  //                 ? `Points à attribuer: ${Math.floor(form.watch("montant"))} (1€ = 1 point)`
-  //                 : "Le montant détermine le nombre de points"}
-  //               </p>
-  //               </FormItem>
-  //             )}
-  //             />
-  // <p className="text-sm text-muted-foreground mt-1">
-  //               Magasin sélectionné: {storeData.find(store => store.id.toString() === selectedStoreId)?.nom || "Aucun"}
-  //             </p>
-
-             
-  //           </div>
-
-  //           <Button 
-  //             type="submit" 
-  //             className="w-full"
-  //             disabled={isSubmitting || !scannedQRData}
-  //           >
-  //             {isSubmitting ? (
-  //               <>
-  //                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-  //                 En cours...
-  //               </>
-  //             ) : (
-  //               "Ajouter les points"
-  //             )}
-  //           </Button>
-  //         </form>
-  //       </Form>
-  //     </div>
-
-  //     <Dialog open={isQRScannerOpen} onOpenChange={setIsQRScannerOpen}>
-  //       <DialogContent className="sm:max-w-[425px]">
-  //         <DialogHeader>
-  //           <DialogTitle className="flex items-center gap-2">
-  //             <Scan className="h-5 w-5" />
-  //             Scanner le QR Code
-  //           </DialogTitle>
-  //           <DialogDescription>
-  //             Pointez la caméra vers le QR code du client
-  //           </DialogDescription>
-  //         </DialogHeader>
-  //         <QRScanner
-  //           isOpen={isQRScannerOpen}
-  //           onClose={() => setIsQRScannerOpen(false)}
-  //           onScanSuccess={handleQRScanSuccess}
-  //         />
-  //         <DialogFooter>
-  //           <Button variant="outline" onClick={() => setIsQRScannerOpen(false)}>
-  //             Annuler
-  //           </Button>
-  //         </DialogFooter>
-  //       </DialogContent>
-  //     </Dialog>
-  //   </main>
-  // );
-
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 flex flex-col items-center">
-      {/* Header stylé */}
-      <div className="w-full max-w-md text-center mb-8">
-        <h1 className="text-4xl font-extrabold text-[#2093d1] mb-2">POINTS+</h1>
-        <p className="text-gray-500">Attribue des points en 1 scan</p>
-      </div>
+    <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
+      <div className="container mx-auto p-4 sm:p-6 space-y-6">
+        {/* En-tête */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+        >
+          <div className="flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              onClick={() => window.history.back()}
+              className="p-2 hover:bg-gray-100 rounded-full"
+            >
+              <ArrowLeft className="h-5 w-5" style={{ color: colors.darkGray }} />
+            </Button>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: colors.darkGray }}>
+                Ajouter des points
+              </h1>
+              <p className="text-sm mt-1" style={{ color: colors.gray }}>
+                Scannez un QR code client pour ajouter des points
+              </p>
+            </div>
+          </div>
+        </motion.div>
 
-      {/* Carte principale bleue */}
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden border border-blue-100">
-        {/* Bandeau bleu */}
-        <div className="bg-gray-600 p-4 text-white text-center">
-          <Scan className="h-6 w-6 mx-auto mb-2" />
-          <h2 className="text-xl font-bold">Scanner & Attribuer</h2>
-        </div>
+        {/* Contenu principal */}
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Section Scanner */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 rounded-lg" style={{ backgroundColor: `${colors.orange}20` }}>
+                <Scan className="h-5 w-5" style={{ color: colors.orange }} />
+              </div>
+              <h2 className="text-lg font-semibold" style={{ color: colors.darkGray }}>
+                Scanner un QR Code
+              </h2>
+            </div>
 
-        <div className="p-6">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              {/* Bouton de scan géant */}
-              <div className="text-center">
-                <Button 
-                  type="button" 
-                  onClick={() => setIsQRScannerOpen(true)}
-                  className={`w-full py-8 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-lg ${
-                  scannedQRData 
-                    ? 'bg-gradient-to-r from-green-600 to-green-700 hover:from-green-600 hover:to-green-600 text-white' 
-                    : 'bg-gradient-to-r from-[#2093d1] to-[#1a7bb3] hover:from-[#1a7bb3] hover:to-[#2093d1] text-white'
-                  }`}
-                >
-                  <div className="flex flex-col items-center space-y-3">
-                  {/* <div className={`p-3 rounded-full ${
-                    scannedQRData 
-                    ? 'bg-green-400/20' 
-                    : 'bg-white/20'
-                  }`}>
-                    <Scan className="h-8 w-8 text-white animate-pulse" />
-                  </div> */}
-                  <span className="text-xl font-bold tracking-wide">
-                    {scannedQRData 
-                    ? '✅ QR Code Validé!' 
-                    : '📸 Scanner le QR Code'}
-                  </span>
-                  <span className="text-sm opacity-90">
-                    {scannedQRData 
-                    ? 'Prêt pour attribution' 
-                    : 'Cliquez pour démarrer'}
-                  </span>
+            {scannedQRData ? (
+              <div className="space-y-4">
+                <div className="p-4 rounded-lg bg-green-50 border border-green-100">
+                  <div className="flex items-start gap-3">
+                    <User className="h-5 w-5 mt-1 text-green-600" />
+                    <div>
+                      <p className="font-medium text-green-900">{scannedQRData.nom}</p>
+                      <p className="text-sm text-green-600">{scannedQRData.email}</p>
+                    </div>
                   </div>
+                </div>
+                <Button 
+                  onClick={handleOpenScanner}
+                  variant="outline"
+                  className="w-full"
+                >
+                  Scanner un autre code
                 </Button>
               </div>
-              {scannedQRData && (
-                <>
-                  <p className="text-sm font-medium text-[#2093d1]">
-                    <span className="font-bold text-gray-500">Nom:</span> {scannedQRData ? scannedQRData.nom : 'Nom utilisateur non trouvé'}
-                  </p>
-                  <p className="text-sm font-medium text-[#2093d1]">
-                    <span className="font-bold text-gray-500">Email:</span> {scannedQRData ? scannedQRData.email : 'Email utilisateur non trouvé'}
-                  </p>
-                </>
-              )}
-
-              {/* Champ montant - version lolifiée */}
-              <FormField
-                control={form.control}
-                name="montant"
-                render={({ field }) => (
-                  <FormItem>
-                    <div className="flex items-center justify-between mb-2">
-                      <FormLabel className="text-[#2093d1] font-medium">Montant (€)</FormLabel>
-                      <span className="text-xs bg-gray-400 text-white px-2 py-1 rounded-full">
-                        ✨ 20€ = 1 point
-                      </span>
-                    </div>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="1"
-                        min="1"
-                        className="text-center text-2xl font-bold h-16 border-2 border-gray-400 focus:border-[#2093d1]"
-                        {...field}
-                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                      />
-                    </FormControl>
-                    <FormMessage className="text-red-500 font-medium" />
-                    <div className="mt-2 text-center">
-                      <span className="inline-block bg-gray-400  text-white px-3 py-1 rounded-full text-sm">
-                        ➕ {field.value/20 || 0} points à attribuer
-                      </span>
-                    </div>
-                  </FormItem>
-                )}
-              />
-
-              {/* Bouton de validation - version extra lolifiée */}
+            ) : (
               <Button 
-                type="submit" 
-                className={`w-full py-6 rounded-xl text-lg font-bold transition-all ${!scannedQRData ? 
-                  'bg-gray-300 text-gray-500 cursor-not-allowed' : 
-                  'bg-[#2093d1] hover:bg-[#2093d1] shadow-lg transform hover:scale-105'}`}
-                disabled={isSubmitting || !scannedQRData}
+                onClick={handleOpenScanner} 
+                className="w-full h-32 flex flex-col gap-3"
+                variant="outline"
+                style={{ borderColor: colors.orange, color: colors.orange }}
               >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-6 w-6 animate-spin" />
-                    <span className="text-xl">Envoi en cours...</span>
-                  </>
-                ) : (
-                  <span className="text-xl">🏆 Valider l'attribution</span>
-                )}
+                <Scan className="h-6 w-6" />
+                <span>Cliquez pour scanner</span>
               </Button>
-            </form>
-          </Form>
+            )}
+          </motion.div>
+
+          {/* Section Formulaire */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 rounded-lg" style={{ backgroundColor: `${colors.orange}20` }}>
+                <CreditCard className="h-5 w-5" style={{ color: colors.orange }} />
+              </div>
+              <h2 className="text-lg font-semibold" style={{ color: colors.darkGray }}>
+                Détails de la transaction
+              </h2>
+            </div>
+
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <FormField
+                  control={form.control}
+                  name="montant"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel style={{ color: colors.darkGray }}>Montant de la transaction (€)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          placeholder="0.00"
+                          {...field}
+                          onChange={(e) => {
+                            field.onChange(parseFloat(e.target.value) || 0);
+                            setMontant(parseFloat(e.target.value) || 0);
+                          }}
+                          className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                        />
+                      </FormControl>
+                      <p className="text-sm" style={{ color: colors.gray }}>
+                        Points à attribuer : {Math.floor(montant)}
+                      </p>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="montant"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel style={{ color: colors.darkGray }}>Magasin</FormLabel>
+                      <Select
+                        value={selectedStoreId}
+                        onValueChange={(value) => setSelectedStoreId(value)}
+                      >
+                        <SelectTrigger className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]">
+                          <SelectValue placeholder="Sélectionnez un magasin" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {storeData.map((store) => (
+                            <SelectItem key={store.id} value={store.id.toString()}>
+                              {store.nom}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={isSubmitting || !scannedQRData}
+                  style={{ 
+                    backgroundColor: colors.orange,
+                    color: 'white',
+                    opacity: (!scannedQRData || isSubmitting) ? 0.5 : 1
+                  }}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Attribution en cours...
+                    </>
+                  ) : (
+                    'Attribuer les points'
+                  )}
+                </Button>
+              </form>
+            </Form>
+          </motion.div>
         </div>
       </div>
 
-      {/* Scanner modale stylée */}
-      <QRScanner 
-        isOpen={isQRScannerOpen} 
-        onClose={() => setIsQRScannerOpen(false)} 
+      {/* QR Scanner Dialog */}
+      <QRScanner
+        isOpen={isQRScannerOpen}
+        onClose={() => setIsQRScannerOpen(false)}
         onScanSuccess={handleQRScanSuccess}
       />
-
-      {/* Petit footer fun */}
-      <div className="mt-8 text-center text-blue-400 text-sm">
-        <p>✨ Scan • Valide • Points ✨</p>
-      </div>
     </div>
   );
-
 }
 

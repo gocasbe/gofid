@@ -21,8 +21,8 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "types": ["next"] // ou vide : []
+    "types": ["next", "framer-motion"]
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "src/lib/jwt.ts", "src/app/_app.tsx", "tailwind.config.ts", "server.js"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "src/lib/jwt.ts", "src/app/_app.tsx", "tailwind.config.ts", "server.js", "src/types/*.d.ts"],
   "exclude": ["node_modules"]
 }

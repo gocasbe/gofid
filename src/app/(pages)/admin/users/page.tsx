@@ -9,7 +9,7 @@ import dynamic from 'next/dynamic'
 import { 
   Search, Edit, Trash2, ToggleLeft, ToggleRight, User as IconUser, QrCode, Plus, 
   ArrowUpRight, History, BarChart2, Download, ChevronDown, Filter, 
-  User
+  User, ArrowLeft
 } from 'lucide-react'
 import { 
   useAllUsers, useUserById, useUpdateUserInfo, useUserPoints,
@@ -30,6 +30,8 @@ import { Progress } from '@/components/ui/progress'
 import { toast } from 'sonner'
 import axios from 'axios'
 import { API_URL, axiosConfig } from '@/lib/axios-config'
+import { colors } from '@/utils/colors'
+import { motion } from 'framer-motion'
 
 // Dynamically import QRCode with no SSR
 const QRCodeComponent = dynamic(() => import('react-qr-code'), {
@@ -232,402 +234,207 @@ const { data: usersWithPoints } = useQuery({
 });
 
 
-  // // Utiliser React Query pour gérer les points des clients avec une meilleure gestion du cache
-  // const { data: usersWithPoints } = useQuery({
-  //   queryKey: ['usersPoints', JSON.stringify(filteredUsers)], // Stringify pour éviter les références changeantes
-  //   queryFn: async () => {
-  //     if (!filteredUsers?.length) return [];
-  //     const usersWithTheirPoints = await Promise.all(
-  //       filteredUsers.map(async (user) => {
-  //         const points = await fetchPoints(user.id);
-  //         return { ...user, points };
-  //       })
-  //     );
-  //     return usersWithTheirPoints;
-  //   },
-  //   enabled: !!filteredUsers?.length,
-  //   staleTime: 30000,
-  //   gcTime: 300000,
-  //   refetchOnWindowFocus: false,
-  //   refetchOnMount: false,
-  //   refetchInterval: false // Désactive le refetch automatique
-  // });
 
   return (
-    <div className="min-h-screen bg-gray-50 p-2 sm:p-4 md:p-6">
-      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold">Gestion des Clients</h1>
-            <p className="text-sm sm:text-base text-muted-foreground">Gérez les clients et leurs points de fidélité</p>
+    <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
+      <div className="container mx-auto p-4 sm:p-6 space-y-6">
+        {/* En-tête */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+        >
+          <div className="flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              onClick={() => window.history.back()}
+              className="p-2 hover:bg-gray-100 rounded-full"
+            >
+              <ArrowLeft className="h-5 w-5" style={{ color: colors.darkGray }} />
+            </Button>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: colors.darkGray }}>
+                Gestion des Clients
+              </h1>
+              <p className="text-sm mt-1" style={{ color: colors.gray }}>
+                Gérez les clients et leurs points de fidélité
+              </p>
+            </div>
           </div>
-          <div className="w-full sm:w-auto">
-            <Button variant="outline" className="w-full sm:w-auto">
-              <Download className="mr-2 h-4 w-4" />
+          <div className="flex gap-2">
+            <Button 
+              variant="outline" 
+              className="flex items-center gap-2"
+              style={{ borderColor: colors.orange, color: colors.orange }}
+            >
+              <Download className="h-4 w-4" />
               Exporter
             </Button>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Main Content */}
-        <Tabs defaultValue="clients" className="w-full">
-          <TabsList className="w-full sm:w-auto flex">
-            <TabsTrigger value="clients" className="flex-1 sm:flex-none items-center gap-2">
-              <User className="h-4 w-4" />
-              <span className="hidden sm:inline">Clients</span>
-            </TabsTrigger>
-            <TabsTrigger value="statistics" className="flex-1 sm:flex-none items-center gap-2">
-              <BarChart2 className="h-4 w-4" />
-              <span className="hidden sm:inline">Statistiques</span>
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="clients">
-            <Card>
-              <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                {/* <div className="w-full sm:max-w-md">
-                  {/* <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /> */}
-                  {/* <Input
-                    placeholder="Rechercher un client..."
-                    className="pl-10 w-full"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
-                </div> */} 
-                <div className="w-full sm:w-auto">
-                  <Select>
-                    <SelectTrigger className="w-full sm:w-[180px]">
-                      <Filter className="mr-2 h-4 w-4" />
-                      <SelectValue placeholder="Filtrer" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Tous</SelectItem>
-                      <SelectItem value="active">Actifs</SelectItem>
-                      <SelectItem value="inactive">Inactifs</SelectItem>
-                      <SelectItem value="highPoints">Haut points</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </CardHeader>
-              <CardContent className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Client</TableHead>
-                      <TableHead className="hidden md:table-cell">Email</TableHead>
-                      <TableHead className="hidden lg:table-cell">Téléphone</TableHead>
-                      <TableHead>Points</TableHead>
-                      <TableHead className="hidden sm:table-cell">Statut</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {usersWithPoints?.map((user) => (
-                      <TableRow key={user.id}>
-                        <TableCell>
-                          <div className="flex items-center gap-2 sm:gap-3">
-                            <Avatar className="h-8 w-8 sm:h-10 sm:w-10">
-                              <AvatarImage src={user.photo_profil} />
-                              <AvatarFallback>
-                                {user.prenom.charAt(0)}{user.nom.charAt(0)}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <p className="font-medium text-sm sm:text-base">{user.prenom} {user.nom}</p>
-                              <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block">
-                                Membre depuis {new Date(user.createdAt).toLocaleDateString()}
-                              </p>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="hidden md:table-cell">{user.email}</TableCell>
-                        <TableCell className="hidden lg:table-cell">{user.telephone || '-'}</TableCell>
-                        <TableCell>
-                          <Badge variant="secondary" className="text-xs sm:text-sm">
-                            {user.points || 0} pts
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="hidden sm:table-cell">
-                          <Badge variant={user.actif ? 'default' : 'secondary'}>
-                            {user.actif ? 'Actif' : 'Inactif'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex gap-1 sm:gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => toggleUserStatus(user.id)}
-                              className="p-1 sm:p-2"
-                            >
-                              {user.actif ? (
-                                <ToggleRight className="h-4 w-4 text-green-500" />
-                              ) : (
-                                <ToggleLeft className="h-4 w-4 text-gray-400" />
-                              )}
-                            </Button>
-                            {/* <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => generateUserQR(user.id)}
-                              className="p-1 sm:p-2"
-                            >
-                              <QrCode className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => router.push(`/admin/clients/${user.id}`)}
-                              className="p-1 sm:p-2"
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button> */}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CardContent>
-              <CardFooter className="flex flex-col sm:flex-row justify-between items-center gap-4">
-                <div className="text-sm text-muted-foreground">
-                  {usersWithPoints?.length} client(s) trouvé(s)
-                </div>
-                {/* Pagination pourrait être ajoutée ici */}
-              </CardFooter>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="statistics">
-            <Card>
-              <CardHeader>
-                <CardTitle>Statistiques des Clients</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-sm font-medium">Clients Actifs</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-2xl sm:text-3xl font-bold">
-                        {users.filter(u => u.actif).length}
-                      </div>
-                      <p className="text-xs sm:text-sm text-muted-foreground mt-2">
-                        +12% par rapport au mois dernier
-                      </p>
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-sm font-medium">Points Moyens</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-2xl sm:text-3xl font-bold">
-                        {Math.round(users.reduce((acc, user) => acc + (user.points?.total || 0), 0) / users.length) || 0}
-                      </div>
-                      <p className="text-xs sm:text-sm text-muted-foreground mt-2">
-                        +8% par rapport au mois dernier
-                      </p>
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-sm font-medium">Nouveaux Clients</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-2xl sm:text-3xl font-bold">
-                        {users.filter(u => 
-                          new Date(u.createdAt) > new Date(Date.now() - 30*24*60*60*1000)
-                        ).length}
-                      </div>
-                      <p className="text-xs sm:text-sm text-muted-foreground mt-2">
-                        Ce mois-ci
-                      </p>
-                    </CardContent>
-                  </Card>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
-
-      {/* Add Points Dialog */}
-      <Dialog open={isAddPointsOpen} onOpenChange={setIsAddPointsOpen}>
-        <DialogContent className="sm:max-w-[600px] w-[95%] mx-auto">
-          <DialogHeader>
-            <DialogTitle>Ajouter des Points</DialogTitle>
-            <DialogDescription>
-              Scannez le QR code du client ou ajoutez manuellement des points
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 sm:gap-6">
-            <div className="flex flex-col items-center gap-4">
-              {isClient && qrCodeValue && (
-                <QRCodeComponent value={qrCodeValue} size={Math.min(200, window.innerWidth - 80)} className="p-4 bg-white rounded-lg border" />
-              )}
-              <p className="text-sm text-muted-foreground">
-                ID: {selectedUserId}
-              </p>
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Points à ajouter</label>
-              <Input
-                type="number"
-                value={pointsToAdd}
-                onChange={(e) => setPointsToAdd(Number(e.target.value))}
-                placeholder="Entrez le nombre de points"
-              />
-            </div>
-            {selectedUser && (
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Total actuel:</span>
-                  <span className="font-medium">{userPoints || 0} points</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Nouveau total:</span>
-                  <span className="font-medium">{(userPoints || 0) + pointsToAdd} points</span>
-                </div>
-                <Progress 
-                  value={Math.min(100, ((userPoints || 0) + pointsToAdd) / 10)} 
-                  className="h-2 mt-2"
-                />
-              </div>
-            )}
+        {/* Barre de recherche et filtres */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="flex flex-col sm:flex-row gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100"
+        >
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4" style={{ color: colors.gray }} />
+            <Input
+              placeholder="Rechercher un client..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+            />
           </div>
-          <DialogFooter className="flex-col sm:flex-row gap-2">
-            <Button variant="outline" onClick={() => setIsAddPointsOpen(false)} className="w-full sm:w-auto">
-              Annuler
-            </Button>
-            <Button onClick={handleAddPoints} className="w-full sm:w-auto">Confirmer</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          <Select>
+            <SelectTrigger className="w-full sm:w-[180px]">
+              <SelectValue placeholder="Filtrer par statut" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les clients</SelectItem>
+              <SelectItem value="active">Clients actifs</SelectItem>
+              <SelectItem value="inactive">Clients inactifs</SelectItem>
+            </SelectContent>
+          </Select>
+        </motion.div>
 
-      {/* User Details Modal */}
-      {selectedUserId && (
-        <Dialog open={!!selectedUserId} onOpenChange={(open) => !open && setSelectedUserId(null)}>
-          <DialogContent className="sm:max-w-[800px] w-[95%] mx-auto">
-            <DialogHeader>
-              <DialogTitle>Détails du Client</DialogTitle>
-              <DialogDescription>
-                Informations complètes et historique des activités
-              </DialogDescription>
-            </DialogHeader>
-            {selectedUser && (
-              <Tabs defaultValue="info" className="w-full">
-                <TabsList className="w-full flex">
-                  <TabsTrigger value="info" className="flex-1">Informations</TabsTrigger>
-                  <TabsTrigger value="history" className="flex-1">Historique</TabsTrigger>
-                  <TabsTrigger value="stats" className="flex-1">Statistiques</TabsTrigger>
-                </TabsList>
-                <TabsContent value="info">
-                  <div className="grid gap-4 sm:gap-6">
-                    <div className="flex flex-col sm:flex-row items-center gap-4">
-                      <Avatar className="h-16 w-16">
-                        <AvatarImage src={selectedUser.photo_profil} />
-                        <AvatarFallback>
-                          {selectedUser.prenom.charAt(0)}{selectedUser.nom.charAt(0)}
+        {/* Liste des clients */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden"
+        >
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead style={{ color: colors.darkGray }}>Client</TableHead>
+                <TableHead style={{ color: colors.darkGray }}>Contact</TableHead>
+                <TableHead style={{ color: colors.darkGray }}>Points</TableHead>
+                <TableHead style={{ color: colors.darkGray }}>Transactions</TableHead>
+                <TableHead style={{ color: colors.darkGray }}>Statut</TableHead>
+                <TableHead style={{ color: colors.darkGray }}>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {usersWithPoints?.map((user: any) => (
+                <TableRow key={user.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={user.photo_profil || ''} />
+                        <AvatarFallback style={{ backgroundColor: `${colors.orange}20`, color: colors.orange }}>
+                          {user.prenom?.[0]}{user.nom?.[0]}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="text-center sm:text-left">
-                        <h3 className="text-xl font-bold">
-                          {selectedUser.prenom} {selectedUser.nom}
-                        </h3>
-                        <p className="text-muted-foreground">{selectedUser.email}</p>
+                      <div>
+                        <div className="font-medium" style={{ color: colors.darkGray }}>
+                          {user.prenom} {user.nom}
+                        </div>
+                        <div className="text-sm" style={{ color: colors.gray }}>
+                          Client depuis {new Date(user.createdAt).toLocaleDateString()}
+                        </div>
                       </div>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <h4 className="text-sm font-medium text-muted-foreground">Téléphone</h4>
-                        <p>{selectedUser.telephone || '-'}</p>
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-medium text-muted-foreground">Statut</h4>
-                        <Badge variant={selectedUser.actif ? 'default' : 'secondary'}>
-                          {selectedUser.actif ? 'Actif' : 'Inactif'}
-                        </Badge>
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-medium text-muted-foreground">Date d'inscription</h4>
-                        <p>{new Date(selectedUser.createdAt).toLocaleDateString()}</p>
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-medium text-muted-foreground">Dernière activité</h4>
-                        <p>{new Date(selectedUser.updatedAt).toLocaleDateString()}</p>
-                      </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="space-y-1">
+                      <div className="text-sm" style={{ color: colors.gray }}>{user.email}</div>
+                      <div className="text-sm" style={{ color: colors.gray }}>{user.telephone || '-'}</div>
                     </div>
-                  </div>
-                </TabsContent>
-                <TabsContent value="history">
-                  <div className="space-y-4">
-                    <h4 className="font-medium">Historique des transactions</h4>
-                    {transactionHistory?.length ? (
-                      <div className="border rounded-lg">
-                        {transactionHistory.map((transaction) => (
-                          <div key={transaction.id} className="p-4 border-b flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                            <div>
-                              <p className="font-medium">{transaction.description}</p>
-                              <p className="text-sm text-muted-foreground">
-                                {new Date(transaction.date).toLocaleDateString()}
-                              </p>
-                            </div>
-                            <Badge variant="outline">
-                              {transaction.amount} pts
-                            </Badge>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-muted-foreground text-center py-8">
-                        Aucun historique disponible
-                      </p>
-                    )}
-                  </div>
-                </TabsContent>
-                <TabsContent value="stats">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-sm font-medium">Points de fidélité</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="text-2xl sm:text-3xl font-bold">
-                          {userPoints || 0}
-                        </div>
-                        <p className="text-xs sm:text-sm text-muted-foreground mt-2">
-                          +15% par rapport au mois dernier
-                        </p>
-                      </CardContent>
-                    </Card>
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-sm font-medium">Transactions</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="text-2xl sm:text-3xl font-bold">
-                          {transactionCount || 0}
-                        </div>
-                        <p className="text-xs sm:text-sm text-muted-foreground mt-2">
-                          Fréquence: 2.5/mois
-                        </p>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </TabsContent>
-              </Tabs>
-            )}
-            <DialogFooter className="flex-col sm:flex-row gap-2">
-              <Button variant="outline" onClick={() => setSelectedUserId(null)} className="w-full sm:w-auto">
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium" style={{ color: colors.orange }}>{user.points || 0}</span>
+                      <span className="text-sm" style={{ color: colors.gray }}>points</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm" style={{ color: colors.gray }}>
+                      {transactionCount || 0} transactions
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge 
+                      variant={user.actif ? "default" : "secondary"}
+                      style={{ 
+                        backgroundColor: user.actif ? `${colors.orange}20` : 'rgb(243 244 246)',
+                        color: user.actif ? colors.orange : colors.gray
+                      }}
+                    >
+                      {user.actif ? "Actif" : "Inactif"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        className="hover:bg-gray-100"
+                        onClick={() => generateUserQR(user.id)}
+                      >
+                        <QrCode className="h-4 w-4" style={{ color: colors.orange }} />
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        className="hover:bg-gray-100"
+                        onClick={() => router.push(`/admin/users/${user.id}`)}
+                      >
+                        <Edit className="h-4 w-4" style={{ color: colors.orange }} />
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        className="hover:bg-gray-100"
+                        onClick={() => toggleUserStatus(user.id)}
+                      >
+                        {user.actif ? (
+                          <ToggleRight className="h-4 w-4" style={{ color: colors.orange }} />
+                        ) : (
+                          <ToggleLeft className="h-4 w-4" style={{ color: colors.gray }} />
+                        )}
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </motion.div>
+
+        {/* Modal QR Code */}
+        <Dialog open={isAddPointsOpen} onOpenChange={setIsAddPointsOpen}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle style={{ color: colors.darkGray }}>
+                Code QR Client
+              </DialogTitle>
+              <DialogDescription style={{ color: colors.gray }}>
+                Scannez ce code pour identifier rapidement le client
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex justify-center p-4 bg-white rounded-lg">
+              {qrCodeValue && (
+                <QRCodeComponent
+                  value={qrCodeValue}
+                  size={200}
+                  style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+                />
+              )}
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsAddPointsOpen(false)}>
                 Fermer
               </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      )}
+      </div>
     </div>
   )
 }

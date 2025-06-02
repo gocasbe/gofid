@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, JSX } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -30,15 +30,18 @@ import {
   FormMessage 
 } from '@/components/ui/form';
 import { toast } from "sonner";
-import { Loader2, Scan } from 'lucide-react';
+import { Loader2, Scan, ArrowLeft, User, MinusCircle, Building2 } from 'lucide-react';
 import axios from 'axios';
 import { API_URL, axiosConfig } from '@/lib/axios-config';
 import { Store } from '@/types/types.interface';
-import { mainColor } from '@/utils/colors';
+import { colors } from '@/utils/colors';
+import { motion } from 'framer-motion';
 
 // Schema de validation
 const removePointsSchema = z.object({
-  points: z.number().min(10, "Le retrait minimum est de 10 points"),
+  points: z.number().min(1, "Le nombre de points doit être supérieur à 0"),
+  raison: z.string().min(1, "Veuillez indiquer une raison"),
+  magasin_id: z.string().min(1, "Sélectionnez un magasin"),
 });
 
 type RemovePointsFormData = z.infer<typeof removePointsSchema>;
@@ -54,7 +57,6 @@ interface QRCodeResponse {
 }
 
 export default function RemovePointsPage() {
-  // États
   const [isQRScannerOpen, setIsQRScannerOpen] = useState(true);
   const [scannedQRData, setScannedQRData] = useState<QRCodeResponse['data'] | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,26 +64,24 @@ export default function RemovePointsPage() {
   const [storeData, setStoreData] = useState<Store[]>([]);
   const [selectedStoreId, setSelectedStoreId] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
-  const [points, setPoints] = useState<number>(0);
+  const [userPoints, setUserPoints] = useState<number>(0);
 
-  // Initialisation du formulaire
   const form = useForm<RemovePointsFormData>({
     resolver: zodResolver(removePointsSchema),
     defaultValues: {
       points: 0,
+      raison: "",
+      magasin_id: "",
     },
   });
 
-  // Récupération des données initiales
   useEffect(() => {
     const fetchUserAndStores = async () => {
       try {
-        // Récupérer les infos utilisateur
         const userResponse = await axios.get(`${API_URL}/api/auth/me`, axiosConfig());
         const userData = userResponse.data.user;
         localStorage.setItem("userId", userData.id);
 
-        // Récupérer les magasins de l'utilisateur
         const storeRes = await axios.get(`${API_URL}/api/stores/user/${userData.id}`, axiosConfig());
         setStoreData(storeRes.data);
         setSelectedStoreId(storeRes.data[0]?.id?.toString() || "");
@@ -100,7 +100,6 @@ export default function RemovePointsPage() {
     fetchUserAndStores();
   }, []);
 
-  // Vérification des permissions caméra
   useEffect(() => {
     const checkCameraPermission = async () => {
       try {
@@ -119,12 +118,18 @@ export default function RemovePointsPage() {
     checkCameraPermission();
   }, []);
 
-  // Gestion du scan QR
-  const handleQRScanSuccess = (qrData: string) => {
+  const handleQRScanSuccess = async (qrData: string) => {
     try {
       const qrDataJson = JSON.parse(qrData) as QRCodeResponse;
       setScannedQRData(qrDataJson.data);
-      console.log("QR Code scanné:", qrDataJson.data);
+      
+      // Récupérer les points de l'utilisateur
+      const pointsResponse = await axios.get(
+        `${API_URL}/api/users/${qrDataJson.data.userId}/points`,
+        axiosConfig()
+      );
+      setUserPoints(pointsResponse.data.totalPoints);
+      
       toast.success("QR code scanné avec succès", {
         description: `Nom utilisateur: ${qrDataJson.data?.nom}`,
       });
@@ -143,262 +148,249 @@ export default function RemovePointsPage() {
     setIsQRScannerOpen(true);
   };
 
-  // Fonction pour retirer des points
-  const removePointsByQRCode2 = async (params: {
-    qrData: QRCodeResponse['data'];
-    points: number;
-    magasin_id: string;
-  }) => {
-    console.log("Données a envoyer:", params);
+  const onSubmit = async (data: RemovePointsFormData) => {
+    if (!scannedQRData) {
+      toast.error("Veuillez d'abord scanner un QR code");
+      return;
+    }
+
+    if (data.points > userPoints) {
+      toast.error("Le client n'a pas assez de points");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const response = await axios.post(
         `${API_URL}/api/points/remove-by-qrcode`,
         {
-          qrData: params.qrData,
-          points: params.points,
-          magasin_id: params.magasin_id,
+          qrData: scannedQRData,
+          points: data.points,
+          magasin_id: selectedStoreId,
+          raison: data.raison,
         },
         axiosConfig()
       );
 
       toast.success("Points retirés avec succès", {
-        description: `${response.data.data.points_removed} points ont été retirés. Nouveau solde: ${response.data.data.new_balance} points`,
+        description: `${data.points} points ont été retirés`,
       });
-      
+
       form.reset();
       setScannedQRData(null);
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.message + (err.response?.data?.error_code ? ` (Code erreur: ${err.response.data.error_code})` : "") || "Erreur lors du retrait des points";
-      setError(errorMsg);
+      setUserPoints(0);
+    } catch (err) {
+      const errorMsg = axios.isAxiosError(err) 
+        ? err.response?.data?.message || "Erreur lors du retrait des points"
+        : "Une erreur inattendue s'est produite";
       toast.error(errorMsg);
     } finally {
       setIsSubmitting(false);
     }
   };
-  const removePointsByQRCode = async (params: {
-    qrData: QRCodeResponse['data'];
-    points: number;
-    magasin_id: string;
-    raison?: string;
-  }) => {
-    console.log("Données a envoyer:", params);
-    setIsSubmitting(true);
-    try {
-      const response = await axios.post(
-        `${API_URL}/api/points/remove-by-qrcode`,
-        {
-          qrData: params.qrData,
-          points: params.points,
-          magasin_id: params.magasin_id,
-          raison: params.raison || 'Retrait de points'
-        },
-        axiosConfig()
-      );
-      
-      // La requête a réussi, on affiche le succès
-      toast.success("Points retirés avec succès", {
-        description: `${response.data.data.points_removed} points ont été retirés. Nouveau solde: ${response.data.data.new_balance} points`,
-      });
-      
-      form.reset();
-      setScannedQRData(null);
-      setError(null);
-      
-    } catch (err: any) {
-      console.error('Erreur détaillée:', err);
-      const errorMsg = err.response?.data?.message || "Erreur lors du retrait des points";
-      const errorCode = err.response?.data?.error_code;
-      
-      // Gestion des erreurs spécifiques
-      let displayMessage = errorMsg;
-      switch(errorCode) {
-        case 'UNAUTHORIZED_STORE':
-          displayMessage = "Vous n'êtes pas autorisé à gérer les points pour ce magasin";
-          break;
-        case 'USER_NOT_FOUND':
-          displayMessage = "Utilisateur non trouvé";
-          break;
-        case 'qrcodeinvalid':
-          displayMessage = "QR code invalide ou expiré";
-          break;
-        case 'INSUFFICIENT_POINTS':
-          displayMessage = "Solde de points insuffisant";
-          break;
-        case 'MINIMUM_POINTS_REQUIRED':
-          displayMessage = "Le client doit avoir un minimum de 10 points pour effectuer un retrait";
-          break;
-      }
-      
-      setError(displayMessage);
-      toast.error(displayMessage);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }; 
-  // Soumission du formulaire
-  const onSubmit = (data: RemovePointsFormData) => {
-    if (!scannedQRData) {
-      toast.error("Veuillez scanner un QR code avant de soumettre");
-      return;
-    }
-
-    removePointsByQRCode({
-      qrData: scannedQRData,
-      points: data.points,
-      magasin_id: selectedStoreId,
-    });
-  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 flex flex-col items-center">
-      {/* Header stylé */}
-      <div className="w-full max-w-md text-center mb-8">
-        <h1 className={`text-4xl font-extrabold text-[${mainColor}] mb-2`}>POINTS-</h1>
-        <p className="text-gray-500">Retrait de points en 1 scan</p>
-      </div>
+    <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
+      <div className="container mx-auto p-4 sm:p-6 space-y-6">
+        {/* En-tête */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+        >
+          <div className="flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              onClick={() => window.history.back()}
+              className="p-2 hover:bg-gray-100 rounded-full"
+            >
+              <ArrowLeft className="h-5 w-5" style={{ color: colors.darkGray }} />
+            </Button>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: colors.darkGray }}>
+                Retirer des points
+              </h1>
+              <p className="text-sm mt-1" style={{ color: colors.gray }}>
+                Scannez un QR code client pour retirer des points
+              </p>
+            </div>
+          </div>
+        </motion.div>
 
-      {/* Carte principale */}
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden border border-red-100">
-        {/* Bandeau */}
-        <div className={`bg-[${mainColor}] p-4 text-white text-center`}>
-          <Scan className="h-6 w-6 mx-auto mb-2" />
-          <h2 className="text-xl font-bold">Scanner & Retirer</h2>
-        </div>
+        {/* Contenu principal */}
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Section Scanner */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 rounded-lg" style={{ backgroundColor: `${colors.orange}20` }}>
+                <Scan className="h-5 w-5" style={{ color: colors.orange }} />
+              </div>
+              <h2 className="text-lg font-semibold" style={{ color: colors.darkGray }}>
+                Scanner un QR Code
+              </h2>
+            </div>
 
-        <div className="p-6">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              {/* Bouton de scan géant */}
-              <div className="text-center">
-                <Button 
-                  type="button" 
-                  onClick={() => setIsQRScannerOpen(true)}
-                  className={`w-full py-8 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-lg ${
-                    scannedQRData 
-                      ? 'bg-gradient-to-r from-green-600 to-green-700 hover:from-green-600 hover:to-green-600 text-white' 
-                      : `bg-[${mainColor}] hover:from-[${mainColor}] hover:to-[${mainColor}] text-white`
-                  }`}
-                >
-                  <div className="flex flex-col items-center space-y-3">
-                    <span className="text-xl font-bold tracking-wide">
-                      {scannedQRData 
-                        ? '✅ QR Code Validé!' 
-                        : '📸 Scanner le QR Code'}
-                    </span>
-                    <span className="text-sm opacity-90">
-                      {scannedQRData 
-                        ? 'Prêt pour le retrait' 
-                        : 'Cliquez pour démarrer'}
-                    </span>
+            {scannedQRData ? (
+              <div className="space-y-4">
+                <div className="p-4 rounded-lg bg-green-50 border border-green-100">
+                  <div className="flex items-start gap-3">
+                    <User className="h-5 w-5 mt-1 text-green-600" />
+                    <div>
+                      <p className="font-medium text-green-900">{scannedQRData.nom}</p>
+                      <p className="text-sm text-green-600">{scannedQRData.email}</p>
+                      <p className="text-sm font-medium mt-2 text-green-800">
+                        Points disponibles : {userPoints}
+                      </p>
+                    </div>
                   </div>
+                </div>
+                <Button 
+                  onClick={handleOpenScanner}
+                  variant="outline"
+                  className="w-full"
+                >
+                  Scanner un autre code
                 </Button>
               </div>
+            ) : (
+              <Button 
+                onClick={handleOpenScanner} 
+                className="w-full h-32 flex flex-col gap-3"
+                variant="outline"
+                style={{ borderColor: colors.orange, color: colors.orange }}
+              >
+                <Scan className="h-6 w-6" />
+                <span>Cliquez pour scanner</span>
+              </Button>
+            )}
+          </motion.div>
 
-              {scannedQRData && (
-                <div className="space-y-6">
-                  {/* Informations du client */}
-                  <div className="p-4 bg-gray-50 rounded-lg">
-                    <h3 className="font-semibold mb-2">Client scanné:</h3>
-                    <p className="text-gray-600">Nom: {scannedQRData.nom}</p>
-                    <p className="text-gray-600">Email: {scannedQRData.email}</p>
-                  </div>
+          {/* Section Formulaire */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 rounded-lg" style={{ backgroundColor: `${colors.orange}20` }}>
+                <MinusCircle className="h-5 w-5" style={{ color: colors.orange }} />
+              </div>
+              <h2 className="text-lg font-semibold" style={{ color: colors.darkGray }}>
+                Détails du retrait
+              </h2>
+            </div>
 
-                  {/* Sélection du magasin */}
-                  <div>
-                    <FormLabel>Magasin</FormLabel>
-                    <Select
-                      value={selectedStoreId}
-                      onValueChange={setSelectedStoreId}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Sélectionnez un magasin" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {storeData.map((store) => (
-                          <SelectItem key={store.id} value={store.id.toString()}>
-                            {store.nom}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <FormField
+                  control={form.control}
+                  name="points"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel style={{ color: colors.darkGray }}>Points à retirer</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min="1"
+                          max={userPoints}
+                          placeholder="0"
+                          {...field}
+                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                          className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                        />
+                      </FormControl>
+                      {userPoints > 0 && (
+                        <p className="text-sm" style={{ color: colors.gray }}>
+                          Maximum : {userPoints} points
+                        </p>
+                      )}
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-                  {/* Nombre de points à retirer */}
-                  <FormField
-                    control={form.control}
-                    name="points" 
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Points à retirer</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            disabled
-                            {...field}
-                            value={10}
-                            onChange={(e) => {
-                              field.onChange(10);
-                              setPoints(10);
-                            }}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                <FormField
+                  control={form.control}
+                  name="raison"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel style={{ color: colors.darkGray }}>Raison du retrait</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Ex: Utilisation pour une récompense"
+                          {...field}
+                          className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-                  {/* Bouton de soumission */}
-                  <Button
-                    type="submit"
-                    className="w-full bg-red-600 hover:bg-red-700 text-white"
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Retrait en cours...
-                      </>
-                    ) : (
-                      'Retirer les points'
-                    )}
-                  </Button>
-                </div>
-              )}
-            </form>
-          </Form>
+                <FormField
+                  control={form.control}
+                  name="magasin_id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel style={{ color: colors.darkGray }}>Magasin</FormLabel>
+                      <Select
+                        value={selectedStoreId}
+                        onValueChange={(value) => setSelectedStoreId(value)}
+                      >
+                        <SelectTrigger className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]">
+                          <SelectValue placeholder="Sélectionnez un magasin" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {storeData.map((store) => (
+                            <SelectItem key={store.id} value={store.id.toString()}>
+                              {store.nom}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={isSubmitting || !scannedQRData}
+                  style={{ 
+                    backgroundColor: colors.orange,
+                    color: 'white',
+                    opacity: (!scannedQRData || isSubmitting) ? 0.5 : 1
+                  }}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Retrait en cours...
+                    </>
+                  ) : (
+                    'Retirer les points'
+                  )}
+                </Button>
+              </form>
+            </Form>
+          </motion.div>
         </div>
       </div>
 
-      {/* Modal du scanner QR */}
-      <Dialog open={isQRScannerOpen} onOpenChange={setIsQRScannerOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Scanner le QR code</DialogTitle>
-            <DialogDescription>
-              Placez le QR code du client dans le cadre de la caméra
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex items-center space-x-2">
-            <div className="grid flex-1 gap-2">
-              <QRScanner 
-                isOpen={isQRScannerOpen} 
-                onClose={() => setIsQRScannerOpen(false)} 
-                onScanSuccess={handleQRScanSuccess}
-              />
-            </div>  
-          </div>
-          <DialogFooter className="sm:justify-start">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setIsQRScannerOpen(false)}
-            >
-              Fermer
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* QR Scanner Dialog */}
+      <QRScanner
+        isOpen={isQRScannerOpen}
+        onClose={() => setIsQRScannerOpen(false)}
+        onScanSuccess={handleQRScanSuccess}
+      />
     </div>
   );
 }

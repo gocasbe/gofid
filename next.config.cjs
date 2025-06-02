@@ -1,6 +1,4 @@
-import nextPWA from 'next-pwa';
-
-const withPWA = nextPWA({
+const withPWA = require('next-pwa')({
   dest: "public",
   register: true,
   skipWaiting: true,
@@ -35,10 +33,11 @@ const nextConfig = {
     // This helps with SSR/SSG issues
     // serverActions: true,
     // Improved error handling during build
-    serverComponentsExternalPackages: ['mysql2']
+    serverComponentsExternalPackages: ['mysql2'],
+    // Désactiver temporairement le prérendu statique pour résoudre les erreurs
+    appDir: true,
+    serverActions: false
   }
 };
 
-// module.exports = nextConfig;
-
-export default withPWA(nextConfig);
+module.exports = withPWA(nextConfig);

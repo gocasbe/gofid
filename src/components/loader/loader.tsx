@@ -1,5 +1,5 @@
 import React from 'react';
-
+import { colors } from '@/utils/colors';
 interface LoaderProps {
   message?: string;
   size?: 'sm' | 'md' | 'lg';
@@ -46,10 +46,10 @@ const Loader: React.FC<LoaderProps> = ({
     <div className="fixed inset-0 flex items-center justify-center z-50 backdrop-blur-[2px]">
         <div className="bg-white bg-opacity-50 rounded-xl p-8 shadow-xl flex flex-col items-center border border-gray-100">
           <div className="relative w-20 h-20">
-            <div className="w-full h-full absolute border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-            <div className="w-full h-full absolute border-4 border-transparent border-t-blue-300 rounded-full animate-spin animation-delay-200"></div>
+            <div className={`w-full h-full absolute border-4 border-[${colors.orange}] border-t-transparent rounded-full animate-spin`}></div>
+            <div className={`w-full h-full absolute border-4 border-transparent border-t-[${colors.orange}] rounded-full animate-spin animation-delay-200`}></div>
           </div>
-          <p className="mt-6 md:min-w-64 text-center text-lg font-semibold text-gray-800 bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent">
+          <p className={`mt-6 md:min-w-64 text-center text-lg font-semibold text-gray-800 bg-gradient-to-r from-[${colors.lightGray}] to-[${colors.orange}] bg-clip-text text-transparent`}>
             {message ? message : 'Chargement des informations...'}
           </p>
         </div>

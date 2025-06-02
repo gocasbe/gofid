@@ -2,7 +2,7 @@
 import { useState, ChangeEvent, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Edit, Trash2, Store as StoreIcon, MapPin, Phone, Mail, Globe, Plus
+  Edit, Trash2, Store as StoreIcon, MapPin, Phone, Mail, Globe, Plus, ArrowLeft
 } from 'lucide-react'
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
@@ -19,6 +19,8 @@ import { StoreForm } from '@/components/store/store-component'
 import axios from 'axios'
 import { API_URL, axiosConfig } from '@/lib/axios-config'
 import { toast } from 'sonner'
+import { colors } from '@/utils/colors'
+import { motion } from 'framer-motion'
 
 export default function StoreDashboard() {
   const router = useRouter()
@@ -164,79 +166,133 @@ export default function StoreDashboard() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle className="text-center text-red-600">Erreur</CardTitle>
-          </CardHeader>
-          <CardContent className="text-center">
-            <p className="text-gray-600">{error}</p>
-          </CardContent>
-        </Card>
+      <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white p-4">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="container mx-auto max-w-md"
+        >
+          <Card className="border border-gray-100 shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-center" style={{ color: colors.orange }}>Erreur</CardTitle>
+            </CardHeader>
+            <CardContent className="text-center">
+              <p style={{ color: colors.gray }}>{error}</p>
+            </CardContent>
+          </Card>
+        </motion.div>
       </div>
     )
   }
 
   if (!store) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle className="text-center">Aucun magasin trouvé</CardTitle>
-          </CardHeader>
-          <CardContent className="text-center">
-            <p className="text-gray-600">Vous n'avez pas encore de magasin configuré.</p>
-          </CardContent>
-          <CardFooter className="flex justify-center">
-            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-              <DialogTrigger asChild>
-                <Button className="flex items-center gap-2">
-                  <Plus className="h-4 w-4" />
-                  Créer un magasin
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[600px]">
-                <DialogHeader>
-                  <DialogTitle>Créer un nouveau magasin</DialogTitle>
-                  <DialogDescription>Remplissez les informations pour créer votre magasin.</DialogDescription>
-                </DialogHeader>
-                <StoreForm
-                  formData={createFormData}
-                  handleChange={handleCreateInputChange}
-                  setFormData={setCreateFormData}
-                  mode="create"
-                />
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>Annuler</Button>
-                  <Button onClick={handleCreateStore}>Créer le magasin</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </CardFooter>
-        </Card>
+      <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white p-4">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="container mx-auto max-w-md"
+        >
+          <Card className="border border-gray-100 shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-center" style={{ color: colors.darkGray }}>
+                Aucun magasin trouvé
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-center">
+              <p style={{ color: colors.gray }}>Vous n'avez pas encore de magasin configuré.</p>
+            </CardContent>
+            <CardFooter className="flex justify-center">
+              <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button 
+                    className="flex items-center gap-2"
+                    style={{ backgroundColor: colors.orange, color: 'white' }}
+                  >
+                    <Plus className="h-4 w-4" />
+                    Créer un magasin
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[600px]">
+                  <DialogHeader>
+                    <DialogTitle style={{ color: colors.darkGray }}>
+                      Créer un nouveau magasin
+                    </DialogTitle>
+                    <DialogDescription style={{ color: colors.gray }}>
+                      Remplissez les informations pour créer votre magasin.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <StoreForm
+                    formData={createFormData}
+                    handleChange={handleCreateInputChange}
+                    setFormData={setCreateFormData}
+                    mode="create"
+                  />
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+                      Annuler
+                    </Button>
+                    <Button 
+                      onClick={handleCreateStore}
+                      style={{ backgroundColor: colors.orange }}
+                    >
+                      Créer le magasin
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </CardFooter>
+          </Card>
+        </motion.div>
       </div>
     )
   }
+
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Gestion du Magasin</h1>
-            <p className="mt-1 text-sm text-gray-600">Gérez les informations de votre magasin</p>
+    <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
+      <div className="container mx-auto p-4 sm:p-6 space-y-6">
+        {/* En-tête */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+        >
+          <div className="flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              onClick={() => window.history.back()}
+              className="p-2 hover:bg-gray-100 rounded-full"
+            >
+              <ArrowLeft className="h-5 w-5" style={{ color: colors.darkGray }} />
+            </Button>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: colors.darkGray }}>
+                Gestion du Magasin
+              </h1>
+              <p className="text-sm mt-1" style={{ color: colors.gray }}>
+                Gérez les informations de votre magasin
+              </p>
+            </div>
           </div>
-          <div className="mt-4 sm:mt-0 flex gap-2">
+          <div className="flex gap-2">
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" className="flex items-center gap-2">
+                <Button 
+                  variant="outline" 
+                  className="flex items-center gap-2"
+                  style={{ borderColor: colors.orange, color: colors.orange }}
+                >
                   <Edit className="h-4 w-4" />
                   Modifier
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[600px]">
                 <DialogHeader>
-                  <DialogTitle>Modifier les informations du magasin</DialogTitle>
-                  <DialogDescription>
+                  <DialogTitle style={{ color: colors.darkGray }}>
+                    Modifier les informations du magasin
+                  </DialogTitle>
+                  <DialogDescription style={{ color: colors.gray }}>
                     Mettez à jour les informations de votre magasin ici.
                   </DialogDescription>
                 </DialogHeader>
@@ -250,7 +306,10 @@ export default function StoreDashboard() {
                   <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
                     Annuler
                   </Button>
-                  <Button onClick={handleUpdateStore}>
+                  <Button 
+                    onClick={handleUpdateStore}
+                    style={{ backgroundColor: colors.orange }}
+                  >
                     Enregistrer les modifications
                   </Button>
                 </DialogFooter>
@@ -259,144 +318,104 @@ export default function StoreDashboard() {
 
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="destructive" className="flex items-center gap-2">
+                <Button 
+                  variant="outline" 
+                  className="flex items-center gap-2"
+                  style={{ borderColor: 'rgb(239 68 68)', color: 'rgb(239 68 68)' }}
+                >
                   <Trash2 className="h-4 w-4" />
                   Supprimer
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Êtes-vous absolument sûr ?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Cette action ne peut pas être annulée. Cela supprimera définitivement votre magasin
+                  <AlertDialogTitle style={{ color: colors.darkGray }}>
+                    Êtes-vous sûr ?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription style={{ color: colors.gray }}>
+                    Cette action est irréversible. Cela supprimera définitivement votre magasin
                     et toutes les données associées.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Annuler</AlertDialogCancel>
-                  <AlertDialogAction
+                  <AlertDialogAction 
                     onClick={handleDeleteStore}
-                    className="bg-red-600 hover:bg-red-700"
+                    style={{ backgroundColor: 'rgb(239 68 68)' }}
                   >
-                    Supprimer définitivement
+                    Supprimer
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Informations principales */}
-          <Card>
+        {/* Informations du magasin */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="grid md:grid-cols-2 gap-6"
+        >
+          {/* Détails principaux */}
+          <Card className="border border-gray-100 shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <StoreIcon className="h-5 w-5" />
-                Informations principales
+              <CardTitle className="flex items-center gap-2" style={{ color: colors.darkGray }}>
+                <StoreIcon className="h-5 w-5" style={{ color: colors.orange }} />
+                Informations générales
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="flex items-center gap-4">
-                <img
-                  src={store.logo || '/default-store-logo.png'}
-                  alt={`Logo ${store.nom}`}
-                  className="h-24 w-24 rounded-lg object-cover border"
-                />
-                <div>
-                  <h2 className="text-xl font-semibold">{store.nom}</h2>
-                  <Badge variant={store.actif ? "default" : "secondary"} className="mt-2">
-                    {store.actif ? "Actif" : "Inactif"}
-                  </Badge>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <h3 className="font-medium" style={{ color: colors.darkGray }}>{store.nom}</h3>
+                <div className="flex items-start gap-2">
+                  <MapPin className="h-4 w-4 mt-1" style={{ color: colors.gray }} />
+                  <div style={{ color: colors.gray }}>
+                    <p>{store.adresse}</p>
+                    <p>{store.code_postal} {store.ville}</p>
+                    <p>{store.pays}</p>
+                  </div>
                 </div>
               </div>
-              <Separator />
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <MapPin className="h-5 w-5 text-gray-500 mt-1" />
-                  <div>
-                    <p className="font-medium">Adresse</p>
-                    <p className="text-sm text-gray-600">{store.adresse}</p>
-                    <p className="text-sm text-gray-600">{store.code_postal} {store.ville}</p>
-                    <p className="text-sm text-gray-600">{store.pays}</p>
-                  </div>
+            </CardContent>
+          </Card>
+
+          {/* Contact */}
+          <Card className="border border-gray-100 shadow-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2" style={{ color: colors.darkGray }}>
+                <Mail className="h-5 w-5" style={{ color: colors.orange }} />
+                Contact
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2" style={{ color: colors.gray }}>
+                  <Phone className="h-4 w-4" />
+                  <span>{store.telephone}</span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <Phone className="h-5 w-5 text-gray-500" />
-                  <div>
-                    <p className="font-medium">Téléphone</p>
-                    <p className="text-sm text-gray-600">{store.telephone}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Mail className="h-5 w-5 text-gray-500" />
-                  <div>
-                    <p className="font-medium">Email</p>
-                    <p className="text-sm text-gray-600">{store.email}</p>
-                  </div>
+                <div className="flex items-center gap-2" style={{ color: colors.gray }}>
+                  <Mail className="h-4 w-4" />
+                  <span>{store.email}</span>
                 </div>
                 {store.site_web && (
-                  <div className="flex items-center gap-3">
-                    <Globe className="h-5 w-5 text-gray-500" />
-                    <div>
-                      <p className="font-medium">Site web</p>
-                      <a
-                        href={store.site_web}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-blue-600 hover:underline"
-                      >
-                        {store.site_web}
-                      </a>
-                    </div>
+                  <div className="flex items-center gap-2" style={{ color: colors.gray }}>
+                    <Globe className="h-4 w-4" />
+                    <a 
+                      href={store.site_web} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="hover:text-[#F25828] transition-colors"
+                    >
+                      {store.site_web}
+                    </a>
                   </div>
                 )}
               </div>
             </CardContent>
           </Card>
-
-          {/* Statistiques et informations supplémentaires */}
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Statistiques</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <p className="text-sm text-gray-600">Clients fidèles</p>
-                    <p className="text-2xl font-bold">{store.clients || 0}</p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <p className="text-sm text-gray-600">Programmes actifs</p>
-                    <p className="text-2xl font-bold">{store.loyaltyProgram ? 1 : 0}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Actions rapides</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <Button
-                  variant="outline"
-                  className="w-full justify-start"
-                  onClick={() => router.push('/admin/fidelite')}
-                >
-                  Gérer le programme de fidélité
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start"
-                  onClick={() => router.push('/admin/users')}
-                >
-                  Voir tous les clients
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   )

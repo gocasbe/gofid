@@ -14,8 +14,13 @@ import axios from 'axios';
 import Loader from '@/components/loader/loader';
 import { API_URL, axiosConfig } from '@/lib/axios-config';
 import { mainColor } from '@/utils/colors';
-
-
+import { motion } from 'framer-motion';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Camera } from 'lucide-react';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { colors } from '@/utils/colors';
 interface QRCodeResponse {
   data: {
     userId: number;
@@ -189,123 +194,208 @@ export default function ClientProfilePage() {
   }
 
   return (
-    <main className="flex-1 ml-0 p-0">
-      <div className="max-w-4xl mx-auto">
-        {/* En-tête avec titre et bouton modifier */}
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Mon Profil</h1>
+    <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
+      <div className="container mx-auto p-4 sm:p-6 space-y-6">
+        {/* En-tête avec animation */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+        >
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#2093d1] to-[#F25828] bg-clip-text text-transparent">
+              Mon Profil
+            </h1>
+            <p className="text-sm mt-1" style={{ color: colors.darkGray }}>
+              Gérez vos informations personnelles
+            </p>
+          </div>
           {editMode ? (
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setEditMode(false)}>Annuler</Button>
-              <Button onClick={handleSave} disabled={isPending}>
+              <Button 
+                variant="outline" 
+                onClick={() => setEditMode(false)}
+                className="hover:bg-[#F25828]/10"
+              >
+                Annuler
+              </Button>
+              <Button 
+                onClick={handleSave} 
+                disabled={isPending}
+                className="bg-[#F25828] hover:bg-[#F25828]/90 text-white"
+              >
                 {isPending ? 'Sauvegarde...' : 'Enregistrer'}
               </Button>
             </div>
           ) : (
-            <Button onClick={() => setEditMode(true)} className="gap-2">
+            <Button 
+              onClick={() => setEditMode(true)}
+              className="bg-[#F25828] hover:bg-[#F25828]/90 text-white gap-2"
+            >
               <EditIcon className="h-4 w-4" />
               Modifier le profil
             </Button>
           )}
-        </div>
+        </motion.div>
 
-        {/* Carte principale */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        {isLoading ? (
+          <div className="flex justify-center p-8">
+            <Loader size="sm" message="Chargement du profil..." />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Photo de profil */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="lg:col-span-1 space-y-6"
+            >
+              {/* Photo de profil */}
+              <Card className="border-gray-100 overflow-hidden">
+                <div className="h-1 bg-gradient-to-r from-[#2093d1] to-[#F25828] rounded-t-xl" />
+                <CardHeader>
+                  <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Photo de profil</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col items-center space-y-4">
+                  <div className="relative">
+                    <Avatar className="w-32 h-32 border-4 border-[#F25828]/20">
+                      <AvatarImage src={data?.photo_profil || ""} />
+                      <AvatarFallback>
+                        {data?.nom?.[0]?.toUpperCase() || "U"}
+                      </AvatarFallback>
+                    </Avatar>
+                    {editMode && (
+                      <label
+                        htmlFor="photo"
+                        className="absolute bottom-0 right-0 p-2 bg-[#F25828] text-white rounded-full cursor-pointer hover:bg-[#F25828]/90 transition-colors"
+                      >
+                        <Camera size={20} />
+                        <input
+                          type="file"
+                          id="photo"
+                          accept="image/*"
+                          onChange={handleChange}
+                          className="hidden"
+                        />
+                      </label>
+                    )}
+                  </div>
+                  <p className="text-sm text-center" style={{ color: colors.gray }}>
+                    JPG, GIF ou PNG. Taille max. 2MB
+                  </p>
+                </CardContent>
+              </Card>
 
-          {/* Couverture avec dégradé */}
-          <div className={`h-40 w-full bg-[${mainColor}] relative`}>
-            {/* Photo de profil centrée */}
-            <div className="absolute -bottom-16 left-1/2 transform -translate-x-1/2">
-              <div className="relative group w-32 h-32 rounded-full">
-              <Image
-                src={profilePreview || '/images/default-profile.png'}
-                width={128}
-                height={128}
-                className="rounded-full border-4 border-white shadow-lg object-cover w-32 h-32"
-                alt="Photo de profil"
-              />
-              {editMode && (
-                <Button
-                variant="secondary"
-                size="icon"
-                className="absolute bottom-0 right-0 rounded-full w-10 h-10"
-                onClick={() => profileInputRef.current?.click()}
-                >
-                <CameraIcon className="h-5 w-5" />
-                <input
-                  type="file"
-                  name="profilePhoto"
-                  ref={profileInputRef}
-                  className="hidden"
-                  onChange={handleChange}
-                  accept="image/*"
-                />
-                </Button>
+              {/* QR Code */}
+              {data?.type_utilisateur === "CLIENT" && (
+                <Card className="border-gray-100 overflow-hidden">
+                  <div className="h-1 bg-gradient-to-r from-[#2093d1] to-[#F25828] rounded-t-xl" />
+                  <CardHeader>
+                    <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Mon QR Code</CardTitle>
+                    <p className="text-sm" style={{ color: colors.gray }}>
+                      Présentez ce QR code lors de vos achats pour cumuler des points
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-col items-center space-y-4">
+                      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                        <QRDisplay userId={JSON.stringify(qrCodeData)} />
+                      </div>
+                      <div className="text-center">
+                        <p className="text-sm font-medium" style={{ color: colors.darkGray }}>
+                          {data.prenom} {data.nom}
+                        </p>
+                        <p className="text-xs" style={{ color: colors.gray }}>
+                          Code mis à jour toutes les 5 minutes
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               )}
-              </div>
-            </div>
-          </div>
+            </motion.div>
 
-          {/* Infos utilisateur */}
-          <div className="px-6 pt-20 pb-8">
-            {editMode && (
-              <div className="w-full mt-6 space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">Prénom</label>
-                    <Input name="prenom" value={data?.prenom || ''} onChange={handleChange} />
+            {/* Informations personnelles */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="lg:col-span-2"
+            >
+              <Card className="border-gray-100 overflow-hidden">
+                <div className="h-1 bg-gradient-to-r from-[#2093d1] to-[#F25828] rounded-t-xl" />
+                <CardHeader>
+                  <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Informations personnelles</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="nom" style={{ color: colors.darkGray }}>Nom</Label>
+                      <Input
+                        id="nom"
+                        name="nom"
+                        value={data?.nom || ""}
+                        onChange={handleChange}
+                        disabled={!editMode}
+                        className="bg-gray-50 border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="prenom" style={{ color: colors.darkGray }}>Prénom</Label>
+                      <Input
+                        id="prenom"
+                        name="prenom"
+                        value={data?.prenom || ""}
+                        onChange={handleChange}
+                        disabled={!editMode}
+                        className="bg-gray-50 border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">Nom</label>
-                    <Input name="nom" value={data?.nom || ''} onChange={handleChange} />
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">Email</label>
-                    <Input disabled name="email" type="email" value={data?.email || ''} />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">Téléphone</label>
-                    <Input name="telephone" value={data?.telephone || ''} onChange={handleChange} />
-                  </div>
-                </div>
-              </div>
-            )}
-            {!editMode && data && (
-              <div className="text-center mt-4">
-                <h2 className="text-xl font-bold text-gray-900">{`${data.prenom} ${data.nom}`}</h2>
-                <div className="flex flex-wrap justify-center gap-4 mt-3 text-sm text-gray-500">
-                  <span>{data.email}</span>
-                  {data.telephone && <span>{data.telephone}</span>}
-                </div>
-                <div className="flex justify-center w-full mt-4">
-                {data.type_utilisateur === "CLIENT" && <QRDisplay userId={JSON.stringify(qrCodeData)} />}
-                </div>
-              </div>
-            )}
-            {editMode && data && (
-              <div className="text-center mt-4">
-                <h2 className="text-xl font-bold text-gray-900">{`${data.prenom} ${data.nom}`}</h2>
-                <div className="flex flex-wrap justify-center gap-4 mt-3 text-sm text-gray-500">
-                  <span>{data.email}</span>
-                  {data.telephone && <span>{data.telephone}</span>}
-                </div>
-                <div className="flex justify-center w-full mt-4">
-                  {data.type_utilisateur === "CLIENT" && <QRDisplay userId={JSON.stringify(qrCodeData)} />}
-                </div>
-              </div>
-            )}
-          </div>
 
-          {/* Réseaux sociaux */}
-          {/* <div className="border-t border-gray-200 px-6 py-4">
-            <h3 className="font-medium text-gray-900 mb-3">Réseaux sociaux</h3>
-            <ImportedSocialAccounts />
-          </div> */}
-        </div>
+                  <div>
+                    <Label htmlFor="email" style={{ color: colors.darkGray }}>Email</Label>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="email"
+                      value={data?.email || ""}
+                      disabled
+                      className="bg-gray-50 border-gray-200"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="telephone" style={{ color: colors.darkGray }}>Téléphone</Label>
+                    <Input
+                      id="telephone"
+                      name="telephone"
+                      type="tel"
+                      value={data?.telephone || ""}
+                      onChange={handleChange}
+                      disabled={!editMode}
+                      className="bg-gray-50 border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="adresse" style={{ color: colors.darkGray }}>Adresse</Label>
+                      {/* <Textarea
+                        id="adresse"
+                        value={data?.address || ""}
+                        onChange={(e) => handleChange(e)}
+                        className="bg-gray-50 border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                    /> */}
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+        )}
       </div>
-    </main>
+    </div>
   );
 }
 
