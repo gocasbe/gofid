@@ -19,6 +19,7 @@ import Loader from "@/components/loader/loader";
 import { mainColor } from "@/utils/colors";
 import { motion } from "framer-motion";
 import { colors } from "@/utils/colors";
+import { API_URL } from "@/lib/axios-config";
 
 interface Transaction {
   id: number;
@@ -67,7 +68,7 @@ export default function TransactionsPage() {
         }
 
         const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/auth/me`,
+          `${API_URL}/api/auth/me`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -103,7 +104,7 @@ export default function TransactionsPage() {
         }
 
         const response = await axios.get<TransactionResponse>(
-          `${process.env.BACKEND_URL}/api/transactions/history/${user.id}`,
+          `${API_URL}/api/transactions/history/${user.id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

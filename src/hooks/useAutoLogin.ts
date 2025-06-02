@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 
-
+import {API_URL} from "@/lib/axios-config"; // Assure-toi que cette importation est correcte
 
  
 const url = process.env.NEXT_PUBLIC_BACKEND_URL; // Assure-toi que cette variable est bien définie dans .env

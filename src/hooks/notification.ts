@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { Notification } from '@/types/types.interface';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import {API_URL} from '@/lib/axios-config';
 
 export const useUserNotifications = (userId: string | undefined) => {
   return useQuery<Notification[]>({

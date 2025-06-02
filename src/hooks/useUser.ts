@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-
+import {API_URL} from "@/lib/axios-config"; // Assure-toi que cette importation est correcte
 const useUser = () => {
   const [user, setUser] = useState(null); // Stocke les informations de l'utilisateur
   const [loading, setLoading] = useState(true); // Indique si les données sont en cours de chargement
@@ -18,7 +18,7 @@ const useUser = () => {
 
       try {
         // Envoie une requête à l'API pour récupérer les informations de l'utilisateur
-        const response = await axios.get(`${process.env.BACKEND_URL}/api/auth/me`, {
+        const response = await axios.get(`${API_URL}/api/auth/me`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

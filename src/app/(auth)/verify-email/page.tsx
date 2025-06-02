@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
+import { API_URL } from '@/lib/axios-config';
 
 function VerifyEmailContent() {
   const router = useRouter();
@@ -26,7 +27,7 @@ function VerifyEmailContent() {
       }
 
       try {
-        await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/verify-email`, { token });
+        await axios.post(`${API_URL}/api/auth/verify-email`, { token });
         setIsSuccess(true);
         toast.success('Email vérifié avec succès !');
       } catch (error: any) {

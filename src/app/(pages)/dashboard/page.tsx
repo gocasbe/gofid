@@ -45,6 +45,7 @@ import { useTransactionHistory, useUserById } from "@/services/user.api";
 import Loader from "@/components/loader/loader";
 import { motion } from "framer-motion";
 import { colors } from "@/utils/colors";
+import { API_URL } from "@/lib/axios-config";
 
 
 
@@ -196,9 +197,9 @@ export default function DashboardPage() {
 
         // Effectuer la requête GET vers /api/auth/me
         const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/auth/me`,
+          `${API_URL}/api/auth/me`,
           {
-            headers: {
+            headers: {           
               Authorization: `Bearer ${token}`, // Ajouter le token dans les en-têtes
             },
           }
@@ -237,7 +238,7 @@ export default function DashboardPage() {
     const fetchNumberTransactions = async () => {
       try {
         const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/users/${user.id}/number_transactions`,
+          `${API_URL}/api/users/${user.id}/number_transactions`,
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
@@ -257,7 +258,7 @@ export default function DashboardPage() {
     const fetchPoints = async () => {
       try {
         const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/users/${user.id}/points`,
+          `${API_URL}/api/users/${user.id}/points`,
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
@@ -293,7 +294,7 @@ export default function DashboardPage() {
         }
 
         const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/auth/me`,
+          `${API_URL}/api/auth/me`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -329,7 +330,7 @@ export default function DashboardPage() {
         }
 
         const response = await axios.get<TransactionResponse>(
-          `${process.env.BACKEND_URL}/api/transactions/history/${user.id}`,
+          `${API_URL}/api/transactions/history/${user.id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

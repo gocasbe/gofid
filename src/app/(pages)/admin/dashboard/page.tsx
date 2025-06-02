@@ -72,7 +72,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { motion } from "framer-motion";
-
+import {API_URL} from "@/lib/axios-config";
 // Schema de validation pour le formulaire d'ajout de points
 const addPointsSchema = z.object({
   points: z.number().min(1, "Le nombre de points doit être supérieur à 0"),
@@ -429,7 +429,7 @@ export default function DashboardPage() {
 
         // Effectuer la requête GET vers /api/auth/me
         const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/auth/me`,
+          `${API_URL}/api/auth/me`,
           {
             headers: {
               Authorization: `Bearer ${token}`, // Ajouter le token dans les en-têtes
@@ -469,7 +469,7 @@ export default function DashboardPage() {
     const fetchNumberTransactions = async () => {
       try {
         const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/users/${user.id}/number_transactions`,
+          `${API_URL}/api/users/${user.id}/number_transactions`,
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
@@ -489,7 +489,7 @@ export default function DashboardPage() {
     const fetchPoints = async () => {
       try {
         const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/users/${user.id}/points`,
+          `${API_URL}/api/users/${user.id}/points`,
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
@@ -523,7 +523,7 @@ export default function DashboardPage() {
         }
 
         const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/auth/me`,
+          `${API_URL}/api/auth/me`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -558,7 +558,7 @@ export default function DashboardPage() {
         }
 
         const response = await axios.get<TransactionResponse>(
-          `${process.env.BACKEND_URL}/api/transactions/history/${user.id}`,
+          `${API_URL}/api/transactions/history/${user.id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -614,7 +614,7 @@ export default function DashboardPage() {
       }
 
       const response = await axios.post(
-        `${process.env.BACKEND_URL}/api/points/add-by-qr`,
+        `${API_URL}/api/points/add-by-qr`,
         {
           qrData: scannedQRData,
           points: formData.points,

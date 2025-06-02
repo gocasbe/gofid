@@ -2,7 +2,7 @@
 // hooks/useTransactions.ts
 import { useState, useEffect } from "react";
 import axios from "axios";
-
+import { API_URL } from "@/lib/axios-config"; // Assurez-vous que le chemin est correct
 export interface Transaction {
   id: number;
   date: string;
@@ -32,7 +32,7 @@ export function useTransactions(userId: number | undefined, filter: FilterType) 
         if (!token) throw new Error("Token non disponible");
 
         const response = await axios.get(
-          `${process.env.BACKEND_URL}/api/transactions/history/${userId}`,
+          `${API_URL}/api/transactions/history/${userId}`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }

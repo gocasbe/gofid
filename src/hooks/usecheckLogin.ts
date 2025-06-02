@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
-
-const url = process.env.BACKEND_URL ; // Ensure the correct environment variable is used
+import {API_URL} from "@/lib/axios-config"; // Assure-toi que cette importation est correcte
+const url = API_URL;
 interface UseAutoLoginProps {
   path?: string;
 }

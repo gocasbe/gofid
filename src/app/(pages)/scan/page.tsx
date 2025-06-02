@@ -32,7 +32,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Loader from "@/components/loader/loader";
-
+import {API_URL} from "@/lib/axios-config";
 interface InvoiceData {
   adresse: string;
   telephone: string;
@@ -67,6 +67,11 @@ interface Receipt {
   employe?: string;
   message?: string;
 }
+interface FactureMaduka {
+  nom_magasin: string;
+  code_facture: string;
+  montant_total: number;
+}
 
 export default function InvoiceScanner() {
   // Hook pour vérifier la connexion de l'utilisateur==============================
@@ -84,7 +89,6 @@ export default function InvoiceScanner() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [magasinId, setMagasinId] = useState<number | null>(null);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
-  const url = process.env.BACKEND_URL;
   const router = useRouter();
 
   // Fetch les fichiers de l'API=========================================
@@ -340,6 +344,57 @@ export default function InvoiceScanner() {
     return receipt;
   }
 
+  function extraireInfosFactureMadukav2(texteFacture: string): FactureMaduka | null {
+  // Normalisation du texte pour tolérer les erreurs OCR
+  const texteNormalise = texteFacture
+    .replace(/[^a-zA-Z0-9€.,\/\s]/g, ' ') // Supprime les caractères bizarres
+    .replace(/\s+/g, ' ') // Réduit les espaces multiples
+    .replace(/([0-9]),([0-9])/g, '$1.$2') // Normalise les décimales
+    .toUpperCase();
+
+  // 1. Extraction tolérante du nom du magasin (avec jusqu'à 2 caractères manquants)
+  const regexNomMagasin = /(M[ _-]?A[ _-]?D[ _-]?U[ _-]?K[ _-]?A|A[ _-]?F[ _-]?R[ _-]?I[ _-]?C[ _-]?A[ _-]?S[ _-]?H[ _-]?O[ _-]?P)/;
+  const matchNom = texteNormalise.match(regexNomMagasin);
+  const nomMagasin = matchNom ? matchNom[0].replace(/[ _-]/g, ' ') : 'MADUKA SP AFRICA SHOP';
+
+  // 2. Extraction STRICTE du code facture (exactement 6 chiffres consécutifs)
+  const regexCodeFacture = /(?:EMPLOYE\s*\d*\s*)([0-9]{6})(?:\s|$)/;
+  const matchCode = texteNormalise.match(regexCodeFacture);
+  
+  if (!matchCode) {
+    console.error("Code facture introuvable ou format invalide");
+    return null;
+  }
+  const codeFacture = matchCode[1];
+
+  // 3. Extraction STRICTE du montant total (format €X.XX exact)
+  const regexMontantTotal = /TOTAL\s*€?\s*(\d{1,}\.\d{2})(?:\s|$)/;
+  const matchTotal = texteNormalise.match(regexMontantTotal);
+  
+  if (!matchTotal) {
+    console.error("Montant total introuvable ou format invalide");
+    return null;
+  }
+  const montantTotal = parseFloat(matchTotal[1]);
+
+  // Validation stricte finale
+  if (!/^[0-9]{6}$/.test(codeFacture)) {
+    console.error("Code facture invalide (doit être 6 chiffres exactement)");
+    return null;
+  }
+
+  if (isNaN(montantTotal) || montantTotal <= 0 || !/^\d+\.\d{2}$/.test(matchTotal[1])) {
+    console.error("Montant total invalide (doit être au format XX.XX)");
+    return null;
+  }
+
+  return {
+    nom_magasin: nomMagasin,
+    code_facture: codeFacture,
+    montant_total: montantTotal
+  };
+}
+
   const resetForm = () => {
     setImage(null);
     setImagePreview(null);
@@ -433,7 +488,7 @@ export default function InvoiceScanner() {
         return;
       }
 
-      const response = await axios.post(`${url}/api/invoices/scan`, data, {
+      const response = await axios.post(`${API_URL}/api/invoices/scan`, data, {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",

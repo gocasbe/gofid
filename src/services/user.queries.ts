@@ -1,9 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { axiosConfig, User, UpdateUserInfoPayload, UpdatePasswordPayload } from '../types/types.interface';
-
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { API_URL } from '../lib/axios-config'; // Assurez-vous que le chemin est correct
 
 export const useAllUsers = () => {
   return useQuery<User[]>({

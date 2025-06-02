@@ -180,7 +180,7 @@ export default function ClientManagementPage() {
   const fetchNumberTransactions = async (selectedUserId: any) => {
     try {
       const response = await axios.get(
-        `${process.env.BACKEND_URL}/api/users/${selectedUserId}/number_transactions`,
+        `${API_URL}/api/users/${selectedUserId}/number_transactions`,
         {
           headers: {
             Authorization: `Bearer ${getAuthToken()}`,

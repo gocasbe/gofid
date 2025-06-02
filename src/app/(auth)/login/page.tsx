@@ -22,6 +22,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import { colors } from "@/utils/colors";
 import Image from "next/image";
+import { axiosConfig ,API_URL} from "@/lib/axios-config";
 
 // Schéma de validation avec Zod ================
 const loginSchema = z.object({
@@ -59,15 +60,12 @@ export default function LoginPage() {
     if (!mounted) return;
     
     setLoading(true);
+    //const apiUrl = API_URL + '/api/auth/login';
+// Si BACKEND_URL est undefined, ça donne "undefined/api/auth/login"
     try {
-      const response = await axios.post(
-        `${process.env.BACKEND_URL}/api/auth/login`,
+      const response = await axios.post(`${API_URL}/api/auth/login`,
         values,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
+       axiosConfig()
       );
 
       if (response.status === 200) {

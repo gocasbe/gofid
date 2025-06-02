@@ -29,9 +29,10 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { colors } from "@/utils/colors";
 import Image from "next/image";
-const url = process.env.BACKEND_URL;
+import { API_URL, axiosConfig } from "@/lib/axios-config";
+// const url = process.env.BACKEND_URL;
 
-console.log("URL:", url);
+// console.log("URL:", url);
 
 const registerSchema = z.object({
   prenom: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
@@ -83,7 +84,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const response = await axios.post(
-        `${url}/api/auth/register`,
+        `${API_URL}/api/auth/register`,
         values
       );
 

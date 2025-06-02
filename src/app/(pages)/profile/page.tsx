@@ -128,7 +128,7 @@ export default function ClientProfilePage() {
       formData.append('file', profileFile);
 
       try {
-        const uploadRes = await axios.post(`${process.env.BACKEND_URL}/api/upload/post`, formData, {
+        const uploadRes = await axios.post(`${API_URL}/api/upload/post`, formData, {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
 
