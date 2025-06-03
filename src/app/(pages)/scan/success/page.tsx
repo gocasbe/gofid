@@ -11,7 +11,8 @@ import { useSearchParams } from "next/navigation";
 import CountUp from "react-countup";
 import { Suspense } from "react";
 import { colors } from "@/utils/colors";
-// Hook useWindowSize intégré directement
+// Hook useWindowSize intégré directement et precisement
+
 function useWindowSize() {
   const [windowSize, setWindowSize] = useState({
     width: undefined as number | undefined,
