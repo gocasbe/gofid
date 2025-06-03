@@ -186,7 +186,7 @@ export default function ClientProfilePage() {
       }));
     }
   };
-
+  
   if (isLoading) {
     return (
       <Loader message="Chargement du profil..." />
@@ -194,7 +194,7 @@ export default function ClientProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
+    <div className={`min-h-screen bg-gradient-to-b from-[${colors.orange}/5] via-white to-white`}>
       <div className="container mx-auto p-4 sm:p-6 space-y-6">
         {/* En-tête avec animation */}
         <motion.div 
@@ -204,7 +204,7 @@ export default function ClientProfilePage() {
           className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100"
         >
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#2093d1] to-[#F25828] bg-clip-text text-transparent">
+            <h1 className={`text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}]  bg-clip-text text-transparent`}>
               Mon Profil
             </h1>
             <p className="text-sm mt-1" style={{ color: colors.darkGray }}>
@@ -216,14 +216,14 @@ export default function ClientProfilePage() {
               <Button 
                 variant="outline" 
                 onClick={() => setEditMode(false)}
-                className="hover:bg-[#F25828]/10"
+                className={`hover:bg-[${colors.orange}]/10`}
               >
                 Annuler
               </Button>
               <Button 
                 onClick={handleSave} 
                 disabled={isPending}
-                className="bg-[#F25828] hover:bg-[#F25828]/90 text-white"
+                className={`bg-[${colors.orange}] hover:bg-[${colors.orangeDark}] text-white`}
               >
                 {isPending ? 'Sauvegarde...' : 'Enregistrer'}
               </Button>
@@ -231,7 +231,7 @@ export default function ClientProfilePage() {
           ) : (
             <Button 
               onClick={() => setEditMode(true)}
-              className="bg-[#F25828] hover:bg-[#F25828]/90 text-white gap-2"
+              className={`bg-[${colors.orange}] hover:bg-[${colors.orangeDark}] text-white gap-2`}
             >
               <EditIcon className="h-4 w-4" />
               Modifier le profil
@@ -254,13 +254,13 @@ export default function ClientProfilePage() {
             >
               {/* Photo de profil */}
               <Card className="border-gray-100 overflow-hidden">
-                <div className="h-1 bg-gradient-to-r from-[#2093d1] to-[#F25828] rounded-t-xl" />
+                <div className={`h-1 bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}] rounded-t-xl`} />
                 <CardHeader>
                   <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Photo de profil</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center space-y-4">
                   <div className="relative">
-                    <Avatar className="w-32 h-32 border-4 border-[#F25828]/20">
+                    <Avatar className={`w-32 h-32 border-4 border-[${colors.orange}/20]`}>
                       <AvatarImage src={data?.photo_profil || ""} />
                       <AvatarFallback>
                         {data?.nom?.[0]?.toUpperCase() || "U"}
@@ -269,7 +269,7 @@ export default function ClientProfilePage() {
                     {editMode && (
                       <label
                         htmlFor="photo"
-                        className="absolute bottom-0 right-0 p-2 bg-[#F25828] text-white rounded-full cursor-pointer hover:bg-[#F25828]/90 transition-colors"
+                        className={`absolute bottom-0 right-0 p-2 bg-[${colors.orange}] text-white rounded-full cursor-pointer hover:bg-[${colors.orangeDark}]/90 transition-colors`}
                       >
                         <Camera size={20} />
                         <input
@@ -291,7 +291,7 @@ export default function ClientProfilePage() {
               {/* QR Code */}
               {data?.type_utilisateur === "CLIENT" && (
                 <Card className="border-gray-100 overflow-hidden">
-                  <div className="h-1 bg-gradient-to-r from-[#2093d1] to-[#F25828] rounded-t-xl" />
+                  <div className={`h-1 bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}] rounded-t-xl`} />
                   <CardHeader>
                     <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Mon QR Code</CardTitle>
                     <p className="text-sm" style={{ color: colors.gray }}>
@@ -325,7 +325,7 @@ export default function ClientProfilePage() {
               className="lg:col-span-2"
             >
               <Card className="border-gray-100 overflow-hidden">
-                <div className="h-1 bg-gradient-to-r from-[#2093d1] to-[#F25828] rounded-t-xl" />
+                <div className={`h-1 bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}]  rounded-t-xl`} />
                 <CardHeader>
                   <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Informations personnelles</CardTitle>
                 </CardHeader>
@@ -339,7 +339,7 @@ export default function ClientProfilePage() {
                         value={data?.nom || ""}
                         onChange={handleChange}
                         disabled={!editMode}
-                        className="bg-gray-50 border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                        className={`bg-gray-50 border-gray-200 focus:border-[${colors.orange}] focus:ring-[${colors.orange}]`}
                       />
                     </div>
                     <div>
@@ -350,7 +350,7 @@ export default function ClientProfilePage() {
                         value={data?.prenom || ""}
                         onChange={handleChange}
                         disabled={!editMode}
-                        className="bg-gray-50 border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                        className={`bg-gray-50 border-gray-200 focus:border-[${colors.orange}] focus:ring-[${colors.orange}]`}
                       />
                     </div>
                   </div>
@@ -376,7 +376,7 @@ export default function ClientProfilePage() {
                       value={data?.telephone || ""}
                       onChange={handleChange}
                       disabled={!editMode}
-                      className="bg-gray-50 border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                      className={`bg-gray-50 border-gray-200 focus:border-[${colors.orange}] focus:ring-[${colors.orange}]`}
                     />
                   </div>
 
@@ -386,7 +386,7 @@ export default function ClientProfilePage() {
                         id="adresse"
                         value={data?.address || ""}
                         onChange={(e) => handleChange(e)}
-                        className="bg-gray-50 border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                        className={`bg-gray-50 border-gray-200 focus:border-[${colors.orange}] focus:ring-[${colors.orange}]`}
                     /> */}
                   </div>
                 </CardContent>

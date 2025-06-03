@@ -5,7 +5,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import download from 'downloadjs';
 import { useRef } from 'react';
 import * as htmlToImage from 'html-to-image';
-
+import { colors } from '@/utils/colors';
 export default function QRDisplay({ userId }: { userId: string }) {
   const qrRef = useRef<HTMLDivElement>(null);
 
@@ -49,7 +49,7 @@ export default function QRDisplay({ userId }: { userId: string }) {
                   borderRadius: '12px',
                 }}
                 imageSettings={{
-                  src: '/images/gofid-logo.png',
+                  src: '/images/logoMaduka.png',
                   height: 24,
                   width: 24,
                   excavate: true,
@@ -78,10 +78,11 @@ export default function QRDisplay({ userId }: { userId: string }) {
                   borderRadius: '20px',
                 }}
                 imageSettings={{
-                  src: '/images/logo.png',
-                  height: 48,
-                  width: 48,
+                  src: '/images/logoMaduka.png',
+                  height: 58,
+                  width: 58,
                   excavate: true,
+                  crossOrigin: "anonymous"
                 }}
               />
             </div>

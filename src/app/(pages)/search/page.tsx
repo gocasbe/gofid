@@ -6,7 +6,12 @@ import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
-
+import { colors } from '@/utils/colors';
+import { API_URL } from '@/lib/axios-config';
+import axios from 'axios';
+import { toast } from 'sonner';
+// Importer les composants nécessaires
+// Assurez-vous d'avoir les composants Input et Button dans votre projet
 function SearchContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -38,10 +43,10 @@ function SearchContent() {
               placeholder="Rechercher des produits, services..."
               className="pl-12 pr-6 py-6 text-lg border-2 border-gray-200 focus:border-primary rounded-full"
             />
-            <Search className="absolute left-4 h-5 w-5 text-gray-400" />
+            <Search className={`absolute left-4 h-5 w-5 text-gray-400`} />
             <Button
               type="submit"
-              className="absolute right-2 bg-primary hover:bg-primary/90 rounded-full px-6 py-2"
+              className={`absolute right-2  bg-[${colors.orange}] hover:bg-primary/90 rounded-full px-6 py-2`}
             >
               Rechercher
             </Button>

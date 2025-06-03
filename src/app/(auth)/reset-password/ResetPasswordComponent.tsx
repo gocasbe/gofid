@@ -106,7 +106,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col" style={{ backgroundImage: `linear-gradient(to bottom, ${colors.orange}10, ${colors.orange}05, white)` }}>
       {/* Header avec retour */}
       <div className="w-full p-4 flex items-center">
         <button 

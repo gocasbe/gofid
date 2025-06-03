@@ -632,7 +632,7 @@ if (!user) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.6 }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4"
         >
           {user.type_utilisateur === "CLIENT" && (
             <>
@@ -707,12 +707,18 @@ if (!user) {
                             transaction.statut === "EN_ATTENTE" ? "text-yellow-600" : "text-red-600"
                           }`} />
                         </div>
+                        
                         <div>
-                          <p className="font-medium text-sm">{transaction.montant} Points</p>
+                          <p className="font-medium text-sm">{transaction.montant} </p>
+                          <p className="text-xs text-gray-500">{transaction.points} Points</p>
+
                           {/* <p className="text-xs text-gray-500">{new Date(transaction.createdAt).toLocaleDateString()}</p> */}
                         </div>
+                       
                       </div>
-                      <Badge variant={
+                    
+                       <p className="text-xs text-gray-500">{transaction.magasin} </p>
+  <Badge className={`bg-[${colors.orange}]`} variant={
                         transaction.statut === "VALIDEE" ? "default" :
                         transaction.statut === "EN_ATTENTE" ? "outline" : "destructive"
                       }>

@@ -72,16 +72,20 @@ const adminItems = [
   { name: "Profil", href: "/profile", icon: User },
 ];
 
-export function ClientSidebar() {
+interface ClientSidebarProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function ClientSidebar({ isOpen, onClose }: ClientSidebarProps) {
   const router = useRouter();
   const { mutate, data, isPending, isError } = useAuth();
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
   const [loading, setLoading] = useState(false);
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [isDesktopSidebarExpanded, setIsDesktopSidebarExpanded] = useState(true);
-
+  
   // Définition des animations
   const sidebarVariants = {
     expanded: {
@@ -150,14 +154,14 @@ export function ClientSidebar() {
       setIsMobile(mobile);
       
       if (!mobile) {
-        setIsOpen(false);
+        onClose();
       }
     };
 
     checkScreenSize();
     window.addEventListener('resize', checkScreenSize);
     return () => window.removeEventListener('resize', checkScreenSize);
-  }, []);
+  }, [onClose]);
 
   useEffect(() => {
     mutate();
@@ -165,7 +169,7 @@ export function ClientSidebar() {
 
   const handleNavigation = (href: string) => {
     setLoading(true);
-    setIsOpen(false);
+    onClose();
     router.push(href);
   };
 
@@ -179,7 +183,7 @@ export function ClientSidebar() {
     try {
       await logout();
       router.push('/login');
-      toast.success("Déconnexion réussie");
+      //toast.success("Déconnexion réussie");
     } catch (error) {
       toast.error("Erreur lors de la déconnexion");
     }
@@ -206,7 +210,7 @@ export function ClientSidebar() {
               exit="exit"
               variants={fadeInVariants}
               className="fixed inset-0 bg-black/50 z-40 md:hidden"
-              onClick={() => setIsOpen(false)}
+              onClick={onClose}
             />
             <motion.aside
               initial="hidden"
@@ -217,7 +221,7 @@ export function ClientSidebar() {
             >
               <div className="flex flex-col h-full">
                 <div className="flex items-center justify-between p-4 border-b border-gray-100">
-                  <div className="flex justify-center">
+                  <div className="flex justify-center" onClick={() => router.push('/')}>
                     <Image
                       src="/images/logoMaduka2.png"
                       alt="Logo"
@@ -229,7 +233,7 @@ export function ClientSidebar() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => setIsOpen(false)}
+                    onClick={onClose}
                     className="hover:bg-gray-100"
                   >
                     <X className="h-6 w-6" style={{ color: colors.darkGray }} />

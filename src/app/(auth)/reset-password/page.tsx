@@ -5,7 +5,7 @@ import ResetPasswordComponent from "./ResetPasswordComponent";
 
 export default function Page() {
   return (
-    <Suspense>
+    <Suspense >
       <ResetPasswordComponent />
     </Suspense>
   );

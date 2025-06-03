@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { API_URL } from '@/lib/axios-config';
+import { colors } from '@/utils/colors';
 
 function VerifyEmailContent() {
   const router = useRouter();
@@ -42,7 +43,7 @@ function VerifyEmailContent() {
   }, [searchParams]);
 
   return (
-    <div className="container flex items-center justify-center min-h-screen py-10">
+    <div className="container flex items-center justify-center min-h-screen py-10" style={{ backgroundImage: `linear-gradient(to bottom, ${colors.orange}10, ${colors.orange}05, white)` }}>
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl text-center">Vérification de l'email</CardTitle>

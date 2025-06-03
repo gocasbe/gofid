@@ -59,11 +59,11 @@ function LandingPageClient() {
           <div onClick={() => router.push('/')} className="flex items-center space-x-0 cursor-pointer">
             {/* <GofidLogoLongDark width={120} height={50} /> */}
             <Image
-              src="/images/logoMaduka2.png"
+              src="/images/logoMaduka.png"
               alt="Logo"
               width={100}
               height={100}
-              className="ml-0"
+              className="ml-0 md:w-[100px] md:h-[100px] w-[80px] h-[80px]"
             />
             {/* <span className="text-2xl font-bold" style={{ color: colors.orange }}>Maduka</span>
             <span className="text-2xl font-bold" style={{ color: colors.darkGray }}>SP</span> */}
@@ -89,8 +89,8 @@ function LandingPageClient() {
               <a href="#solutions" className="hover:text-orange-600 transition py-2" style={{ color: colors.darkGray }} onClick={() => setMobileMenuOpen(false)}>Solutions</a>
               <a href="#features" className="hover:text-orange-600 transition py-2" style={{ color: colors.darkGray }} onClick={() => setMobileMenuOpen(false)}>Fonctionnalités</a>
               <a href="#how-it-works" className="hover:text-orange-600 transition py-2" style={{ color: colors.darkGray }} onClick={() => setMobileMenuOpen(false)}>Comment ça marche</a>
-              <div className="flex flex-col space-y-2 pt-4 border-t border-gray-200">
-                <div onClick={() => handleNavigation('/login')} className="py-2 text-[18px] font-bold hover:text-orange-600 transition-colors duration-400 cursor-pointer" style={{ color: colors.darkGray }}>Se connecter</div>
+              <div className="flex flex-col space-y-2 pt-4 border-t border-gray-200 justify-center items-center">
+                <div onClick={() => handleNavigation('/login')} className="py-2 text-[18px] font-semibold hover:text-orange-600 transition-colors duration-400 cursor-pointer" style={{ color: colors.darkGray }}>Se connecter</div>
                 <div onClick={() => handleNavigation('/register')} className={`hover:bg-[${colors.orangeDark}] font-bold text-white rounded-full px-6 py-2 text-center transition-all shadow-md cursor-pointer`} style={{ backgroundColor: colors.orange }}>S'inscrire</div>
               </div>
             </div>

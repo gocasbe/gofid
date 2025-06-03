@@ -11,8 +11,13 @@ import { useUserNotifications } from '@/services/alert.apis';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2, Eye, InfoIcon, AlertCircle, CheckCircle } from 'lucide-react';
 import { colors } from "@/utils/colors";
+import Image from "next/image";
 
-export function Navbar() {
+interface NavbarProps {
+  onMobileMenuToggle: () => void;
+}
+
+export function Navbar({ onMobileMenuToggle }: NavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
@@ -73,18 +78,31 @@ export function Navbar() {
         <>
           {/* Barre principale */}
           <div className="h-16 md:h-20 px-4 md:px-10 flex items-center justify-between">
-            {/* Bouton menu mobile */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden hover:bg-gray-100"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              <Menu className="h-6 w-6" style={{ color: colors.darkGray }} />
-            </Button>
+            <div className="flex items-center gap-2">
+              {/* Bouton menu mobile */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden hover:bg-gray-100"
+                onClick={onMobileMenuToggle}
+              >
+                <Menu className="h-6 w-6" style={{ color: colors.darkGray }} />
+              </Button>
 
-            {/* Barre de recherche - cachée sur mobile par défaut */}
-            <div className={`hidden md:block flex-grow max-w-2xl ${isMobileMenuOpen ? 'hidden' : ''}`}>
+              {/* Logo - visible uniquement sur mobile */}
+              <div className="md:hidden" onClick={()=>router.push('/')}>
+                <Image
+                  src="/images/logoMaduka2.png"
+                  alt="Logo"
+                  width={40}
+                  height={40}
+                  className="object-contain"
+                />
+              </div>
+            </div>
+
+            {/* Barre de recherche - cachée sur mobile */}
+            <div className="hidden md:block flex-grow max-w-2xl">
               <form 
                 onSubmit={handleSearch}
                 className="relative"
@@ -130,8 +148,18 @@ export function Navbar() {
               </form>
             </div>
 
-            {/* Actions (notifications et profil) */}
+            {/* Actions (recherche mobile, notifications et profil) */}
             <div className="flex items-center gap-2 md:gap-4">
+              {/* Bouton de recherche sur mobile */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden hover:bg-gray-100"
+                onClick={() => router.push('/search')}
+              >
+                <Search className="h-5 w-5" style={{ color: colors.darkGray }} />
+              </Button>
+
               <div className="relative">
                 <Button
                   variant="outline"
@@ -149,7 +177,7 @@ export function Navbar() {
 
                 {/* Panel notifications - adaptatif */}
                 {showNotificationPanel && (
-                  <div className="absolute top-12 right-0 w-screen md:w-96 max-w-[95vw] md:max-w-none bg-white rounded-lg shadow-lg border border-gray-100 z-50">
+                  <div className="absolute top-12 right-0 md:w-2xl w-sm bg-white rounded-lg shadow-lg border border-gray-100 z-50">
                     <div className="p-3 bg-orange-50/50 border-b border-gray-100 flex justify-between items-center">
                       <h3 className="font-semibold" style={{ color: colors.darkGray }}>Notifications</h3>
                       <Badge variant="secondary" className="font-normal" style={{ backgroundColor: colors.orange, color: 'white' }}>{unreadCount} nouvelles</Badge>
@@ -177,7 +205,7 @@ export function Navbar() {
                     <div className="p-2 bg-orange-50/50 border-t border-gray-100 text-center">
                       <Button 
                         variant="link" 
-                        onClick={() => router.push("/notifications")} 
+                        onClick={() => {router.push("/notifications"); setShowNotificationPanel(false);}} 
                         className="text-xs w-full hover:text-orange-700"
                         style={{ color: colors.orange }}
                       >
@@ -199,38 +227,6 @@ export function Navbar() {
               </Link>
             </div>
           </div>
-
-          {/* Barre de recherche mobile - visible uniquement quand le menu est ouvert */}
-          <AnimatePresence>
-            {isMobileMenuOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="md:hidden px-4 pb-4"
-              >
-                <form onSubmit={handleSearch} className="relative">
-                  <Input
-                    placeholder="Rechercher..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 pr-8 h-12 rounded-full w-full bg-gray-50 border-gray-200 focus:border-orange-500 focus:ring-orange-500"
-                  />
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5" style={{ color: colors.darkGray }} />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={clearSearch}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 hover:text-gray-600"
-                      style={{ color: colors.darkGray }}
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
-                  )}
-                </form>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </>
       )}
     </header>

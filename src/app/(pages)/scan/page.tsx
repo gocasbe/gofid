@@ -82,7 +82,8 @@ export default function InvoiceScanner() {
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [ocrText, setOcrText] = useState("");
-  const [result, setResult] = useState<Receipt | null>(null);
+  // const [result, setResult] = useState<Receipt | null>(null);
+    const [result, setResult] = useState<FactureMaduka | null>(null);
   const [loading2, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -90,6 +91,7 @@ export default function InvoiceScanner() {
   const [magasinId, setMagasinId] = useState<number | null>(null);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const router = useRouter();
+  const [facture, setFacture] = useState<FactureMaduka | null>(null);
 
   // Fetch les fichiers de l'API=========================================
   const { data: stores, isLoading: storesLoading, error: storesError } = useStores();
@@ -159,21 +161,22 @@ export default function InvoiceScanner() {
       setOcrText(data.text);
       setProgress(60);
 
-      const receipt = processReceiptWithRegex(data.text);
+      const receipt = extraireInfosFactureMadukav2(data.text);
+      setFacture(receipt);
       console.log("Reçu structuré :", receipt);
-      if (!receipt) {
-        throw new Error("Reçu non reconnu ou format MADUKA manquant.");
-      }
+      // if (!receipt) {
+      //   throw new Error("Reçu non reconnu ou format MADUKA manquant.");
+      // }
 
-      const missing: string[] = [];
-      if (!receipt.date) missing.push("date");
-      if (!receipt.total_TTC || receipt.total_TTC === 0) missing.push("total");
-      if (receipt.produits.length === 0) missing.push("produits");
-      if (!receipt.nom_commercant) missing.push("nom commerçant");  
+      // const missing: string[] = [];
+      // if (!receipt.date) missing.push("date");
+      // if (!receipt.total_TTC || receipt.total_TTC === 0) missing.push("total");
+      // if (receipt.produits.length === 0) missing.push("produits");
+      // if (!receipt.nom_commercant) missing.push("nom commerçant");  
 
-      if (missing.length > 0) {
-        throw new Error(`Champs manquants : ${missing.join(", ")}`);
-      }
+      // if (missing.length > 0) {
+      //   throw new Error(`Champs manquants : ${missing.join(", ")}`);
+      // }
 
       setResult(receipt);
       console.log("Reçu structuré :", receipt);
@@ -345,12 +348,13 @@ export default function InvoiceScanner() {
   }
 
   function extraireInfosFactureMadukav2(texteFacture: string): FactureMaduka | null {
-  // Normalisation du texte pour tolérer les erreurs OCR
-  const texteNormalise = texteFacture
-    .replace(/[^a-zA-Z0-9€.,\/\s]/g, ' ') // Supprime les caractères bizarres
-    .replace(/\s+/g, ' ') // Réduit les espaces multiples
-    .replace(/([0-9]),([0-9])/g, '$1.$2') // Normalise les décimales
-    .toUpperCase();
+     // Normalisation du texte pour tolérer les erreurs OCR
+    const texteNormalise = texteFacture
+      .replace(/[^a-zA-Z0-9€.,\/\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/([0-9]),([0-9])/g, '$1.$2')
+      .toUpperCase();
+ 
 
   // 1. Extraction tolérante du nom du magasin (avec jusqu'à 2 caractères manquants)
   const regexNomMagasin = /(M[ _-]?A[ _-]?D[ _-]?U[ _-]?K[ _-]?A|A[ _-]?F[ _-]?R[ _-]?I[ _-]?C[ _-]?A[ _-]?S[ _-]?H[ _-]?O[ _-]?P)/;
@@ -358,18 +362,41 @@ export default function InvoiceScanner() {
   const nomMagasin = matchNom ? matchNom[0].replace(/[ _-]/g, ' ') : 'MADUKA SP AFRICA SHOP';
 
   // 2. Extraction STRICTE du code facture (exactement 6 chiffres consécutifs)
-  const regexCodeFacture = /(?:EMPLOYE\s*\d*\s*)([0-9]{6})(?:\s|$)/;
-  const matchCode = texteNormalise.match(regexCodeFacture);
-  
-  if (!matchCode) {
-    console.error("Code facture introuvable ou format invalide");
-    return null;
-  }
-  const codeFacture = matchCode[1];
+//   const regexCodeFacture = /E[HM]PLO?Y[ÉE]?\s*\d*\s*([0-9]{6})/i;
+//   const matchCode = texteNormalise.match(regexCodeFacture);
 
-  // 3. Extraction STRICTE du montant total (format €X.XX exact)
-  const regexMontantTotal = /TOTAL\s*€?\s*(\d{1,}\.\d{2})(?:\s|$)/;
-  const matchTotal = texteNormalise.match(regexMontantTotal);
+//  if (!matchCode) {
+//     // Si pas trouvé, tente de trouver la première séquence de 6 chiffres isolée
+//     const fallback = texteNormalise.match(/(?:^|\D)(\d{6})(?:\D|$)/);
+//     if (fallback) {
+//       console.error("Code facture introuvable en utilisant fallback, format invalide");
+//       return null;
+//     }
+//     console.error("Code facture introuvable ou format invalide");
+//     return null;
+//   }
+
+ // Mot-clé tolérant : EMPLOYE, EHPLOYE, ENPLOYE, EMPLOYÉ, etc.
+  const regexMotCle = /E[HMN]PLO?Y[ÉE]?\s*\d*\s*([0-9]{6})/gi;
+  let match: RegExpExecArray | null;
+  let codeFacture: string | null = null;
+
+  // Cherche toutes les occurrences, garde la dernière
+while ((match = regexMotCle.exec(texteNormalise)) !== null) {
+  codeFacture = match[1];
+}
+
+if (!codeFacture) {
+  // Fallback : dernière séquence de 6 chiffres isolée dans le texte
+  const allSixDigits = Array.from(texteNormalise.matchAll(/(?:^|\D)(\d{6})(?:\D|$)/g));
+  if (allSixDigits.length > 0) {
+    codeFacture = allSixDigits[allSixDigits.length - 1][1];
+  }
+}
+
+// 3. Extraction STRICTE du montant total (format €X.XX exact)
+const regexMontantTotal = /TOTAL\s*€?\s*(\d{1,}\.\d{2})(?:\s|$)/;
+const matchTotal = texteNormalise.match(regexMontantTotal);
   
   if (!matchTotal) {
     console.error("Montant total introuvable ou format invalide");
@@ -378,7 +405,7 @@ export default function InvoiceScanner() {
   const montantTotal = parseFloat(matchTotal[1]);
 
   // Validation stricte finale
-  if (!/^[0-9]{6}$/.test(codeFacture)) {
+  if (!/^[0-9]{6}$/.test(codeFacture ?? "")) {
     console.error("Code facture invalide (doit être 6 chiffres exactement)");
     return null;
   }
@@ -390,7 +417,7 @@ export default function InvoiceScanner() {
 
   return {
     nom_magasin: nomMagasin,
-    code_facture: codeFacture,
+    code_facture: codeFacture ?? "",
     montant_total: montantTotal
   };
 }
@@ -470,12 +497,12 @@ export default function InvoiceScanner() {
       }
 
       const data = {
-        code_facture: Math.floor(10000000 + Math.random() * 90000000),
-        numero_tva: result.numero_TVA,
-        montant: result.total_TTC,
-        date_achat: result.date,
+        code_facture: result.code_facture || "",
+        numero_tva: "TVA",
+        montant: result.montant_total,
+        date_achat: new Date(),
         magasin_id: stores?.[0]?.id,
-        adresse: result.adresse,
+        nom_commercant: result.nom_magasin,
       };
       console.log("Données de la facture :", data);
 
@@ -679,7 +706,7 @@ export default function InvoiceScanner() {
             )}
 
             {/* Résultat */}
-            {result && (
+            {/* {result && (
               <Card className="border-gray-100">
                 <CardHeader>
                   <CardTitle className="text-lg" style={{ color: colors.darkGray }}>
@@ -699,25 +726,25 @@ export default function InvoiceScanner() {
                       <div className="flex justify-between items-center py-2 border-b border-gray-100">
                         <span className="text-sm" style={{ color: colors.gray }}>Magasin</span>
                         <span className="font-medium" style={{ color: colors.darkGray }}>
-                          {result.nom_commercant || "Non spécifié"}
+                          {result.nom_magasin || "Non spécifié"}
                         </span>
                       </div>
-                      <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                      {/* <div className="flex justify-between items-center py-2 border-b border-gray-100">
                         <span className="text-sm" style={{ color: colors.gray }}>Date</span>
                         <span className="font-medium" style={{ color: colors.darkGray }}>
                           {result.date || "Non spécifiée"}
                         </span>
-                      </div>
+                      </div> 
                       <div className="flex justify-between items-center py-2 border-b border-gray-100">
                         <span className="text-sm" style={{ color: colors.gray }}>Total TTC</span>
                         <span className="font-medium" style={{ color: colors.darkGray }}>
-                          {result.total_TTC.toFixed(2)}€
+                          {result.montant_total.toFixed(2)}€
                         </span>
                       </div>
                       <div className="flex justify-between items-center py-2">
                         <span className="text-sm" style={{ color: colors.gray }}>Points gagnés</span>
                         <span className="font-medium" style={{ color: colors.green }}>
-                          +{Math.floor(result.total_TTC)} points
+                          +{Math.floor(result.montant_total)} points
                         </span>
                       </div>
                     </div>
@@ -743,7 +770,7 @@ export default function InvoiceScanner() {
                   </div>
                 </CardContent>
               </Card>
-            )}
+            )} */}
           </div>
         </CardContent>
       </Card>
