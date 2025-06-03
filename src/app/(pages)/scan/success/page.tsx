@@ -10,7 +10,7 @@ import Confetti from "react-confetti";
 import { useSearchParams } from "next/navigation";
 import CountUp from "react-countup";
 import { Suspense } from "react";
-import { Color } from "framer-motion";
+import { colors } from "@/utils/colors";
 // Hook useWindowSize intégré directement
 function useWindowSize() {
   const [windowSize, setWindowSize] = useState({
