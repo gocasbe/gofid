@@ -22,6 +22,7 @@ import { toast } from 'sonner'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { colors } from '@/utils/colors'
 import { motion } from 'framer-motion'
+import { ProgramFormUpdate } from '@/components/fidelite/update-client-component'
 
 // Hooks pour la gestion des programmes de fidélité
 const useLoyaltyPrograms = (storeId?: string) => {
@@ -529,20 +530,10 @@ const handleUpdate = async () => {
                               Modifiez les paramètres de votre programme de fidélité.
                             </DialogDescription>
                           </DialogHeader>
-                          <ProgramForm
-                            formData={{
-                              magasin_id: program.magasin_id || '',
-                              seuil_points: program.seuil_points || 0,
-                              montant_declenchement: program.montant_declenchement || 0,
-                              points_attribues: program.points_attribues || 0,
-                              date_debut: program.date_debut || new Date().toISOString(),
-                              date_fin: program.date_fin,
-                              description: program.description || '',
-                              actif: program.actif || false,
-                              nom: program.nom || '',
-                            }}
+                          <ProgramFormUpdate
+                            formData={editFormData}
                             handleChange={handleEditFormChange}
-                            setFormData={setEditFormData as React.Dispatch<React.SetStateAction<LoyaltyProgramCreateDTO>>}
+                            setFormData={setEditFormData as React.Dispatch<React.SetStateAction<LoyaltyProgramUpdateDTO>>}
                           />
                           <DialogFooter>
                             <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>

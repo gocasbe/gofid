@@ -60,12 +60,14 @@ export default function ClientManagementPage() {
   const queryClient = useQueryClient()
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
+  const [statusFilter, setStatusFilter] = useState('all')
   const [isAddPointsOpen, setIsAddPointsOpen] = useState(false)
   const [pointsToAdd, setPointsToAdd] = useState(0)
   const [qrCodeValue, setQrCodeValue] = useState('')
   const [nbreTrans, setNbreTrans] = useState<number | null>(null);
   const [points, setPoints] = useState<number | null>(null);
   const [pointsMap, setPointsMap] = useState<Record<number, number>>({});
+  const updateUserMutation = useUpdateUserInfo();
 
   const { data: usersResponse, isLoading } = useAllUsers()
   const users = (usersResponse || []) as UserType[]
@@ -76,9 +78,10 @@ export default function ClientManagementPage() {
   const { data: transactionHistory } = useTransactionHistory(selectedUserId ?? null)
 
   // Mutations
-  const updateUserMutation = useUpdateUserInfo()
   const filteredUsers = (Array.isArray(users) ? users : []).filter((user: any) => {
     if (!user || user.type_utilisateur !== "CLIENT") return false;
+    if (statusFilter === 'active' && !user.actif) return false;
+    if (statusFilter === 'inactive' && user.actif) return false;
     return `${user.prenom} ${user.nom}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.telephone?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -287,20 +290,20 @@ const { data: usersWithPoints } = useQuery({
               placeholder="Rechercher un client..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
             />
           </div>
-          <Select>
+          <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value)}>
             <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Filtrer par statut" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Tous les clients</SelectItem>
-              <SelectItem value="active">Clients actifs</SelectItem>
-              <SelectItem value="inactive">Clients inactifs</SelectItem>
-            </SelectContent>
-          </Select>
-        </motion.div>
+                <SelectItem value="all">Tous les clients</SelectItem>
+                <SelectItem value="active">Clients actifs</SelectItem>
+                <SelectItem value="inactive">Clients inactifs</SelectItem>
+              </SelectContent>
+            
+            </Select>
+          </motion.div>
 
         {/* Liste des clients */}
         <motion.div

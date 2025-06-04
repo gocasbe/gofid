@@ -15,12 +15,53 @@ import useAutoLogin from "@/hooks/usecheckLogin";
 import { useStores } from "@/services/store.apis";
 import {Store, User} from "@/types/types.interface";
 import Loader from "@/components/loader/loader";
-import { useUserById } from '@/services/user.api';
+import { useAdminInfoById, useUserById } from '@/services/user.api';
 import { mainColor } from '@/utils/colors';
 
 export default function ContactPage() {
     useAutoLogin({ path: "/contact" });
-    const [formData, setFormData] = useState({
+
+ useAutoLogin({ path: "/contact" });
+    const [message, setMessage] = useState('');
+    const [name, setName] = useState('');
+    const [sending, setSending] = useState(false);
+    const [storeData, setStoreData] = useState<Store>();
+    const [magasinId, setMagasinId] = useState<number | null>(null);
+    const [adminData, setAdminData] = useState<User>(); // Remplacez any par le type approprié si nécessaire
+  // Fetch les fichiers de l'API=========================================
+  const { data: stores, isLoading: storesLoading, error: storesError } = useStores();
+// console.log("Stores:", stores, "Loading:", storesLoading, "Error:", storesError);
+  useEffect(() => {
+    if (storesError) {
+      toast.error("Erreur lors de la récupération des magasins.", {
+        duration: 4000,
+        position: "bottom-left",
+        icon: "❌",
+        description: "Veuillez vérifier votre connexion ou réessayer plus tard.",
+      });
+    }
+    if (storesLoading) {
+      toast("Chargement des magasins...", {
+        duration: 3000,
+        position: "bottom-left",
+        icon: "⏳",
+        style: { backgroundColor: "#f0f0f0", color: "#333" },
+      });
+    } else {
+      toast.dismiss();
+    }
+    if (stores) {
+        console.log("Stores fetched successfully:", stores);
+      const madukaStore = stores[0] //.find((store) => store.nom === "MADUKA");
+      console.log("Store: ", madukaStore)
+      setStoreData(madukaStore); // Assuming you want the first store
+      setMagasinId(madukaStore?.id ? Number(madukaStore.id) : null);
+      
+    }
+  }, [storesError, storesLoading, stores]);
+
+
+      const [formData, setFormData] = useState({
         nom: '',
         email: '',
         sujet: '',
@@ -28,65 +69,8 @@ export default function ContactPage() {
     });
 
     const [isLoading, setIsLoading] = useState(false);
-    const [storeData, setStoreData] = useState<Store>();
-    const [magasinId, setMagasinId] = useState<number | null>(null);
-    const [adminData, setAdminData] = useState<User>(); // Remplacez any par le type approprié si nécessaire
     // Fetch les fichiers de l'API=========================================
-    const { data: stores, isLoading: storesLoading, error: storesError } = useStores();
-    // console.log("Stores:", stores, "Loading:", storesLoading, "Error:", storesError);
-    useEffect(() => {
-        if (storesError) {
-            toast.error("Erreur lors de la récupération des magasins.", {
-                duration: 4000,
-                position: "bottom-left",
-                icon: "❌",
-                description: "Veuillez vérifier votre connexion ou réessayer plus tard.",
-            });
-        }
-        if (storesLoading) {
-            toast("Chargement des magasins...", {
-                duration: 3000,
-                position: "bottom-left",
-                icon: "⏳",
-                style: { backgroundColor: "#f0f0f0", color: "#333" },
-            });
-        } else {
-            toast.dismiss();
-        }
-        if (stores) {
-            const madukaStore = stores.find((store) => store.nom === "MADUKA");
-            setStoreData(madukaStore); // Assuming you want the first store
-            setMagasinId(madukaStore?.id ? Number(madukaStore.id) : null);
-        }
-    }, [storesError, storesLoading, stores]);
-
-    // fetch user data by id
-    const { data: userData, isLoading: userLoading, error: userError } = useUserById(magasinId?.toString());
-    useEffect(() => {
-        if (userError) {
-            toast.error("Erreur lors de la récupération des données utilisateur.", {
-                duration: 4000,
-                position: "bottom-left",
-                icon: "❌",
-                description: "Veuillez vérifier votre connexion ou réessayer plus tard.",
-            });
-        }
-        if (userLoading) {
-            toast("Chargement des données utilisateur...", {
-                duration: 3000,
-                position: "bottom-left",
-                icon: "⏳",
-                style: { backgroundColor: "#f0f0f0", color: "#333" },
-            });
-        } else {
-            toast.dismiss();
-        }
-        if (userData) {
-            setAdminData(userData);
-        }
-    }, [userError, userLoading]);
-    const ADMIN_PHONE = '2250700000000'; // Remplacez par le numéro WhatsApp de l'admin (format international sans +)
-
+  
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({
@@ -95,12 +79,60 @@ export default function ContactPage() {
         }));
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+   
+// fetch user data by id
+const { data: userData, isLoading: userLoading, error: userError } = useAdminInfoById(storeData?.admin_id.toString());
+console.log("Admin",userData)
+    useEffect(() => {
+        if (userError) {
+        toast.error("Erreur lors de la récupération des données utilisateur.", {
+            duration: 4000,
+            position: "bottom-left",
+            icon: "❌",
+            description: "Veuillez vérifier votre connexion ou réessayer plus tard.",
+        });
+        }
+        if (userLoading) {
+        toast("Chargement des données utilisateur...", {
+            duration: 3000,
+            position: "bottom-left",
+            icon: "⏳",
+            style: { backgroundColor: "#f0f0f0", color: "#333" },
+        });
+        } else {
+        toast.dismiss();
+        }
+        if (userData) {
+           setAdminData(userData);
+        }
+    }, [userError, userLoading]);
+
+
+   
+
+   
+     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
 
         try {
             // Simulation d'envoi (à remplacer par votre logique d'envoi réelle)
+             if (
+               !formData.nom.trim() ||
+               !formData.email.trim() ||
+               !formData.sujet.trim() ||
+               !formData.message.trim()
+             ) {
+                toast.error('Veuillez remplir tous les champs');
+                setIsLoading(false);
+                return;
+            }
+        setSending(true);
+        const text = encodeURIComponent(`Bonjour, je suis ${formData.nom}.\n ${formData.email} \n${formData.message}\nSujet: ${formData.sujet}`);
+        const phoneNumber = (adminData?.telephone || '+32494116967').replace(/\+/g, '');
+        const url = `https://wa.me/${phoneNumber}?text=${text}`;
+        window.open(url, '_blank');
+        setSending(false);
             await new Promise(resolve => setTimeout(resolve, 1000));
             toast.success('Message envoyé avec succès !');
             setFormData({
@@ -157,7 +189,7 @@ export default function ContactPage() {
                                     </div>
                                     <div>
                                         <h3 className="font-medium" style={{ color: colors.darkGray }}>Email</h3>
-                                        <p className="text-sm" style={{ color: colors.gray }}>contact@gofid.fr</p>
+                                        <p className="text-sm" style={{ color: colors.gray }}>{adminData?.email || 'contact@madukasp.com'}</p>
                                     </div>
                                 </div>
 
@@ -167,7 +199,7 @@ export default function ContactPage() {
                                     </div>
                                     <div>
                                         <h3 className="font-medium" style={{ color: colors.darkGray }}>Téléphone</h3>
-                                        <p className="text-sm" style={{ color: colors.gray }}>+33 1 23 45 67 89</p>
+                                        <p className="text-sm" style={{ color: colors.gray }}>{adminData?.telephone || '+32494116967'}</p>
                                     </div>
                                 </div>
 
@@ -178,8 +210,8 @@ export default function ContactPage() {
                                     <div>
                                         <h3 className="font-medium" style={{ color: colors.darkGray }}>Adresse</h3>
                                         <p className="text-sm" style={{ color: colors.gray }}>
-                                            123 Rue du Commerce<br />
-                                            75015 Paris, France
+                                            AVENUE ROI ALBERT 699, <br />
+                                            7012 JEMAPPES BELGUIM.
                                         </p>
                                     </div>
                                 </div>

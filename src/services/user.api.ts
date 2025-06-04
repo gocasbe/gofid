@@ -23,10 +23,21 @@ export const useUserById = (id: string | undefined) => {
       const res = await axios.get(`${API_URL}/api/users/${id}`, axiosConfig());
       return res.data;
     },
+   enabled: !!id
+  });
+};
+
+export const useAdminInfoById = (id: string | undefined) => {
+  return useQuery<User>({
+    queryKey: ['admin-info', id],
+    queryFn: async () => {
+      if (!id) throw new Error('ID requis');
+      const res = await axios.get(`${API_URL}/api/users/${id}/phone-email`, axiosConfig());
+      return res.data;
+    },
     enabled: !!id
   });
 };
-  
 export const useUpdateUserInfo = () => {
   const queryClient = useQueryClient();
   return useMutation({

@@ -252,6 +252,36 @@ export default function ClientProfilePage() {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="lg:col-span-1 space-y-6"
             >
+              
+
+              {/* QR Code */}
+              {data?.type_utilisateur === "CLIENT" && (
+                <Card className="border-gray-100 overflow-hidden">
+                  <div className={`h-1 bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}] rounded-t-xl`} />
+                  <CardHeader>
+                    <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Mon QR Code</CardTitle>
+                    <p className="text-sm" style={{ color: colors.gray }}>
+                      Présentez ce QR code lors de vos achats pour cumuler des points
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-col items-center space-y-4">
+                      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                        <QRDisplay userId={JSON.stringify(qrCodeData)} />
+                      </div>
+                      <div className="text-center">
+                        <p className="text-sm font-medium" style={{ color: colors.darkGray }}>
+                          {data.prenom} {data.nom}
+                        </p>
+                        <p className="text-xs" style={{ color: colors.gray }}>
+                          Code mis à jour toutes les 5 minutes
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
               {/* Photo de profil */}
               <Card className="border-gray-100 overflow-hidden">
                 <div className={`h-1 bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}] rounded-t-xl`} />
@@ -287,34 +317,6 @@ export default function ClientProfilePage() {
                   </p>
                 </CardContent>
               </Card>
-
-              {/* QR Code */}
-              {data?.type_utilisateur === "CLIENT" && (
-                <Card className="border-gray-100 overflow-hidden">
-                  <div className={`h-1 bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}] rounded-t-xl`} />
-                  <CardHeader>
-                    <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Mon QR Code</CardTitle>
-                    <p className="text-sm" style={{ color: colors.gray }}>
-                      Présentez ce QR code lors de vos achats pour cumuler des points
-                    </p>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-col items-center space-y-4">
-                      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                        <QRDisplay userId={JSON.stringify(qrCodeData)} />
-                      </div>
-                      <div className="text-center">
-                        <p className="text-sm font-medium" style={{ color: colors.darkGray }}>
-                          {data.prenom} {data.nom}
-                        </p>
-                        <p className="text-xs" style={{ color: colors.gray }}>
-                          Code mis à jour toutes les 5 minutes
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
             </motion.div>
 
             {/* Informations personnelles */}
