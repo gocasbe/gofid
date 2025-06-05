@@ -158,7 +158,7 @@ export default function AddPointsPage() {
     setIsSubmitting(true);
     try {
       const response = await axios.post(
-        `${API_URL}/api/points/add-by-qrcode`,  // Removed duplicate 'api'
+        `${API_URL}/api/points/add-by-qrcode`,  
         {
           qrData: params.qrData,
           montant: params.montant,
