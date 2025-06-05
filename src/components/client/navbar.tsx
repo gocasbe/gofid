@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2, Eye, InfoIcon, AlertCircle, CheckCircle } from 'lucide-react';
 import { colors } from "@/utils/colors";
 import Image from "next/image";
+import styles from './navbar.module.css';
 
 interface NavbarProps {
   onMobileMenuToggle: () => void;
@@ -118,16 +119,14 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
                     className="pl-10 pr-8 h-12 rounded-full w-full bg-gray-50 border-gray-200 focus:border-orange-500 focus:ring-orange-500"
                   />
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5" style={{ color: colors.darkGray }} />
-                  {searchQuery && (
                     <button
                       type="button"
                       onClick={clearSearch}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 hover:text-gray-600"
-                      style={{ color: colors.darkGray }}
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 hover:text-gray-600 dark-gray-text"
+                      title="Effacer la recherche"
                     >
                       <X className="h-5 w-5" />
                     </button>
-                  )}
                 </div>
                 
                 <AnimatePresence>
@@ -177,7 +176,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
 
                 {/* Panel notifications - adaptatif */}
                 {showNotificationPanel && (
-                  <div className="absolute top-12 right-0 md:w-2xl w-sm bg-white rounded-lg shadow-lg border border-gray-100 z-50">
+                  <div className="absolute top-12 right-0 w-[90vw] max-w-xs md:max-w-md lg:max-w-lg bg-white rounded-lg shadow-lg border border-gray-100 z-50">
                     <div className="p-3 bg-orange-50/50 border-b border-gray-100 flex justify-between items-center">
                       <h3 className="font-semibold" style={{ color: colors.darkGray }}>Notifications</h3>
                       <Badge variant="secondary" className="font-normal" style={{ backgroundColor: colors.orange, color: 'white' }}>{unreadCount} nouvelles</Badge>

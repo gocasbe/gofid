@@ -85,12 +85,12 @@ const { data: userData, isLoading: userLoading, error: userError } = useAdminInf
 console.log("Admin",userData)
     useEffect(() => {
         if (userError) {
-        toast.error("Erreur lors de la récupération des données utilisateur.", {
-            duration: 4000,
-            position: "bottom-left",
-            icon: "❌",
-            description: "Veuillez vérifier votre connexion ou réessayer plus tard.",
-        });
+        // toast.error("Erreur lors de la récupération des données utilisateur.", {
+        //     duration: 4000,
+        //     position: "bottom-left",
+        //     icon: "❌",
+        //     description: "Veuillez vérifier votre connexion ou réessayer plus tard.",
+        // });
         }
         if (userLoading) {
         toast("Chargement des données utilisateur...", {

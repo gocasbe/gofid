@@ -235,7 +235,7 @@ export default function AddPointsPage() {
               <ArrowLeft className="h-5 w-5" style={{ color: colors.darkGray }} />
             </Button>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: colors.darkGray }}>
+              <h1 className="text-xl sm:text-3xl font-bold" style={{ color: colors.darkGray }}>
                 Ajouter des points
               </h1>
               <p className="text-sm mt-1" style={{ color: colors.gray }}>
@@ -321,9 +321,9 @@ export default function AddPointsPage() {
                       <FormLabel style={{ color: colors.darkGray }}>Montant de la transaction (€)</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="0.01"
-                          placeholder="0.00"
+                          // type="number"
+                          // step="0.01"
+                          // placeholder="0.00"
                           {...field}
                           onChange={(e) => {
                             field.onChange(parseFloat(e.target.value) || 0);

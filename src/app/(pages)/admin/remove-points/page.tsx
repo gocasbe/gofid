@@ -297,8 +297,8 @@ export default function RemovePointsPage() {
                       <FormLabel style={{ color: colors.darkGray }}>Points à retirer</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          min="1"
+                          // type="number"
+                          // min="1"
                           max={userPoints}
                           placeholder="0"
                           {...field}

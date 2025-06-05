@@ -15,6 +15,7 @@ import { GofidLogoLongDark } from '@/components/Gofid-logo';
 const sectionVariants = {
   hidden: { opacity: 0, y: 50 },
   visible: { opacity: 1, y: 0 }
+  
 };
 
 function LandingPageClient() {
