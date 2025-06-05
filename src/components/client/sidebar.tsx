@@ -57,13 +57,13 @@ const navItemsMobileAdmin = [
   { name: "Fidélité", href: "/admin/fidelite", icon: Badge },
   { name: "Clients", href: "/admin/users", icon: UserCog },
   { name: "Magasins", href: "/admin/magasin", icon: Store },
-  { name: "Add points", href: "/admin/add-points", icon: User },
+  { name: "Ajouter points", href: "/admin/add-points", icon: User },
 ];
 
 const adminItems = [
   { name: "Tableau de bord", href: "/admin/dashboard", icon: Home },
-  { name: "Add points", href: "/admin/add-points", icon: Gift },
-  { name: "Remove points", href: "/admin/remove-points", icon: Award },
+  { name: "Ajouter points", href: "/admin/add-points", icon: Gift },
+  { name: "Retirer points", href: "/admin/remove-points", icon: Award },
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Notifications", href: "/notifications", icon: Bell },
   { name: "Programmes de fidélité", href: "/admin/fidelite", icon: Badge },

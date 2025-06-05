@@ -67,10 +67,10 @@ export function ProgramFormUpdate({ formData, handleChange, setFormData }: Progr
           <Input
             id="montant_declenchement"
             name="montant_declenchement"
-            type="number"
+            // type="number"
             value={formData.montant_declenchement}
             onChange={handleChange}
-            placeholder="10"
+            placeholder="20"
           />
         </div>
       </div>
@@ -100,8 +100,8 @@ export function ProgramFormUpdate({ formData, handleChange, setFormData }: Progr
           <Input
             id="points_attribues"
             name="points_attribues"
-            type="number"
-            min="0"
+            // type="number"
+            // min="0"
             value={formData.points_attribues}
             onChange={handleChange}
             placeholder="1"
@@ -114,11 +114,11 @@ export function ProgramFormUpdate({ formData, handleChange, setFormData }: Progr
           <Input
             id="seuil_points"
             name="seuil_points"
-            type="number"
-            min="0"
+            // type="number"
+            // min="0"
             value={formData.seuil_points}
             onChange={handleChange}
-            placeholder="5"
+            placeholder="10"
           />
         </div>
       </div>
