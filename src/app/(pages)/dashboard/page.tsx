@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   Card,
@@ -45,7 +45,17 @@ import { useTransactionHistory, useUserById } from "@/services/user.api";
 import Loader from "@/components/loader/loader";
 import { motion } from "framer-motion";
 import { colors } from "@/utils/colors";
-import { API_URL } from "@/lib/axios-config";
+import { API_URL, axiosConfig } from "@/lib/axios-config";
+import { toast } from "sonner";
+interface QRCodeResponse {
+  data: {
+    userId: number;
+    hash: string;
+    nom: string;
+    email?: string;
+    timestamp: string;
+  }
+}
 
 
 
@@ -164,7 +174,7 @@ export default function DashboardPage() {
   });
   const [isPageLoaded, setIsPageLoaded] = useState(false);
   const [selectedTab, setSelectedTab] = useState("overview");
-
+ const [qrCodeData, setQRCodeData] = useState<QRCodeResponse | null>(null);
   const progressValue = points ? (points / 1000) * 100 : 0;
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -375,7 +385,85 @@ export default function DashboardPage() {
 
 
 
+// // Effet pour récupérer le QR code de l'utilisateur
+  const profileInputRef = useRef<HTMLInputElement>(null);
+  // Récupération des données utilisateur et du QR code à l'ouverture de la page
+   const [profilePreview, setProfilePreview] = useState<string>('');
+  useEffect(() => {
+    const fetchUserAndQRCode = async () => {
+      try {
+        // Récupération des données utilisateur
+        const userResponse = await axios.get(`${API_URL}/api/auth/me`, axiosConfig());
 
+        const userData = userResponse.data?.user;
+        setUser(userData);
+        setProfilePreview(userData?.photo_profil || '');
+        localStorage.setItem('userId', userData?.id);
+
+        // Récupération du QR code avec l'ID utilisateur
+        if (userData?.id) {
+          const qrResponse = await axios.get(`${API_URL}/api/points/qrcode/${userData.id}`, axiosConfig());
+
+          if (qrResponse.data?.data) {
+            const qrData = {
+              data: {
+                userId: qrResponse.data.data.userId,
+                hash: qrResponse.data.data.hash,
+                nom: qrResponse.data.data.nom,
+                email: qrResponse.data.data.email || '', // Assurez-vous que l'email est toujours une chaîne
+                timestamp: qrResponse.data.data.timestamp
+              }
+            };
+            setQRCodeData(qrData);
+            console.log("qrData.hash", qrData);
+          }
+        }
+      } catch (err) {
+        console.error('Erreur lors de la récupération des données:', err);
+        setError('Impossible de récupérer les données');
+        toast.error('Erreur lors du chargement des données');
+      } finally {
+        setIsLoading({
+          leaderboard: false,
+          scan: false,
+          rewards: false,
+          transactions: false,
+        });
+      }
+    };
+
+    // Initial fetch
+    fetchUserAndQRCode();
+
+    // Set up interval to fetch new QR code every 5 minutes
+    const interval = setInterval(() => {
+      if (user?.id) {
+        axios.get(`${API_URL}/api/points/qrcode/${user.id}`, axiosConfig())
+          .then(qrResponse => {
+            if (qrResponse.data?.data) {
+              const qrData = {
+                data: {
+                  userId: qrResponse.data.data.userId,
+                  hash: qrResponse.data.data.hash,
+                  nom: qrResponse.data.data.nom,
+                  email: qrResponse.data.data.email,
+                  timestamp: qrResponse.data.data.timestamp
+                }
+              };
+              setQRCodeData(qrData);
+            }
+          })
+          .catch(err => {
+            console.error('Erreur lors du rafraîchissement du QR code:', err);
+          });
+      }
+    }, 5 * 60 * 1000); // 5 minutes in milliseconds
+
+    // Cleanup interval on component unmount
+    return () => clearInterval(interval);
+  }, [user?.id]);
+
+  
 
 
 
@@ -523,6 +611,7 @@ if (!user) {
           </div>
         </motion.div>
 
+       
         {/* Message de bienvenue avec animation */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -626,6 +715,44 @@ if (!user) {
             </Card>
           </motion.div>
         </div>
+
+
+                       {/* affiche le qrcode de l'utilisateur ici en etant responsive */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="mt-6"
+        >
+              {/* QR Code */}
+                        {user?.type_utilisateur === "CLIENT" && (
+                          <Card className="border-gray-100 overflow-hidden">
+                            <div className={`h-1 bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}] rounded-t-xl`} />
+                            <CardHeader>
+                              <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Mon QR Code</CardTitle>
+                              <p className="text-sm" style={{ color: colors.gray }}>
+                                Présentez ce QR code lors de vos achats pour cumuler des points
+                              </p>
+                            </CardHeader>
+                            <CardContent>
+                              <div className="flex flex-col items-center space-y-4">
+                                <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                                  <QRDisplay userId={JSON.stringify(qrCodeData)} />
+                                </div>
+                                <div className="text-center">
+                                  <p className="text-sm font-medium" style={{ color: colors.darkGray }}>
+                                    {user.prenom} {user.nom}
+                                  </p>
+                                  <p className="text-xs" style={{ color: colors.gray }}>
+                                    Code mis à jour toutes les 5 minutes
+                                  </p>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        )}
+        </motion.div>
+
 
         {/* Actions rapides avec animation */}
         <motion.div
