@@ -92,19 +92,6 @@ export default function ClientManagementPage() {
     if (!isClient) return
 
     const newPointsMap: Record<number, number> = {}
-    // await Promise.all(
-    //   userIds.map(async (id) => {
-    //     try {
-    //       const response = await axios.get(
-    //         `${API_URL}/api/users/${id}/points`, axiosConfig()
-    //       )
-    //       newPointsMap[id] = response.data.totalPoints
-    //     } catch (error) {
-    //       console.error(`Erreur lors de la récupération des points pour l'utilisateur ${id}:`, error)
-    //       newPointsMap[id] = 0
-    //     }
-    //   })
-    // )
     setPointsMap(newPointsMap)
   }
 
@@ -222,7 +209,8 @@ const { data: usersWithPoints } = useQuery({
     const usersWithTheirPoints = await Promise.all(
       stableFilteredUsers.map(async (user) => {
         const points = await fetchPoints(user.id);
-        return { ...user, points };
+        const transactionCount = await fetchNumberTransactions(user.id);
+        return { ...user, points, transactionCount };
       })
     );
     return usersWithTheirPoints;
@@ -235,8 +223,6 @@ const { data: usersWithPoints } = useQuery({
   refetchInterval: false,
   placeholderData: (previousData) => previousData
 });
-
-
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
@@ -358,7 +344,7 @@ const { data: usersWithPoints } = useQuery({
                   </TableCell>
                   <TableCell>
                     <div className="text-sm" style={{ color: colors.gray }}>
-                      {transactionCount || 0} transactions
+                      {user.transactionCount || 0} transactions
                     </div>
                   </TableCell>
                   <TableCell>
@@ -374,22 +360,22 @@ const { data: usersWithPoints } = useQuery({
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Button 
+                      {/* <Button 
                         variant="ghost" 
                         size="icon"
                         className="hover:bg-gray-100"
                         onClick={() => generateUserQR(user.id)}
                       >
                         <QrCode className="h-4 w-4" style={{ color: colors.orange }} />
-                      </Button>
-                      <Button 
+                      </Button> */}
+                      {/* <Button 
                         variant="ghost" 
                         size="icon"
                         className="hover:bg-gray-100"
                         onClick={() => router.push(`/admin/users/${user.id}`)}
                       >
                         <Edit className="h-4 w-4" style={{ color: colors.orange }} />
-                      </Button>
+                      </Button> */}
                       <Button 
                         variant="ghost" 
                         size="icon"

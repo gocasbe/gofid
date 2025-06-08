@@ -332,9 +332,9 @@ export default function AddPointsPage() {
                           className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
                         />
                       </FormControl>
-                      <p className="text-sm" style={{ color: colors.gray }}>
+                      {/* <p className="text-sm" style={{ color: colors.gray }}>
                         Points à attribuer : {Math.floor(montant)}
-                      </p>
+                      </p> */}
                       <FormMessage />
                     </FormItem>
                   )}

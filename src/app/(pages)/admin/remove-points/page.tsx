@@ -84,7 +84,11 @@ export default function RemovePointsPage() {
 
         const storeRes = await axios.get(`${API_URL}/api/stores/user/${userData.id}`, axiosConfig());
         setStoreData(storeRes.data);
-        setSelectedStoreId(storeRes.data[0]?.id?.toString() || "");
+        if (storeRes.data.length > 0) {
+          const firstStoreId = storeRes.data[0].id.toString();
+          setSelectedStoreId(firstStoreId);
+          form.setValue('magasin_id', firstStoreId);
+        }
       } catch (err) {
         console.error("Erreur lors de la récupération des données:", err);
         if (axios.isAxiosError(err) && err.response?.data?.message) {
@@ -167,7 +171,7 @@ export default function RemovePointsPage() {
           qrData: scannedQRData,
           points: data.points,
           magasin_id: selectedStoreId,
-          raison: data.raison,
+          raison: 'Remise',
         },
         axiosConfig()
       );
@@ -316,7 +320,7 @@ export default function RemovePointsPage() {
                   )}
                 />
 
-                <FormField
+                {/* <FormField
                   control={form.control}
                   name="raison"
                   render={({ field }) => (
@@ -332,7 +336,7 @@ export default function RemovePointsPage() {
                       <FormMessage />
                     </FormItem>
                   )}
-                />
+                /> */}
 
                 <FormField
                   control={form.control}
@@ -341,8 +345,11 @@ export default function RemovePointsPage() {
                     <FormItem>
                       <FormLabel style={{ color: colors.darkGray }}>Magasin</FormLabel>
                       <Select
-                        value={selectedStoreId}
-                        onValueChange={(value) => setSelectedStoreId(value)}
+                        value={field.value}
+                        onValueChange={(value) => {
+                          field.onChange(value);
+                          setSelectedStoreId(value);
+                        }}
                       >
                         <SelectTrigger className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]">
                           <SelectValue placeholder="Sélectionnez un magasin" />

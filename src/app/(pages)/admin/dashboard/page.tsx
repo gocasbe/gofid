@@ -715,6 +715,11 @@ export default function DashboardPage() {
     return "Gold";
   };
 
+
+
+
+
+  // 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
       <div className="container mx-auto p-4 sm:p-6 space-y-6">
@@ -742,14 +747,14 @@ export default function DashboardPage() {
             title="Ajouter des points"
             description="Ajoutez des points à un client"
             color="primary"
-            onClick={() => handleQuickAction('add-points')}
-          />
+            onClick={() => handleQuickAction('admin/add-points')}
+    />
           <QuickAction
             icon={Scan}
             title="Retirer des points"
             description="Retirez des points à un client"
             color="primary"
-            onClick={() => handleQuickAction('remove-points')}
+            onClick={() => handleQuickAction('admin/remove-points')}
           />
           {/* <QuickAction
             icon={Gift}

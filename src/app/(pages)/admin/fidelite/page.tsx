@@ -516,7 +516,19 @@ const handleUpdate = async () => {
                             variant="ghost" 
                             size="icon"
                             className="hover:bg-gray-100"
-                            onClick={() => setCurrentProgram(program)}
+                            onClick={() => {
+                              setCurrentProgram(program);
+                              setEditFormData({
+                                nom: program.nom,
+                                description: program.description,
+                                montant_declenchement: program.montant_declenchement,
+                                points_attribues: program.points_attribues,
+                                seuil_points: program.seuil_points,
+                                actif: program.actif,
+                                date_debut: program.date_debut,
+                                date_fin: program.date_fin
+                              });
+                            }}
                           >
                             <Edit className="h-4 w-4" style={{ color: colors.orange }} />
                           </Button>
