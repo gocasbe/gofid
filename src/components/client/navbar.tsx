@@ -176,30 +176,32 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
 
                 {/* Panel notifications - adaptatif */}
                 {showNotificationPanel && (
-                  <div className="absolute top-12 right-0 w-[90vw] max-w-xs md:max-w-md lg:max-w-lg bg-white rounded-lg shadow-lg border border-gray-100 z-50">
+                  <div className="absolute top-12 right-0 w-auto max-w-xs md:max-w-md lg:max-w-lg bg-white rounded-lg shadow-lg border border-gray-100 z-50">
                     <div className="p-3 bg-orange-50/50 border-b border-gray-100 flex justify-between items-center">
                       <h3 className="font-semibold" style={{ color: colors.darkGray }}>Notifications</h3>
                       <Badge variant="secondary" className="font-normal" style={{ backgroundColor: colors.orange, color: 'white' }}>{unreadCount} nouvelles</Badge>
                     </div>
                     <div className="max-h-[60vh] md:max-h-80 overflow-y-auto">
-                      {notifications.map((notif) => (
-                        <div
-                          key={notif.id}
-                          className="p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150 cursor-pointer"
-                        >
-                          <div className="flex justify-between items-start">
-                            <h4 className="font-medium text-sm" style={{ color: colors.darkGray }}>{notif.titre}</h4>
-                            <span className="text-xs" style={{ color: colors.darkGray }}>
-                              {new Date(notif.date_envoi).toLocaleDateString('fr-FR', {
-                                day: '2-digit',
-                                month: 'short',
-                                year: 'numeric',
-                              })}
-                            </span>
+                      {[...notifications]
+                        .sort((a, b) => new Date(b.date_envoi).getTime() - new Date(a.date_envoi).getTime())
+                        .map((notif) => (
+                          <div
+                            key={notif.id}
+                            className="p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150 cursor-pointer"
+                          >
+                            <div className="flex justify-between items-start">
+                              <h4 className="font-medium text-sm" style={{ color: colors.darkGray }}>{notif.titre}</h4>
+                              <span className="text-xs" style={{ color: colors.darkGray }}>
+                                {new Date(notif.date_envoi).toLocaleDateString('fr-FR', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  year: 'numeric',
+                                })}
+                              </span>
+                            </div>
+                            <p className="text-xs mt-1" style={{ color: colors.darkGray }}>{notif.message}</p>
                           </div>
-                          <p className="text-xs mt-1" style={{ color: colors.darkGray }}>{notif.message}</p>
-                        </div>
-                      ))}
+                        ))}
                     </div>
                     <div className="p-2 bg-orange-50/50 border-t border-gray-100 text-center">
                       <Button 

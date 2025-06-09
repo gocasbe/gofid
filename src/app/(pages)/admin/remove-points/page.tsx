@@ -40,7 +40,7 @@ import { motion } from 'framer-motion';
 // Schema de validation
 const removePointsSchema = z.object({
   points: z.number().min(1, "Le nombre de points doit être supérieur à 0"),
-  raison: z.string().min(1, "Veuillez indiquer une raison"),
+ // raison: z.string().min(1, "Veuillez indiquer une raison"),
   magasin_id: z.string().min(1, "Sélectionnez un magasin"),
 });
 
@@ -70,7 +70,7 @@ export default function RemovePointsPage() {
     resolver: zodResolver(removePointsSchema),
     defaultValues: {
       points: 0,
-      raison: "",
+     // raison: "",
       magasin_id: "",
     },
   });

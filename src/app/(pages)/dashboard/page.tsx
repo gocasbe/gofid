@@ -836,7 +836,7 @@ if (!user) {
                         </div>
                         
                         <div>
-                          <p className="font-medium text-sm">{transaction.montant} </p>
+                          {transaction.montant && transaction.montant !== "N/A" && <p className="font-medium text-sm">{transaction.montant} </p>}
                           <p className="text-xs text-gray-500">{transaction.points} Points</p>
 
                           {/* <p className="text-xs text-gray-500">{new Date(transaction.createdAt).toLocaleDateString()}</p> */}
@@ -845,12 +845,12 @@ if (!user) {
                       </div>
                     
                        <p className="text-xs text-gray-500">{transaction.magasin} </p>
-  <Badge className={`bg-[${colors.orange}]`} variant={
+  {/* <Badge className={`bg-[${colors.orange}]`} variant={
                         transaction.statut === "VALIDEE" ? "default" :
                         transaction.statut === "EN_ATTENTE" ? "outline" : "destructive"
                       }>
                         {transaction.statut}
-                      </Badge>
+                      </Badge> */}
                     </div>
                   ))}
                 </div>

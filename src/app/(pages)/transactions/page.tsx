@@ -113,6 +113,7 @@ export default function TransactionsPage() {
         );
 
         // Filtrer les transactions selon le filtre actif
+        console.log(response.data.data);
         const allTransactions = response.data.data;
         let filteredTransactions = allTransactions;
         
@@ -239,7 +240,7 @@ if (isLoading) {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          {/* <div className="flex flex-wrap gap-2">
             <Button
               variant={filter === "all" ? "default" : "outline"}
               size="sm"
@@ -272,7 +273,7 @@ if (isLoading) {
             >
               Rejetées
             </Button>
-          </div>
+          </div> */}
         </motion.div>
 
         {/* État de chargement */}
@@ -304,9 +305,9 @@ if (isLoading) {
                         <TableRow>
                           <TableHead className="w-[120px]" style={{ color: colors.darkGray }}>Date</TableHead>
                           <TableHead style={{ color: colors.darkGray }}>Commerçant</TableHead>
-                          <TableHead className="text-right" style={{ color: colors.darkGray }}>Montant</TableHead>
+                          {/* <TableHead className="text-right" style={{ color: colors.darkGray }}>Montant</TableHead> */}
                           <TableHead className="text-right" style={{ color: colors.darkGray }}>Points</TableHead>
-                          <TableHead style={{ color: colors.darkGray }}>Statut</TableHead>
+                          {/* <TableHead style={{ color: colors.darkGray }}>Statut</TableHead> */}
                           <TableHead className="w-[50px]"></TableHead>
                         </TableRow>
                       </TableHeader>
@@ -315,15 +316,15 @@ if (isLoading) {
                           <TableRow key={tx.id} className="hover:bg-gray-50">
                             <TableCell className="font-medium" style={{ color: colors.darkGray }}>
                               {new Date(tx.date).toLocaleDateString("fr-FR")}
-                            </TableCell>
-                            <TableCell style={{ color: colors.darkGray }}>{tx.magasin || "N/A"}</TableCell>
-                            <TableCell className="text-right" style={{ color: colors.darkGray }}>
+                                </TableCell>
+                                {tx.magasin && <TableCell style={{ color: colors.darkGray }}>{tx.magasin || "N/A"}</TableCell>}
+                            {tx.montant && tx.montant !== "N/A" && <TableCell className="text-right" style={{ color: colors.darkGray }}>
                               {formatMontant(tx.montant)}
-                            </TableCell>
+                            </TableCell>}
                             <TableCell className="text-right font-medium text-[#F25828]">
                               +{tx.points}
                             </TableCell>
-                            <TableCell>{getStatusBadge(tx.statut)}</TableCell>
+                            {tx.statut && tx.statut !== 'N/A' && <TableCell>{getStatusBadge(tx.statut)}</TableCell>}
                             <TableCell>
                               <Button 
                                 variant="ghost" 

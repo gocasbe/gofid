@@ -242,7 +242,9 @@ const notifications: Notification[] = Array.isArray(notificationsData) ? notific
             transition={{ duration: 0.5, delay: 0.1 }}
             className="space-y-4"
           >
-            {notifications.map((notification) => (
+            {[...notifications]
+              .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+              .map((notification) => (
               <motion.div
                 key={notification.id}
                 initial={{ opacity: 0, y: 20 }}
