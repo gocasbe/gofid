@@ -167,7 +167,8 @@ export default function LoyaltyProgramDashboard() {
   const [searchTerm, setSearchTerm] = useState('')
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
-  const [createFormData, setCreateFormData] = useState<LoyaltyProgramCreateDTO>({
+  const [createFormData, setCreateFormData] = useState<LoyaltyProgramCreateDTO>(
+    {
     magasin_id: '',
     seuil_points: 0,
     montant_declenchement: 0,
@@ -175,8 +176,9 @@ export default function LoyaltyProgramDashboard() {
     date_debut: new Date().toISOString(),
     description: '',
     actif: true,
-    nom: '',
-  })
+    nom: 'Maduka',
+  }
+)
   const [editFormData, setEditFormData] = useState<LoyaltyProgramUpdateDTO>({
     seuil_points: 0,
     montant_declenchement: 0,

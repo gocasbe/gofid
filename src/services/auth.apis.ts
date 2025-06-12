@@ -81,3 +81,17 @@ export const useAuth = () => {
       axios.get<AuthResponse>(`${API_URL}/api/auth/me`, axiosConfig()),
   });
 };
+
+// 👤 Récupérer l'utilisateur connecté
+// export const useAuth = () => {
+//   return useQuery({
+//     queryKey: ['auth'],
+//     queryFn: async () => {
+//       const response = await axios.get<AuthResponse>(`${API_URL}/api/auth/me`, axiosConfig());
+//       return response.data;
+//     },
+//     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+//     retry: 1,
+//     refetchOnWindowFocus: false
+//   });
+// };

@@ -15,7 +15,7 @@ import Loader from '@/components/loader/loader';
 import { API_URL, axiosConfig } from '@/lib/axios-config';
 import { mainColor } from '@/utils/colors';
 import { motion } from 'framer-motion';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Camera } from 'lucide-react';
 import { Label } from '@/components/ui/label';
@@ -51,7 +51,7 @@ export default function ClientProfilePage() {
       try {
         // Récupération des données utilisateur
         const userResponse = await axios.get(`${API_URL}/api/auth/me`, axiosConfig());
-
+        console.log("userResponse", userResponse);
         const userData = userResponse.data?.user;
         setData(userData);
         setProfilePreview(userData?.photo_profil || '');
@@ -258,13 +258,41 @@ export default function ClientProfilePage() {
               {data?.type_utilisateur === "CLIENT" && (
                 <Card className="border-gray-100 overflow-hidden">
                   <div className={`h-1 bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}] rounded-t-xl`} />
-                  <CardHeader>
+                  {/* <CardHeader >
                     <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Mon QR Code</CardTitle>
-                    <p className="text-sm" style={{ color: colors.gray }}>
+                   
+                  </CardHeader> */}
+                  <CardContent className="w-full h-full flex justify-center items-center"> <QRDisplay userId={JSON.stringify(qrCodeData)} /></CardContent>
+                 <CardFooter > <div className=" flex flex-col justify-center items-center text-sm"> 
+                  <p className=" flex flex-col justify-center items-center text-sm" style={{ color: colors.gray }}>
                       Présentez ce QR code lors de vos achats pour cumuler des points
                     </p>
-                  </CardHeader>
-                  <CardContent>
+                    <div className="mt-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium" style={{ color: colors.darkGray }}>SKU:</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-mono bg-gray-100 px-2 py-1 rounded">
+                            {data?.sku || 'Non disponible'}
+                          </span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              const skuElement = document.getElementById('user-sku');
+                              if (skuElement) {
+                                skuElement.style.display = skuElement.style.display === 'none' ? 'inline' : 'none';
+                              }
+                            }}
+                            className="text-xs"
+                          >
+                            {/* <span id="user-sku" style={{ display: 'inline' }}>Masquer</span> */}
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                    </div>
+                    </CardFooter>
+                  {/* <CardContent>
                     <div className="flex flex-col items-center space-y-4">
                       <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
                         <QRDisplay userId={JSON.stringify(qrCodeData)} />
@@ -278,7 +306,7 @@ export default function ClientProfilePage() {
                         </p>
                       </div>
                     </div>
-                  </CardContent>
+                  </CardContent> */}
                 </Card>
               )}
 

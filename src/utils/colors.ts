@@ -7,7 +7,6 @@ export const colors = {
   white: '#FFFFFF',
   orange: '#F25828',
   orangeLight: '#F25828',
-  // Ajout de variations pour les états hover/active
   orangeDark: '#D1451F',
   lightGrayDark: '#B0ADAD',
   green: '#008000',

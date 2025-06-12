@@ -49,7 +49,7 @@ const Loader: React.FC<LoaderProps> = ({
             <div className={`w-full h-full absolute border-4 border-[${colors.orange}] border-t-transparent rounded-full animate-spin`}></div>
             <div className={`w-full h-full absolute border-4 border-transparent border-t-[${colors.orange}] rounded-full animate-spin animation-delay-200`}></div>
           </div>
-          <p className={`mt-6 md:min-w-64 text-center text-lg font-semibold text-gray-800 bg-gradient-to-r from-[${colors.lightGray}] to-[${colors.orange}] bg-clip-text text-transparent`}>
+          <p className={`mt-6 md:min-w-64 text-center text-lg font-semibold text-gray-800 bg-gradient-to-r from-[${colors.orange}] to-[${colors.orange}] bg-clip-text text-transparent`}>
             {message ? message : 'Chargement des informations...'}
           </p>
         </div>

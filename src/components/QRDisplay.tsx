@@ -41,7 +41,7 @@ export default function QRDisplay({ userId }: { userId: string }) {
             <div className="relative">
               <QRCodeCanvas 
                 value={userId}
-                size={150}
+                size={300}
                 color='#1E93D1'
                 level="H"
                 style={{
@@ -50,8 +50,8 @@ export default function QRDisplay({ userId }: { userId: string }) {
                 }}
                 imageSettings={{
                   src: '/images/logoMaduka.png',
-                  height: 24,
-                  width: 24,
+                  height: 50,
+                  width: 50,
                   excavate: true,
                 }}
               />

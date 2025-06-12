@@ -337,7 +337,7 @@ function LandingPageClient() {
               <h3 className="font-bold mb-4" style={{ color: colors.darkGray }}>Contact</h3>
               <ul className="space-y-2">
                 <li className="hover:text-orange-600 transition" style={{ color: colors.darkGray }}>contact@madukasp.com</li>
-                <li className="hover:text-orange-600 transition" style={{ color: colors.darkGray }}>+32 123 456 789</li>
+                <li className="hover:text-orange-600 transition" style={{ color: colors.darkGray }}>+32 494 11 69 67</li>
               </ul>
             </div>
           </div>

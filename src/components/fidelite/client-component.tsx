@@ -67,9 +67,9 @@ export function ProgramForm({ formData, handleChange, setFormData }: ProgramForm
           <Input
             id="montant_declenchement"
             name="montant_declenchement"
-            type="number"
-            min="0"
-            step="0.01"
+            // type="number"
+            // min="0"
+            // step="0.01"
             value={formData.montant_declenchement}
             onChange={handleChange}
             placeholder="10"
@@ -102,8 +102,8 @@ export function ProgramForm({ formData, handleChange, setFormData }: ProgramForm
           <Input
             id="points_attribues"
             name="points_attribues"
-            type="number"
-            min="0"
+            // type="number"
+            // min="0"
             value={formData.points_attribues}
             onChange={handleChange}
             placeholder="1"
@@ -116,8 +116,8 @@ export function ProgramForm({ formData, handleChange, setFormData }: ProgramForm
           <Input
             id="seuil_points"
             name="seuil_points"
-            type="number"
-            min="0"
+            // type="number"
+            // min="0"
             value={formData.seuil_points}
             onChange={handleChange}
             placeholder="5"

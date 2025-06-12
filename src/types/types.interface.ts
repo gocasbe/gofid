@@ -23,6 +23,7 @@ export interface User {
   telephone?: string;
   photo_profil?: string;
   actif: boolean;
+  sku?: string;
   createdAt: Date;
   updatedAt: Date;
   

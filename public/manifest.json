@@ -1,6 +1,7 @@
 {
   "name": "Gofid",
   "short_name": "Gofid",
+  "description": "Programme de fidélité innovant pour les commerces",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
