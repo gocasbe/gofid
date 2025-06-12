@@ -43,16 +43,23 @@ interface Badge {
   dateObtention: string;
 }
 
+// Interface pour le SKU
+interface SKUData {
+  sku: string;
+  points: number;
+}
+
 const LoyaltyCard = () => {
   const [clientData, setClientData] = useState<ClientData | null>(null);
   const [program, setProgram] = useState<LoyaltyProgram | null>(null);
   const [loading, setLoading] = useState(true);
   const [showBadgeAnimation, setShowBadgeAnimation] = useState(false);
   const [newBadge, setNewBadge] = useState<Badge | null>(null);
+  const [skuInput, setSkuInput] = useState('');
+  const [skuError, setSkuError] = useState<string | null>(null);
+  const [isAddingPoints, setIsAddingPoints] = useState(false);
 
-
-
-  useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
+ // useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
   // variables =======================================================
   const [points, setPoints] = useState<number | null>(null);
   const [nbreTrans, setNbreTrans] = useState<number | null>(null);
@@ -69,8 +76,6 @@ const LoyaltyCard = () => {
   const progressValue = points ? (points / 1000) * 100 : 0;
   const [user, setUser] = useState<{ id: string; name: string; email: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notifications, setNotifications] = useState(3); // Exemple de notifications
-  const [showNotificationPanel, setShowNotificationPanel] = useState(false);
 
   // Animation delay function
   const getAnimationDelay = (index: number) => {
@@ -148,43 +153,7 @@ const LoyaltyCard = () => {
 
 
 
-  // Exemple de données récentes pour les transactions
-
-  const [filter, setFilter] = useState<"all" | "validated" | "pending" | "rejected">("all");
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-
-  const [isLoadin2, setIsLoading2] = useState(true);
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const token = localStorage.getItem("authToken");
-
-        if (!token) {
-          throw new Error("Token non disponible");
-        }
-
-        const response = await axios.get(
-          `${API_URL}/api/auth/me`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        setUser(response.data.user);
-        localStorage.setItem("userId", response.data.id);
-      } catch (err) {
-        console.error(
-          "Erreur lors de la récupération des informations utilisateur:",
-          err
-        );
-        console.error("Erreur lors de la récupération des informations utilisateur:", err);
-      }
-    };
-
-    fetchUser();
-  }, []);
+  
 
 
 
@@ -243,63 +212,7 @@ const LoyaltyCard = () => {
     fetchUserAndProgram();
   }, []);
 
-//   // Fonction pour ajouter des points
-//   const ajouterPoints = async (points: number) => {
-//     if (!clientData || !program) return;
 
-//     try {
-//       // Appel API pour ajouter des points
-//       const response = await axios.post(
-//         `${API_URL}/api/points/add`,
-//         {
-//           userId: clientData.id,
-//           points: points,
-//           magasinId: program.magasin_id
-//         },
-//         axiosConfig()
-//       );
-
-//       // Mise à jour des points
-//       setClientData(prev => {
-//         if (!prev) return null;
-//         const nouveauxPoints = prev.pointsActuels + points;
-        
-//         // Vérifier si un nouveau badge doit être attribué
-//         if (nouveauxPoints >= program.seuil_points) {
-//           const badge: Badge = {
-//             id: Date.now().toString(),
-//             nom: `Badge ${program.nom}`,
-//             montantRemise: program.montant_declenchement,
-//             dateObtention: new Date().toISOString().split('T')[0]
-//           };
-
-//           setNewBadge(badge);
-//           setShowBadgeAnimation(true);
-          
-//           setTimeout(() => {
-//             setShowBadgeAnimation(false);
-//             setNewBadge(null);
-//           }, 3000);
-
-//           return {
-//             ...prev,
-//             pointsActuels: nouveauxPoints - program.seuil_points,
-//             badgesObtenus: [...prev.badgesObtenus, badge]
-//           };
-//         }
-
-//         return {
-//           ...prev,
-//           pointsActuels: nouveauxPoints
-//         };
-//       });
-
-//       toast.success(`${points} points ajoutés avec succès`);
-//     } catch (error) {
-//       console.error('Erreur lors de l\'ajout des points:', error);
-//       toast.error('Erreur lors de l\'ajout des points');
-//     }
-//   };
 
   if (loading) return <Loader message="Chargement de votre carte de fidélité..." />;
 
@@ -445,6 +358,7 @@ const LoyaltyCard = () => {
         </CardContent>
       </Card>
 
+     
       {/* Historique des badges obtenus */}
       <Card className="shadow-lg">
         <CardHeader>

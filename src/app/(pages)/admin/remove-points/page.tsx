@@ -41,10 +41,15 @@ import { motion } from 'framer-motion';
 const removePointsSchema = z.object({
   points: z.number().min(1, "Le nombre de points doit être supérieur à 0"),
  // raison: z.string().min(1, "Veuillez indiquer une raison"),
-  magasin_id: z.string().min(1, "Sélectionnez un magasin"),
+   magasin_id: z.string().min(1, "Sélectionnez un magasin"),
 });
-
+const removePointsSchemaSKU = z.object({
+  points: z.number().min(1, "Le nombre de points doit être supérieur à 0"),
+  sku: z.string(),
+ // magasin: z.string().min(1, "Sélectionnez un magasin"),
+});
 type RemovePointsFormData = z.infer<typeof removePointsSchema>;
+type RemovePointsFormDataSku = z.infer<typeof removePointsSchemaSKU>;
 
 interface QRCodeResponse {
   data: {
@@ -69,12 +74,25 @@ export default function RemovePointsPage() {
   const form = useForm<RemovePointsFormData>({
     resolver: zodResolver(removePointsSchema),
     defaultValues: {
-      points: 0,
+      points: 10,
      // raison: "",
-      magasin_id: "",
+      // magasin_id: "",
     },
   });
-
+  const formSku = useForm<RemovePointsFormDataSku>({
+    resolver: zodResolver(removePointsSchemaSKU),
+    defaultValues: {
+      points: 10,
+     // raison: "",
+      // magasin_id: "",
+    },
+    // ,
+    // defaultValues:{
+    //   montant:0,
+    //   sku: 'AA0000',
+    //   magasin:"",
+    // }
+  })
   useEffect(() => {
     const fetchUserAndStores = async () => {
       try {
@@ -193,9 +211,130 @@ export default function RemovePointsPage() {
     }
   };
 
+  const onSubmitSKU = async (data:RemovePointsFormDataSku) =>{
+    // if (data.points > userPoints) {
+    //   toast.error("Le client n'a pas assez de points");
+    //   return;
+    // }
+    setIsSubmitting(true);
+    try {
+      await removePointsBySKU({
+        sku: data.sku,
+        points: data.points,
+        magasin_id: selectedStoreId,
+        raison: 'Retrait de points'
+      });
+      
+      formSku.reset();
+      setUserPoints(0);
+    } catch (err) {
+      const errorMsg = axios.isAxiosError(err) 
+        ? err.response?.data?.message || "Erreur lors du retrait des points"
+        : "Une erreur inattendue s'est produite";
+      toast.error(errorMsg);
+    } finally {
+      setIsSubmitting(false);
+    }
+    };
+
+
+// Fonction pour retirer des points via SKU
+const removePointsBySKU = async (params: {
+  sku: string;
+  points: number;
+  magasin_id: string;
+  raison?: string;
+}) => {
+  console.log("Données à envoyer:", params);
+  setIsSubmitting(true);
+  try {
+    const response = await axios.post(
+      `${API_URL}/api/points/remove-by-sku`,
+      {
+        sku: params.sku,
+        points: params.points,
+        magasin_id: params.magasin_id,
+        raison: params.raison || 'Retrait de points'
+      },
+      axiosConfig()
+    );
+    
+    // La requête a réussi, on affiche le succès
+    toast.success("Points retirés avec succès", {
+      description: `${response.data.data.points_removed} points ont été retirés de ${response.data.data.user.nom} ${response.data.data.user.prenom}. Nouveau solde: ${response.data.data.new_balance} points`,
+    });
+    
+    form.reset();
+    setError(null);
+    
+  } catch (err: any) {
+    console.error('Erreur détaillée:', err);
+    const errorMsg = err.response?.data?.message || "Erreur lors du retrait des points";
+    const errorCode = err.response?.data?.error_code;
+    
+    // Gestion des erreurs spécifiques
+    let displayMessage = errorMsg;
+    switch(errorCode) {
+      case 'UNAUTHORIZED_STORE':
+        displayMessage = "Vous n'êtes pas autorisé à gérer les points pour ce magasin";
+        break;
+      case 'USER_NOT_FOUND':
+        displayMessage = "Utilisateur non trouvé avec ce SKU";
+        break;
+      case 'INVALID_SKU':
+        displayMessage = "SKU invalide";
+        break;
+      case 'INSUFFICIENT_POINTS':
+        displayMessage = "Solde de points insuffisant";
+        break;
+      case 'MINIMUM_POINTS_REQUIRED':
+        displayMessage = "Le solde de points doit être d'au moins 10 points pour effectuer un retrait";
+        break;
+    }
+    
+    setError(displayMessage);
+    toast.error(displayMessage);
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
+
+  const [typeQR, setTypeQR]=useState(true)
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
-      <div className="container mx-auto p-4 sm:p-6 space-y-6">
+     
+     {/* ======================header =============== */}
+       <div className="w-full bg-white border-b border-gray-100">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center space-x-4 py-4">
+            <button
+              onClick={() => setTypeQR(true)}
+              className={`flex-1 sm:flex-none px-6 py-2 rounded-full text-sm font-medium transition-all ${
+                typeQR 
+                  ? 'bg-[#F25828] text-white shadow-sm' 
+                  : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              Ajouter avec QR Code
+            </button>
+            <button
+              onClick={() => setTypeQR(false)}
+              className={`flex-1 sm:flex-none px-6 py-2 rounded-full text-sm font-medium transition-all ${
+                !typeQR 
+                  ? 'bg-[#F25828] text-white shadow-sm' 
+                  : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              Ajouter avec SKU
+            </button>
+          </div>
+        </div>
+      </div>
+
+
+      {/*  =========================qrcode================= */}
+      {typeQR && <><div className="container mx-auto p-4 sm:p-6 space-y-6">
         {/* En-tête */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
@@ -391,13 +530,158 @@ export default function RemovePointsPage() {
           </motion.div>
         </div>
       </div>
-
       {/* QR Scanner Dialog */}
       <QRScanner
         isOpen={isQRScannerOpen}
         onClose={() => setIsQRScannerOpen(false)}
         onScanSuccess={handleQRScanSuccess}
-      />
+      /></>}
+{/* ==================================sku ================ */}
+
+{!typeQR && (
+  <div className="container mx-auto p-4 sm:p-6 space-y-6">
+    {/* En-tête */}
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+    >
+      <div className="flex items-center gap-4">
+        <Button 
+          variant="ghost" 
+          onClick={() => window.history.back()}
+          className="p-2 hover:bg-gray-100 rounded-full"
+        >
+          <ArrowLeft className="h-5 w-5" style={{ color: colors.darkGray }} />
+        </Button>
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: colors.darkGray }}>
+            Retirer des points
+          </h1>
+          <p className="text-sm mt-1" style={{ color: colors.gray }}>
+            Entrez le SKU du client pour retirer des points
+          </p>
+        </div>
+      </div>
+    </motion.div>
+
+    {/* Contenu principal */}
+    <div className="grid md:grid-cols-2 gap-6">
+      {/* Section Formulaire SKU */}
+      <motion.div
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.5, delay: 0.1 }}
+        className="bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+      >
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-2 rounded-lg" style={{ backgroundColor: `${colors.orange}20` }}>
+            <Building2 className="h-5 w-5" style={{ color: colors.orange }} />
+          </div>
+          <h2 className="text-lg font-semibold" style={{ color: colors.darkGray }}>
+            Retrait par SKU
+          </h2>
+        </div>
+
+        <Form {...formSku}>
+          <form onSubmit={formSku.handleSubmit(onSubmitSKU)} className="space-y-4">
+            <FormField
+              control={formSku.control}
+              name="sku"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>SKU Client</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Entrez le SKU du client" 
+                      {...field}
+                      className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={formSku.control}
+              name="points"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nombre de points à retirer</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="number"
+                      min="1"
+                      placeholder="Entrez le nombre de points"
+                      {...field}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                      className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* <FormField
+              control={formSku.control}
+              name="magasin_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Magasin</FormLabel>
+                  <Select
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      setSelectedStoreId(value);
+                    }}
+                    defaultValue={selectedStoreId}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]">
+                        <SelectValue placeholder="Sélectionnez un magasin" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {storeData.map((store) => (
+                        <SelectItem key={store.id} value={store.id.toString()}>
+                          {store.nom}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            /> */}
+
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={isSubmitting}
+              style={{ 
+                backgroundColor: colors.orange,
+                color: 'white',
+                opacity: isSubmitting ? 0.5 : 1
+              }}
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Retrait en cours...
+                </>
+              ) : (
+                'Retirer les points'
+              )}
+            </Button>
+          </form>
+        </Form>
+      </motion.div>
+    </div>
+  </div>
+)}
+      
     </div>
   );
 }

@@ -331,7 +331,7 @@ if (isLoading) {
                                 size="sm"
                                 className="hover:bg-[#F25828]/10 hover:text-[#F25828]"
                               >
-                                <ArrowRight className="h-4 w-4" />
+                                {/* <ArrowRight className="h-4 w-4" /> */}
                               </Button>
                             </TableCell>
                           </TableRow>

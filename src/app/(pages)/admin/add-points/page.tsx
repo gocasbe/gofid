@@ -30,7 +30,7 @@ import {
   FormMessage 
 } from '@/components/ui/form';
 import { toast } from "sonner";
-import { Loader2, Scan, ArrowLeft, User, CreditCard, Building2 } from 'lucide-react';
+import { Loader2, Scan, ArrowLeft, User, CreditCard, Building2, Barcode } from 'lucide-react';
 import axios from 'axios';
 import { API_URL, axiosConfig } from '@/lib/axios-config';
 import { Store } from '@/types/types.interface';
@@ -40,11 +40,16 @@ import { motion } from 'framer-motion';
 // Schema de validation
 const addPointsSchema = z.object({
   montant: z.number().min(0.01, "Le montant doit être supérieur à 0"),
-  //magasin_id: z.string().min(1, "Sélectionnez un magasin"),
+ // magasin: z.string().min(1, "Sélectionnez un magasin"),
+});
+const addPointsSchemaSKU = z.object({
+  montant: z.number().min(0.01, "Le montant doit être supérieur à 0"),
+  sku: z.string(),
+ // magasin: z.string().min(1, "Sélectionnez un magasin"),
 });
 
 type AddPointsFormData = z.infer<typeof addPointsSchema>;
-
+type AddPointsFormDataSku = z.infer<typeof addPointsSchemaSKU>;
 interface QRCodeResponse {
   data: {
     userId: string;
@@ -65,15 +70,26 @@ export default function AddPointsPage() {
   const [selectedStoreId, setSelectedStoreId] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const [montant, setMontant] = useState<number>(0);
+
   // Initialisation du formulaire
   const form = useForm<AddPointsFormData>({
-    resolver: zodResolver(addPointsSchema),
-    defaultValues: {
-      montant: 0,
-      //magasin_id: "",
-    },
-  });
+    resolver: zodResolver(addPointsSchema)
+    // ,
+    // defaultValues: {
+    //   montant: 0,
+    //   magasin: "",
 
+    // },
+  });
+const formSku = useForm<AddPointsFormDataSku>({
+  resolver: zodResolver(addPointsSchemaSKU)
+  // ,
+  // defaultValues:{
+  //   montant:0,
+  //   sku: 'AA0000',
+  //   magasin:"",
+  // }
+})
   // Récupération des données initiales
   useEffect(() => {
     const fetchUserAndStores = async () => {
@@ -148,7 +164,7 @@ export default function AddPointsPage() {
     }
     setIsQRScannerOpen(true);
   };
-
+//  Add point br qrcode
   const addPointsByQRCode = async (params: {
     qrData: QRCodeResponse['data'];
     montant: number;
@@ -202,6 +218,122 @@ export default function AddPointsPage() {
     }
   };
 
+  // Add point by sku
+
+  // Fonction pour ajouter des points via SKU
+const addPointsBySKU = async (params: {
+  sku: string;
+  montant: number;
+  magasin_id: string;
+}) => {
+  console.log("Données à envoyer:", params);
+  setIsSubmitting(true);
+  try {
+    const response = await axios.post(
+      `${API_URL}/api/points/add-by-sku`,
+      {
+        sku: params.sku,
+        montant: params.montant,
+        magasin_id: params.magasin_id
+      },
+      axiosConfig()
+    );
+    
+    // La requête a réussi, on affiche le succès
+    toast.success("Points ajoutés avec succès", {
+      description: `${response.data.data.points_added} points ont été attribués à ${response.data.data.user.nom} ${response.data.data.user.prenom}. Nouveau solde: ${response.data.data.new_balance} points`,
+    });
+    
+    form.reset();
+    setError(null);
+    
+  } catch (err: any) {
+    console.error('Erreur détaillée:', err);
+    const errorMsg = err.response?.data?.message || "Erreur lors de l'ajout des points";
+    const errorCode = err.response?.data?.error_code;
+    
+    // Gestion des erreurs spécifiques
+    let displayMessage = errorMsg;
+    switch(errorCode) {
+      case 'UNAUTHORIZED_STORE':
+        displayMessage = "Vous n'êtes pas autorisé à gérer les points pour ce magasin";
+        break;
+      case 'USER_NOT_FOUND':
+        displayMessage = "Utilisateur non trouvé avec ce SKU";
+        break;
+      case 'INVALID_SKU':
+        displayMessage = "SKU invalide";
+        break;
+    }
+    
+    setError(displayMessage);
+    toast.error(displayMessage);
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
+// Fonction pour retirer des points via SKU
+const removePointsBySKU = async (params: {
+  sku: string;
+  points: number;
+  magasin_id: string;
+  raison?: string;
+}) => {
+  console.log("Données à envoyer:", params);
+  setIsSubmitting(true);
+  try {
+    const response = await axios.post(
+      `${API_URL}/api/points/remove-by-sku`,
+      {
+        sku: params.sku,
+        points: params.points,
+        magasin_id: params.magasin_id,
+        raison: params.raison || 'Retrait de points'
+      },
+      axiosConfig()
+    );
+    
+    // La requête a réussi, on affiche le succès
+    toast.success("Points retirés avec succès", {
+      description: `${response.data.data.points_removed} points ont été retirés de ${response.data.data.user.nom} ${response.data.data.user.prenom}. Nouveau solde: ${response.data.data.new_balance} points`,
+    });
+    
+    form.reset();
+    setError(null);
+    
+  } catch (err: any) {
+    console.error('Erreur détaillée:', err);
+    const errorMsg = err.response?.data?.message || "Erreur lors du retrait des points";
+    const errorCode = err.response?.data?.error_code;
+    
+    // Gestion des erreurs spécifiques
+    let displayMessage = errorMsg;
+    switch(errorCode) {
+      case 'UNAUTHORIZED_STORE':
+        displayMessage = "Vous n'êtes pas autorisé à gérer les points pour ce magasin";
+        break;
+      case 'USER_NOT_FOUND':
+        displayMessage = "Utilisateur non trouvé avec ce SKU";
+        break;
+      case 'INVALID_SKU':
+        displayMessage = "SKU invalide";
+        break;
+      case 'INSUFFICIENT_POINTS':
+        displayMessage = "Solde de points insuffisant";
+        break;
+      case 'MINIMUM_POINTS_REQUIRED':
+        displayMessage = "Le solde de points doit être d'au moins 10 points pour effectuer un retrait";
+        break;
+    }
+    
+    setError(displayMessage);
+    toast.error(displayMessage);
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
   // Soumission du formulaire
   const onSubmit = (data: AddPointsFormData) => {
     if (!scannedQRData) {
@@ -216,11 +348,54 @@ export default function AddPointsPage() {
     });
   };
 
+  const onSubmitSKU = (data: AddPointsFormDataSku ) => {
+    // if (!scannedQRData) {
+    //   toast.error("Veuillez scanner un QR code avant de soumettre");
+    //   return;
+    // }
+
+    addPointsBySKU({
+      sku:data.sku,
+      montant: data.montant,
+      magasin_id: selectedStoreId,
+    });
+  };
+const [typeQR, setTypeQR]=useState(true)
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
-      <div className="container mx-auto p-4 sm:p-6 space-y-6">
+
+      {/* title */}
+      <div className="w-full bg-white border-b border-gray-100">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center space-x-4 py-4">
+            <button
+              onClick={() => setTypeQR(true)}
+              className={`flex-1 sm:flex-none px-6 py-2 rounded-full text-sm font-medium transition-all ${
+                typeQR 
+                  ? 'bg-[#F25828] text-white shadow-sm' 
+                  : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              Ajouter avec QR Code
+            </button>
+            <button
+              onClick={() => setTypeQR(false)}
+              className={`flex-1 sm:flex-none px-6 py-2 rounded-full text-sm font-medium transition-all ${
+                !typeQR 
+                  ? 'bg-[#F25828] text-white shadow-sm' 
+                  : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              Ajouter avec SKU
+            </button>
+          </div>
+        </div>
+      </div>
+
+
+     {typeQR && <> <div className="container mx-auto p-4 sm:p-6 space-y-6">
         {/* En-tête */}
-        <motion.div 
+        {/* <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
@@ -243,7 +418,7 @@ export default function AddPointsPage() {
               </p>
             </div>
           </div>
-        </motion.div>
+        </motion.div> */}
 
         {/* Contenu principal */}
         <div className="grid md:grid-cols-2 gap-6">
@@ -340,15 +515,19 @@ export default function AddPointsPage() {
                   )}
                 />
 
-                <FormField
+                {/* <FormField
                   control={form.control}
-                  name="montant"
+                  name="magasin"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel style={{ color: colors.darkGray }}>Magasin</FormLabel>
                       <Select
                         value={selectedStoreId}
-                        onValueChange={(value) => setSelectedStoreId(value)}
+                        onValueChange={(value) => {
+                          setSelectedStoreId(value);
+                          field.onChange(value);
+                        }}
+                        defaultValue={storeData[0]?.id?.toString()}
                       >
                         <SelectTrigger className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]">
                           <SelectValue placeholder="Sélectionnez un magasin" />
@@ -364,7 +543,7 @@ export default function AddPointsPage() {
                       <FormMessage />
                     </FormItem>
                   )}
-                />
+                /> */}
 
                 <Button
                   type="submit"
@@ -397,6 +576,124 @@ export default function AddPointsPage() {
         onClose={() => setIsQRScannerOpen(false)}
         onScanSuccess={handleQRScanSuccess}
       />
+      </>}
+
+
+
+
+      {/* =====================================================SKU================================= */}
+
+      {!typeQR && (
+        <div className="container mx-auto p-4 sm:p-6 space-y-6 max-w-full">
+          {/* En-tête */}
+          {/* <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+          >
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="ghost" 
+                onClick={() => window.history.back()}
+                className="p-2 hover:bg-gray-100 rounded-full"
+              >
+                <ArrowLeft className="h-5 w-5" style={{ color: colors.darkGray }} />
+              </Button>
+              <div className="text-center sm:text-left">
+                <h1 className="text-xl sm:text-3xl font-bold" style={{ color: colors.darkGray }}>
+                  Ajouter des points avec SKU
+                </h1>
+                <p className="text-sm mt-1" style={{ color: colors.gray }}>
+                  Entrez le SKU du client pour ajouter des points
+                </p>
+              </div>
+            </div>
+          </motion.div> */}
+
+          {/* Contenu principal */}
+          <div className="flex justify-center">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 w-full max-w-xl"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="p-2 rounded-lg" style={{ backgroundColor: `${colors.orange}20` }}>
+                  <Barcode className="h-5 w-5" style={{ color: colors.orange }} />
+                </div>
+                <h2 className="text-lg font-semibold" style={{ color: colors.darkGray }}>
+                  Entrer le SKU
+                </h2>
+              </div>
+
+              <Form {...formSku}>
+                <form onSubmit={formSku.handleSubmit(onSubmitSKU)} className="space-y-4">
+                  <FormField
+                    control={formSku.control}
+                    name="sku"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>SKU Client</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Entrez le SKU du client" 
+                            {...field}
+                            className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={formSku.control}
+                    name="montant"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel style={{ color: colors.darkGray }}>Montant de la transaction (€)</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            onChange={(e) => {
+                              field.onChange(parseFloat(e.target.value) || 0);
+                              setMontant(parseFloat(e.target.value) || 0);
+                            }}
+                            className="border-gray-200 focus:border-[#F25828] focus:ring-[#F25828]"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <Button
+                    type="submit"
+                    className="w-full"
+                    disabled={isSubmitting}
+                    style={{ 
+                      backgroundColor: colors.orange,
+                      color: 'white',
+                      opacity: isSubmitting ? 0.5 : 1
+                    }}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Attribution en cours...
+                      </>
+                    ) : (
+                      'Attribuer les points'
+                    )}
+                  </Button>
+                </form>
+              </Form>
+            </motion.div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -773,7 +773,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Statistiques */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
           <Card className="hover:shadow-md transition-shadow border border-gray-100">
             <CardHeader>
               <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Points totaux</CardTitle>
@@ -794,7 +794,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-md transition-shadow border border-gray-100">
+          {/* <Card className="hover:shadow-md transition-shadow border border-gray-100">
             <CardHeader>
               <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Niveau</CardTitle>
             </CardHeader>
@@ -802,9 +802,9 @@ export default function DashboardPage() {
               <div className="text-3xl font-bold" style={{ color: colors.orange }}>{getUserLevel()}</div>
               <p className="text-sm mt-1" style={{ color: colors.gray }}>Niveau actuel</p>
             </CardContent>
-          </Card>
+          </Card> */}
 
-          <Card className="hover:shadow-md transition-shadow border border-gray-100">
+          {/* <Card className="hover:shadow-md transition-shadow border border-gray-100">
             <CardHeader>
               <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Récompenses</CardTitle>
             </CardHeader>
@@ -812,7 +812,7 @@ export default function DashboardPage() {
               <div className="text-3xl font-bold" style={{ color: colors.orange }}>3</div>
               <p className="text-sm mt-1" style={{ color: colors.gray }}>Disponibles</p>
             </CardContent>
-          </Card>
+          </Card> */}
         </div>
 
         {/* Boutons d'action */}

@@ -38,6 +38,24 @@ const notifications: Notification[] = Array.isArray(notificationsData) ? notific
     refetch();
   }, [updateStatus.isSuccess, deleteNotif.isSuccess]);
 
+  
+// Mark all notifications as read when entering the page
+  useEffect(() => {
+    if (notifications.length > 0) {
+      notifications.forEach(notification => {
+        if (!notification.lue) {
+          updateStatus.mutate({ id: notification.id, lue: true });
+        }
+      });
+    }
+  }, [notifications]);
+
+  useEffect(() => {
+    refetch();
+  }, [updateStatus.isSuccess, deleteNotif.isSuccess]);
+
+
+
   // const notifications = notificationsData?.notifications || [];
   const unreadCount = notifications.filter(n => !n.lue).length;
 
