@@ -185,7 +185,7 @@ const formSku = useForm<AddPointsFormDataSku>({
       
       // La requête a réussi, on affiche le succès
       toast.success("Points ajoutés avec succès", {
-        description: `${response.data.data.points_added} points ont été attribués. Nouveau solde: ${response.data.data.new_balance} points`,
+        description: `${response.data.data.points_added} points ont été attribués.`,
       });
       
       form.reset();
@@ -241,7 +241,7 @@ const addPointsBySKU = async (params: {
     
     // La requête a réussi, on affiche le succès
     toast.success("Points ajoutés avec succès", {
-      description: `${response.data.data.points_added} points ont été attribués à ${response.data.data.user.nom} ${response.data.data.user.prenom}. Nouveau solde: ${response.data.data.new_balance} points`,
+      description: `${response.data.data.points_added} points ont été attribués à ${response.data.data.user.nom} ${response.data.data.user.prenom}. `,
     });
     
     form.reset();
@@ -296,7 +296,7 @@ const removePointsBySKU = async (params: {
     
     // La requête a réussi, on affiche le succès
     toast.success("Points retirés avec succès", {
-      description: `${response.data.data.points_removed} points ont été retirés de ${response.data.data.user.nom} ${response.data.data.user.prenom}. Nouveau solde: ${response.data.data.new_balance} points`,
+      description: `${response.data.data.points_removed} points ont été retirés de ${response.data.data.user.nom} ${response.data.data.user.prenom}. `,
     });
     
     form.reset();
