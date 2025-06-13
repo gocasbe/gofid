@@ -9,8 +9,27 @@ export const initializeOneSignal = async () => {
     await OneSignal.init({
       appId: ONESIGNAL_APP_ID,
       allowLocalhostAsSecureOrigin: true,
+      serviceWorkerPath: '/OneSignalSDKWorker.js',
+      serviceWorkerParam: { scope: '/' },
       notifyButton: {
         enable: true,
+        prenotify: true,
+        showCredit: false,
+        text: {
+          'tip.state.unsubscribed': 'S\'abonner aux notifications',
+          'tip.state.subscribed': 'Vous êtes abonné aux notifications',
+          'tip.state.blocked': 'Vous avez bloqué les notifications',
+          'message.prenotify': 'Cliquez pour vous abonner aux notifications',
+          'message.action.subscribed': 'Merci de vous être abonné !',
+          'message.action.resubscribed': 'Vous êtes abonné aux notifications',
+          'message.action.unsubscribed': 'Vous ne recevrez plus de notifications',
+          'dialog.blocked.message': '',
+          'dialog.blocked.title': '',
+          'dialog.main.button.subscribe': '',
+          'dialog.main.button.unsubscribe': '',
+          'dialog.main.title': '',
+          'message.action.subscribing': ''
+        },
       },
     });
 
