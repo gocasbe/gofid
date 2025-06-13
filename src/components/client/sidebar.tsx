@@ -39,7 +39,7 @@ import Image from "next/image";
 // Définition des éléments de navigation
 const navItems = [
   { name: "Tableau de bord", href: "/dashboard", icon: Home },
-  {name:"Carte de fidelite", href:"/carte", icon:"BadgeEuro"},
+  {name:"Carte de fidelite", href:"/carte", icon: BadgeEuro},
   { name: "Scanner", href: "/scan", icon: Scan },
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Profil", href: "/profile", icon: User },
@@ -48,7 +48,6 @@ const navItems = [
 
 const navItemsMobile = [
   { name: "Tableau de bord", href: "/admin/dashboard", icon: Home },
-  {name:"Carte de fidelite", href:"/carte", icon:"BadgeEuro"},
   { name: "Scanner votre facture", href: "/scan", icon: Scan },
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Profil", href: "/profile", icon: User },

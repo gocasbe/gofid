@@ -214,7 +214,6 @@ export default function DashboardPage() {
             },
           }
         );
-
         // Mettre à jour l'état avec les données utilisateur
         setUser(response.data.user);
         localStorage.setItem("userId", response.data.id)

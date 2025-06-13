@@ -82,8 +82,7 @@ export default function InvoiceScanner() {
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [ocrText, setOcrText] = useState("");
-  // const [result, setResult] = useState<Receipt | null>(null);
-    const [result, setResult] = useState<FactureMaduka | null>(null);
+  const [result, setResult] = useState<FactureMaduka | null>(null);
   const [loading2, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
