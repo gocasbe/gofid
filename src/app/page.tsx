@@ -10,6 +10,9 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { colors, orange } from '@/utils/colors';
 import { GofidLogoLongDark } from '@/components/Gofid-logo';
+import { initializeOneSignal } from '@/services/onesignal.service';
+
+
 
 // Animation variants
 const sectionVariants = {
@@ -19,6 +22,13 @@ const sectionVariants = {
 };
 
 function LandingPageClient() {
+
+  useEffect(() => {
+    // Initialiser OneSignal quand l'application démarre
+    initializeOneSignal();
+  }, []);
+
+  
   const [isClient, setIsClient] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeTab, setActiveTab] = useState('retail');

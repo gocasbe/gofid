@@ -7,9 +7,15 @@ export default function OneSignalInitializer() {
   useEffect(() => {
     const initOneSignal = async () => {
       try {
-        await OneSignal.init({
+        // Vérifier si nous sommes en développement
+        const isDevelopment = process.env.NODE_ENV === 'development';
+        
+        // Configuration de base
+        const config = {
           appId: process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID || '',
           allowLocalhostAsSecureOrigin: true,
+          serviceWorkerPath: '/OneSignalSDK.sw.js',
+          serviceWorkerParam: { scope: '/' },
           notifyButton: {
             enable: true,
             prenotify: true,
@@ -30,7 +36,35 @@ export default function OneSignalInitializer() {
                 'message.action.subscribing': ''
             },
           },
-        });
+        };
+
+        // En développement, ajouter des configurations supplémentaires
+        if (isDevelopment) {
+          Object.assign(config, {
+            subdomainName: 'gofid',
+            promptOptions: {
+              slidedown: {
+                prompts: [
+                  {
+                    type: "push",
+                    autoPrompt: true,
+                    text: {
+                      actionMessage: "We'd like to send you notifications for the latest updates.",
+                      acceptButton: "Allow",
+                      cancelButton: "Cancel"
+                    },
+                    delay: {
+                      pageViews: 1,
+                      timeDelay: 20
+                    }
+                  }
+                ]
+              }
+            }
+          });
+        }
+
+        await OneSignal.init(config);
       } catch (error) {
         console.error('Error initializing OneSignal:', error);
       }
