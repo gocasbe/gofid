@@ -89,7 +89,7 @@ useEffect(() => {
             );
             const phoneNumber = (adminData?.telephone || '+32494116967').replace(/\+/g, '');
             const url = `https://wa.me/${phoneNumber}?text=${text}`;
-            window.open(url, '_blank');
+            window.open(url, '_blank'); 
             
             toast.success('Redirection vers WhatsApp...');
             setFormData(prev => ({
