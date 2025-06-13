@@ -90,7 +90,7 @@ import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import Providers from "./provider";
 import "./globals.css";
-import OneSignalInitializer from "@/components/OneSignalInitializer";
+//import OneSignalInitializer from "@/components/OneSignalInitializer";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 
 const Inter = localFont({
@@ -127,7 +127,7 @@ export default function RootLayout({
         <Toaster position="bottom-right" />
         <PwaInstallPrompt />
         <Providers>{children}</Providers>
-        <OneSignalInitializer />
+        {/* <OneSignalInitializer /> */}
       </body>
     </html>
   );

@@ -11,7 +11,8 @@ export const axiosConfig = () => {
       headers: {
         'Authorization': token ? `Bearer ${token}` : '',
         'Content-Type': 'application/json'
-      }
+      },
+      withCredentials: true
     };
   }
   
