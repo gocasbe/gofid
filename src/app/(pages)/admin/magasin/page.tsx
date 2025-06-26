@@ -164,26 +164,26 @@ export default function StoreDashboard() {
 
   if (isLoading) return <Loader message="Chargement des informations..." />
 
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white p-4">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="container mx-auto max-w-md"
-        >
-          <Card className="border border-gray-100 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-center" style={{ color: colors.orange }}>Erreur</CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-              <p style={{ color: colors.gray }}>{error}</p>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
-    )
-  }
+  // if (error) {
+  //   return (
+  //     <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white p-4">
+  //       <motion.div 
+  //         initial={{ opacity: 0, y: 20 }}
+  //         animate={{ opacity: 1, y: 0 }}
+  //         className="container mx-auto max-w-md"
+  //       >
+  //         <Card className="border border-gray-100 shadow-sm">
+  //           <CardHeader>
+  //             <CardTitle className="text-center" style={{ color: colors.orange }}>Erreur</CardTitle>
+  //           </CardHeader>
+  //           <CardContent className="text-center">
+  //             <p style={{ color: colors.gray }}>{error}</p>
+  //           </CardContent>
+  //         </Card>
+  //       </motion.div>
+  //     </div>
+  //   )
+  // }
 
   if (!store) {
     return (

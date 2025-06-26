@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import QRDisplay from "@/components/QRDisplay";
 import { toast } from 'sonner';
-import { useUpdateUserInfo } from '@/services/user.api';
+import { useUpdateUserInfo, useUpdatePassword } from '@/services/user.api';
 import { User } from '@/types/types.interface';
 import axios from 'axios';
 import Loader from '@/components/loader/loader';
@@ -118,6 +118,9 @@ export default function ClientProfilePage() {
   
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { mutate: updateUserInfo, isPending, isSuccess } = useUpdateUserInfo();
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const {mutate:updatePassword, isPending:isPendingPassword, isSuccess:isSuccessPassword} = useUpdatePassword();
+  
 
   // Sauvegarde du profil avec upload si l'image est changée
   const handleSave = async () => {
@@ -412,18 +415,32 @@ export default function ClientProfilePage() {
 
                   <div>
                     <Label htmlFor="adresse" style={{ color: colors.darkGray }}>Adresse</Label>
-                      {/* <Textarea
-                        id="adresse"
-                        value={data?.address || ""}
-                        onChange={(e) => handleChange(e)}
-                        className={`bg-gray-50 border-gray-200 focus:border-[${colors.orange}] focus:ring-[${colors.orange}]`}
-                    /> */}
+                    <Textarea
+                      id="adresse"
+                      name="address"
+                      value={data?.address || ""}
+                      onChange={handleChange as any}
+                      disabled={!editMode}
+                      className={`bg-gray-50 border-gray-200 focus:border-[${colors.orange}] focus:ring-[${colors.orange}]`}
+                    />
                   </div>
                 </CardContent>
               </Card>
             </motion.div>
           </div>
         )}
+      </div>
+      {/* Section de modification du mot de passe */}
+      <div className="container mx-auto p-4 sm:p-6 space-y-6">
+        <Card className="border-gray-100 overflow-hidden max-w-lg mx-auto">
+          <div className={`h-1 bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}] rounded-t-xl`} />
+          <CardHeader>
+            <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Changer le mot de passe</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <PasswordChangeForm userId={data?.id} />
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
@@ -432,4 +449,83 @@ export default function ClientProfilePage() {
 // Gestion des erreurs de chargement utilisateur
 function setError(_arg0: string) {
   console.error(_arg0);
+}
+
+function PasswordChangeForm({ userId }: { userId?: number }) {
+  const [oldPassword, setOldPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const { mutate: updatePassword, isPending: isPendingPassword } = useUpdatePassword();
+
+  const handlePasswordChange = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!oldPassword || !newPassword || !confirmPassword) {
+      toast.error("Veuillez remplir tous les champs.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("Les nouveaux mots de passe ne correspondent pas.");
+      return;
+    }
+    if (!userId) {
+      toast.error("Utilisateur non trouvé.");
+      return;
+    }
+    updatePassword(
+      {
+        id: userId,
+        ancien_mot_de_passe: oldPassword,
+        nouveau_mot_de_passe: newPassword,
+      },
+      {
+        onSuccess: () => {
+          toast.success("Mot de passe mis à jour avec succès");
+          setOldPassword("");
+          setNewPassword("");
+          setConfirmPassword("");
+        },
+        onError: (error: any) => {
+          toast.error(error?.response?.data?.message || "Erreur lors de la mise à jour du mot de passe.");
+        },
+      }
+    );
+  };
+
+  return (
+    <form onSubmit={handlePasswordChange} className="space-y-4">
+      <div>
+        <Label className='mb-1' htmlFor="oldPassword">Ancien mot de passe</Label>
+        <Input
+          id="oldPassword"
+          type="password"
+          value={oldPassword}
+          onChange={e => setOldPassword(e.target.value)}
+          autoComplete="current-password"
+        />
+      </div>
+      <div>
+        <Label className='mb-1' htmlFor="newPassword">Nouveau mot de passe</Label>
+        <Input
+          id="newPassword"
+          type="password"
+          value={newPassword}
+          onChange={e => setNewPassword(e.target.value)}
+          autoComplete="new-password"
+        />
+      </div>
+      <div>
+        <Label className='mb-1' htmlFor="confirmPassword">Confirmer le nouveau mot de passe</Label>
+        <Input
+          id="confirmPassword"
+          type="password"
+          value={confirmPassword}
+          onChange={e => setConfirmPassword(e.target.value)}
+          autoComplete="new-password"
+        />
+      </div>
+      <Button type="submit" className={`bg-[${colors.orange}] hover:bg-[${colors.orangeDark}] text-white`} disabled={isPendingPassword}>
+        {isPendingPassword ? "Mise à jour..." : "Mettre à jour le mot de passe"}
+      </Button>
+    </form>
+  );
 }

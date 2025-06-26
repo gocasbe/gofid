@@ -301,7 +301,7 @@ export function ClientSidebar({ isOpen, onClose }: ClientSidebarProps) {
               className="ml-0"
             />
           </motion.div>
-          <Button
+          {/* <Button
             variant="ghost"
             size="icon"
             onClick={() => setIsDesktopSidebarExpanded(!isDesktopSidebarExpanded)}
@@ -312,7 +312,7 @@ export function ClientSidebar({ isOpen, onClose }: ClientSidebarProps) {
             ) : (
               <ChevronRight className="h-5 w-5" style={{ color: colors.darkGray }} />
             )}
-          </Button>
+          </Button> */}
         </div>
 
         <nav className="flex-1 overflow-y-auto p-4">

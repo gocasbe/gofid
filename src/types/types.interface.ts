@@ -26,6 +26,7 @@ export interface User {
   sku?: string;
   createdAt: Date;
   updatedAt: Date;
+  address?: string;
   
   // Champs relationnels
   points?: {
@@ -52,6 +53,7 @@ export interface UserUpdateDTO {
   photo_profil?: string;
   type_utilisateur?: UserRole;
   actif?: boolean;
+  address?: string;
 }
 
 export interface UserPasswordUpdate {

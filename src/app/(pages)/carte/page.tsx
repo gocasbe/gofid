@@ -98,8 +98,10 @@ const LoyaltyCard = () => {
 
         // Mettre à jour l'état avec les données utilisateur
         setUser(response.data.user);
+        setStore(response.data.store)
         localStorage.setItem("userId", response.data.id)
         console.log("Informations utilisateur :", response.data.user);
+        console.log("StoreData:",response.data.store)
       } catch (err) {
         console.error(
           "Erreur lors de la récupération des informations utilisateur:",
@@ -196,33 +198,7 @@ const LoyaltyCard = () => {
 
 // Recuperation des magasins===================================
 const [store, setStore] = useState<Store | undefined>();
-const { data: stores, isLoading: storesLoading, error: storesError } = useStores();
 
-useEffect(() => {
-    const handleStores = () => {
-      if (storesError) {
-        toast.error("Erreur lors de la récupération des magasins.", {
-          duration: 4000,
-          position: "bottom-left",
-          icon: "❌",
-          description: "Veuillez vérifier votre connexion ou réessayer plus tard.",
-        });
-        return;
-      }
-      
-      toast.dismiss();
-      
-      if (stores) {
-        const storeData = stores.find((store) =>store.nom.includes("MADUKA"));
-        setStore(storeData)
-        console.log("StoreData",storeData?.loyaltyProgram)
-        
-      }
-    };
-    
-    handleStores();
-    console.log("program", program);
-  }, [stores, storesError]);
 //====================================================
 useEffect(() => {
   if (store?.loyaltyProgram) {

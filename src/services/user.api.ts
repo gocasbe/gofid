@@ -51,8 +51,15 @@ export const useUpdateUserInfo = () => {
 
 export const useUpdatePassword = () => {
   return useMutation({
-    mutationFn: ({ id, passwordData }: UpdatePasswordPayload) =>
-      axios.put(`${API_URL}/api/users/${id}/password`, passwordData, axiosConfig())
+    // passwordData doit contenir { ancien_mot_de_passe, nouveau_mot_de_passe }
+    mutationFn: async ({ id, ancien_mot_de_passe, nouveau_mot_de_passe }: { id: string | number, ancien_mot_de_passe: string, nouveau_mot_de_passe: string }) => {
+      const payload = {
+        ancien_mot_de_passe,
+        nouveau_mot_de_passe
+      };
+      const res = await axios.put(`${API_URL}/api/users/${id}/password`, payload, axiosConfig());
+      return res.data;
+    }
   });
 };
 

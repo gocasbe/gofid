@@ -44,7 +44,7 @@ import { Progress } from "@/components/ui/progress";
 import { useRouter } from "next/navigation";
 import useAutoLogin from "@/hooks/usecheckLogin";
 import axios from "axios";
-import { Transaction, TransactionResponse } from "@/types/types.interface";
+import { Store, Transaction, TransactionResponse } from "@/types/types.interface";
 import QRDisplay from "@/components/QRDisplay";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useTransactionHistory, useUserById } from "@/services/user.api";
@@ -73,6 +73,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { motion } from "framer-motion";
 import {API_URL} from "@/lib/axios-config";
+import { useAdminDashboardStats, useMonthlyTransactions } from '@/services/adminStat.api';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import {ChartAreaTransactions as TransactionPerHourChart} from "@/components/dashboard/admin/TransactionPerHourChart";
 // Schema de validation pour le formulaire d'ajout de points
 const addPointsSchema = z.object({
   points: z.number().min(1, "Le nombre de points doit être supérieur à 0"),
@@ -359,6 +362,7 @@ function QuickAction({
 }
 
 export default function DashboardPage() {
+
   useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
   // variables =======================================================
   const [points, setPoints] = useState<number | null>(null);
@@ -512,7 +516,7 @@ export default function DashboardPage() {
   const [filter, setFilter] = useState<"all" | "validated" | "pending" | "rejected">("all");
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isLoadin2, setIsLoading2] = useState(true);
-
+const[store, setStore]= useState<Store>()
   useEffect(() => {
     const fetchUser = async () => {
       try {
@@ -532,13 +536,14 @@ export default function DashboardPage() {
         );
 
         setUser(response.data.user);
+        setStore(response.data.store);
         localStorage.setItem("userId", response.data.id);
       } catch (err) {
         console.error(
           "Erreur lors de la récupération des informations utilisateur:",
           err
         );
-        handleError(err);
+        console.error(err);
       }
     };
 
@@ -585,7 +590,7 @@ export default function DashboardPage() {
           "Erreur lors de la récupération des transactions:",
           err
         );
-        handleError(err);
+        console.error(err);
       } finally {
         setIsLoading2(false);
       }
@@ -655,6 +660,15 @@ export default function DashboardPage() {
     }
   };
 
+
+
+  // Toujours appeler les hooks custom tout en haut du composant !
+  const { data: adminStats, isLoading: statsLoading, error: statsError } = useAdminDashboardStats();
+  const { data: monthlyTransactions, isLoading: monthlyLoading, error: monthlyError } = useMonthlyTransactions(store?.id);
+
+
+
+
   // Page d'erreur
   const ErrorPage = ({ error }: ErrorPageProps) => {
     return (
@@ -677,18 +691,18 @@ export default function DashboardPage() {
     );
   };
 
-  if (!isPageLoaded) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="mb-4">
-            <Loader2 className="w-10 h-10 animate-spin mx-auto" style={{ color: colors.orange }} />
-          </div>
-          <p className="text-sm" style={{ color: colors.gray }}>Chargement en cours...</p>
-        </div>
-      </div>
-    );
-  }
+  // if (!isPageLoaded) {
+  //   return (
+  //     <div className="min-h-screen flex items-center justify-center bg-gray-50">
+  //       <div className="text-center">
+  //         <div className="mb-4">
+  //           <Loader2 className="w-10 h-10 animate-spin mx-auto" style={{ color: colors.orange }} />
+  //         </div>
+  //         <p className="text-sm" style={{ color: colors.gray }}>Chargement en cours...</p>
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   // Composant de loader plein écran
   if (!user) {
@@ -715,10 +729,6 @@ export default function DashboardPage() {
     return "Gold";
   };
 
-
-
-
-
   // 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
@@ -740,8 +750,48 @@ export default function DashboardPage() {
           </div>
         </motion.div>
 
-        {/* Actions rapides */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* Statistiques Admin */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg" style={{ color: colors.darkGray }} >Clients</CardTitle>
+              <CardDescription className="text-sm mt-1" style={{ color: colors.gray }}>Total clients</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <span className="text-3xl font-bold" style={{ color: colors.orange }}>{statsLoading ? '...' : adminStats?.totalClients ?? '-'}</span>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg" style={{ color: colors.darkGray }} >Transactions</CardTitle>
+              <CardDescription className="text-sm mt-1" style={{ color: colors.gray }}>Total transactions</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <span className="text-3xl font-bold" style={{ color: colors.orange }}>{statsLoading ? '...' : adminStats?.totalTransactions ?? '-'}</span>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg" style={{ color: colors.darkGray }} >Points cumulés</CardTitle>
+              <CardDescription className="text-sm mt-1" style={{ color: colors.gray }}>Total points</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <span className="text-3xl font-bold" style={{ color: colors.orange }}>{statsLoading ? '...' : adminStats?.totalPointsGiven ?? '0'}</span>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg" style={{ color: colors.darkGray }} >Dépenses</CardTitle>
+              <CardDescription className="text-sm mt-1" style={{ color: colors.gray }}>Total Montant </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <span className="text-3xl font-bold" style={{ color: colors.orange }}>{statsLoading ? '...' : adminStats?.totalRewardsGiven ?? '-'}</span>
+            </CardContent>
+          </Card>
+          
+        </div>
+         {/* Actions rapides */}
+         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <QuickAction
             icon={Scan}
             title="Ajouter des points"
@@ -771,10 +821,37 @@ export default function DashboardPage() {
             href="/transactions"
           />
         </div>
+        {/* Graphe évolution mensuelle des transactions */}
+        {Array.isArray(monthlyTransactions) && monthlyTransactions.length > 0 && (
+          <div className="bg-white rounded-xl shadow p-6 mb-8">
+            <h2 className="text-lg font-semibold mb-4">Évolution mensuelle des transactions</h2>
+            {monthlyLoading ? (
+              <div>Chargement du graphe...</div>
+            ) : monthlyError ? (
+            <div className="text-red-500">Erreur lors du chargement du graphe</div>
+          ) : (
+            <TransactionPerHourChart transactions={monthlyTransactions} />
+
+
+            // <ResponsiveContainer width="100%" height={300}>
+            //   <LineChart data={monthlyTransactions || []} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+            //     <CartesianGrid strokeDasharray="3 3" />
+            //     <XAxis dataKey="month" />
+            //     <YAxis />
+            //     <Tooltip />
+            //     <Legend />
+            //     <Line type="monotone" dataKey="transactionCount" stroke="#F25828" name="Transactions" />
+            //     <Line type="monotone" dataKey="revenue" stroke="#8884d8" name="Revenu (€)" />
+            //   </LineChart>
+            // </ResponsiveContainer>
+          )}
+        </div>)}
+
+       
 
         {/* Statistiques */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
-          <Card className="hover:shadow-md transition-shadow border border-gray-100">
+          {/* <Card className="hover:shadow-md transition-shadow border border-gray-100">
             <CardHeader>
               <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Points totaux</CardTitle>
             </CardHeader>
@@ -792,7 +869,7 @@ export default function DashboardPage() {
               <div className="text-3xl font-bold" style={{ color: colors.orange }}>{nbreTrans || 0}</div>
               <p className="text-sm mt-1" style={{ color: colors.gray }}>Transactions totales</p>
             </CardContent>
-          </Card>
+          </Card> */}
 
           {/* <Card className="hover:shadow-md transition-shadow border border-gray-100">
             <CardHeader>
@@ -847,27 +924,24 @@ export default function DashboardPage() {
       </div>
 
       {/* Dialogs */}
-      <Dialog open={showAddPointsDialog} onOpenChange={setShowAddPointsDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2" style={{ color: colors.darkGray }}>
-              <Plus className="h-5 w-5" style={{ color: colors.orange }} />
-              Ajouter des points
-            </DialogTitle>
-            <DialogDescription style={{ color: colors.gray }}>
-              QR Code scanné avec succès. Ajoutez les points pour ce client.
-            </DialogDescription>
-          </DialogHeader>
-          {/* ... rest of dialog content ... */}
-        </DialogContent>
-      </Dialog>
+      <QRScanner2
+        isOpen={showQRScanner}
+        onClose={() => setShowQRScanner(false)}
+        onScanSuccess={handleQRScanSuccess2}
+      />
+
+      <AddPointsDialog
+        isOpen={showAddPointsDialog}
+        onClose={() => {
+          setShowAddPointsDialog(false);
+          setScannedQRData(null);
+        }}
+        qrData={scannedQRData}
+        onSubmit={handleAddPoints}
+      />
 
       {/* ... rest of the code ... */}
       
     </div>
   );
-}
-
-function handleError(err: unknown) {
-  throw new Error("Function not implemented.");
 }

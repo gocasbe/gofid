@@ -316,7 +316,7 @@ const removePointsBySKU = async (params: {
                   : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
               }`}
             >
-              Ajouter avec QR Code
+              Retirer avec QR Code
             </button>
             <button
               onClick={() => setTypeQR(false)}
@@ -326,7 +326,7 @@ const removePointsBySKU = async (params: {
                   : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
               }`}
             >
-              Ajouter avec SKU
+              Retirer avec SKU
             </button>
           </div>
         </div>
