@@ -38,7 +38,7 @@ export const useAdminDashboardStats = () => {
       try {
         const res = await axios.get(`${API_URL}/api/adminStat/dashboard`, axiosConfig());
         console.log("Statistique: ",res.data);
-        return res.data;
+        return res.data ;
       } catch (error: any) {
         // You can customize this error handling as needed
         // For now, throw a more descriptive error for React Query
