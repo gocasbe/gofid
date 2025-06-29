@@ -102,8 +102,9 @@ export function ProgramForm({ formData, handleChange, setFormData }: ProgramForm
           <Input
             id="points_attribues"
             name="points_attribues"
-            // type="number"
-            // min="0"
+            type="number"
+            min="0"
+            step="0.01"
             value={formData.points_attribues}
             onChange={handleChange}
             placeholder="1"

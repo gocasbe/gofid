@@ -30,7 +30,19 @@ export default function StoreDashboard() {
   const [store, setStore] = useState<Store | null>(null)
   const [user, setUser] = useState<User | null>(null)
   const [error, setError] = useState<string | null>(null)
-
+  const [createFormData, setCreateFormData] = useState<StoreCreateDTO>({
+    nom: '',
+    adresse: '',
+    code_postal: '',
+    ville: '',
+    pays: '',
+    telephone: '',
+    email: '',
+    logo: '',
+    site_web: '',
+    admin_id: user?.id,
+    actif: true
+  })
 // Récupérer les informations de l'utilisateur et les magasins en une seule fois
   useEffect(() => {
     const fetchUserAndStores = async () => {
@@ -60,7 +72,7 @@ export default function StoreDashboard() {
     }
 
     fetchUserAndStores()
-  }, [])
+  }, [createFormData])
   const updateStoreMutation = useUpdateStore()
   const deleteStoreMutation = useDeleteStore()
   const createStoreMutation = useCreateStore()
@@ -82,19 +94,7 @@ export default function StoreDashboard() {
     if (store) setFormData(store)
   }, [store])
 
-  const [createFormData, setCreateFormData] = useState<StoreCreateDTO>({
-    nom: '',
-    adresse: '',
-    code_postal: '',
-    ville: '',
-    pays: '',
-    telephone: '',
-    email: '',
-    logo: '',
-    site_web: '',
-    admin_id: user?.id,
-    actif: true
-  })
+
 
   useEffect(() => {
     if (user?.id) {
@@ -147,10 +147,13 @@ export default function StoreDashboard() {
         admin_id: user.id,
         actif: true
       })
+      setIsEditDialogOpen(!isEditDialogOpen);
     } catch (error) {
       console.error('Erreur lors de la création:', error)
     }
   }
+
+  //=================
 
   const handleDeleteStore = async () => {
     if (!store?.id) return

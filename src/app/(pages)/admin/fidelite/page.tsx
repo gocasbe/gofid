@@ -473,7 +473,7 @@ const handleUpdate = async () => {
         </motion.div>
 
         {/* Liste des programmes */}
-        <motion.div
+        {/* <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
@@ -619,7 +619,144 @@ const handleUpdate = async () => {
               )}
             </TableBody>
           </Table>
-        </motion.div>
+        </motion.div> */}
+
+<motion.div
+  initial={{ opacity: 0, y: 20 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.5, delay: 0.2 }}
+  className="space-y-4"
+>
+  {program ? (
+      <div
+        key={program.id}
+        className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 space-y-3"
+      >
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-gray-800">{program.nom}</h3>
+          <Badge
+            className={`text-xs px-2 py-1 rounded-full ${
+              program.actif ? 'bg-orange-100 text-orange-600' : 'bg-gray-100 text-gray-500'
+            }`}
+          >
+            {program.actif ? 'Actif' : 'Inactif'}
+          </Badge>
+        </div>
+
+        <div className="text-sm text-gray-600 space-y-1">
+          <p><strong>Points requis :</strong> {program.seuil_points}</p>
+          <p><strong>Montant min. :</strong> {program.montant_declenchement} €</p>
+          <p><strong>Points attribués :</strong> {program.points_attribues}</p>
+        </div>
+
+        <div className="flex items-center justify-between pt-0 gap-1 flex-nowrap">
+          {/* Bouton Éditer */}
+          <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setCurrentProgram(program);
+                  setEditFormData({
+                    nom: program.nom,
+                    description: program.description,
+                    montant_declenchement: program.montant_declenchement,
+                    points_attribues: program.points_attribues,
+                    seuil_points: program.seuil_points,
+                    actif: program.actif,
+                    date_debut: program.date_debut,
+                    date_fin: program.date_fin
+                  });
+                }}
+              >
+                <Edit className="h-4 w-4 mr-1" /> Modifier
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle className="text-gray-800">Modifier le programme</DialogTitle>
+                <DialogDescription className="text-gray-500">
+                  Modifiez les paramètres de votre programme de fidélité.
+                </DialogDescription>
+              </DialogHeader>
+              <ProgramFormUpdate
+                formData={editFormData}
+                handleChange={handleEditFormChange}
+                setFormData={setEditFormData}
+              />
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                  Annuler
+                </Button>
+                <Button onClick={handleUpdate} className="bg-orange-500 text-white">
+                  Enregistrer
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          {/* Bouton Supprimer */}
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" size="sm">
+                <Trash2 className="h-4 w-4 mr-1" /> Supprimer
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle className="text-gray-800">Confirmer la suppression</AlertDialogTitle>
+                <AlertDialogDescription className="text-gray-500">
+                  Cette action est irréversible. Cela supprimera définitivement ce programme.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Annuler</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => handleDelete(program.id)}
+                  className="bg-red-500 text-white"
+                >
+                  Supprimer
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          {/* Toggle */}
+          <div className="flex items-center gap-2">
+            {/* <span className="text-sm font-medium" style={{ color: colors.gray }}>
+              {program.actif ? 'Actif' : 'Inactif'}
+            </span> */}
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={() => handleToggleActive(program)}
+              className="relative p-2 hover:bg-gray-50 rounded-lg transition-all duration-200"
+            >
+              <div className={`w-12 h-6 rounded-full transition-all duration-300 flex items-center ${
+                program.actif 
+                  ? 'bg-orange-500 justify-end' 
+                  : 'bg-gray-200 justify-start'
+              }`}>
+                <div className={`w-4 h-4 rounded-full transition-all duration-300 ${
+                  program.actif 
+                    ? 'bg-white mx-1' 
+                    : 'bg-gray-400 mx-1'
+                }`} />
+              </div>
+            </Button>
+          </div>
+        </div>
+      </div>
+    
+  ) : (
+    <div className="text-center text-gray-500 text-sm py-6">
+      Aucun programme de fidélité trouvé
+    </div>
+  )}
+</motion.div>
+
+
       </div>
     </div>
   )

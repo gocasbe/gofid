@@ -292,7 +292,99 @@ const { data: usersWithPoints } = useQuery({
           </motion.div>
 
         {/* Liste des clients */}
-        <motion.div
+{/* Liste des clients */}
+<motion.div
+  initial={{ opacity: 0, y: 20 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.5, delay: 0.2 }}
+  className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto max-w-full"
+>
+  <div className="min-w-[700px] w-full">
+    <Table className="w-full">
+      <TableHeader>
+        <TableRow className="bg-gray-50">
+          <TableHead className="text-gray-700 whitespace-nowrap">Client</TableHead>
+          <TableHead className="text-gray-700 whitespace-nowrap">Contact</TableHead>
+          <TableHead className="text-gray-700 whitespace-nowrap">Points</TableHead>
+          <TableHead className="text-gray-700 whitespace-nowrap">Transactions</TableHead>
+          <TableHead className="text-gray-700 whitespace-nowrap">Statut</TableHead>
+          <TableHead className="text-gray-700 whitespace-nowrap">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {usersWithPoints?.map((user: any) => (
+          <TableRow key={user.id} className="hover:bg-gray-50">
+            <TableCell>
+              <div className="flex items-center gap-3">
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src={user.photo_profil || ''} />
+                  <AvatarFallback style={{ backgroundColor: `${colors.orange}20`, color: colors.orange }}>
+                    {user.prenom?.[0]}{user.nom?.[0]}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <div className="font-medium text-gray-800">
+                    {user.prenom} {user.nom}
+                  </div>
+                  <div className="text-sm text-gray-500">
+                    Client depuis {new Date(user.createdAt).toLocaleDateString()}
+                  </div>
+                </div>
+              </div>
+            </TableCell>
+            <TableCell>
+              <div className="space-y-1">
+                <div className="text-sm text-gray-500">{user.email}</div>
+                <div className="text-sm text-gray-500">{user.telephone || '-'}</div>
+              </div>
+            </TableCell>
+            <TableCell>
+              <div className="flex items-center gap-1">
+                <span className="font-semibold text-orange-500">{user.points || 0}</span>
+                <span className="text-sm text-gray-500">points</span>
+              </div>
+            </TableCell>
+            <TableCell>
+              <div className="text-sm text-gray-500">
+                {user.transactionCount || 0} transactions
+              </div>
+            </TableCell>
+            <TableCell>
+              <Badge
+                variant={user.actif ? "default" : "secondary"}
+                style={{
+                  backgroundColor: user.actif ? `${colors.orange}20` : 'rgb(243 244 246)',
+                  color: user.actif ? colors.orange : colors.gray
+                }}
+              >
+                {user.actif ? "Actif" : "Inactif"}
+              </Badge>
+            </TableCell>
+            <TableCell>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="hover:bg-gray-100"
+                  onClick={() => toggleUserStatus(user.id)}
+                >
+                  {user.actif ? (
+                    <ToggleRight className="h-4 w-4 text-orange-500" />
+                  ) : (
+                    <ToggleLeft className="h-4 w-4 text-gray-400" />
+                  )}
+                </Button>
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  </div>
+</motion.div>
+
+
+        {/* <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
@@ -375,7 +467,7 @@ const { data: usersWithPoints } = useQuery({
                         onClick={() => router.push(`/admin/users/${user.id}`)}
                       >
                         <Edit className="h-4 w-4" style={{ color: colors.orange }} />
-                      </Button> */}
+                      </Button> *
                       <Button 
                         variant="ghost" 
                         size="icon"
@@ -394,7 +486,8 @@ const { data: usersWithPoints } = useQuery({
               ))}
             </TableBody>
           </Table>
-        </motion.div>
+        </motion.div> */}
+
 
         {/* Modal QR Code */}
         <Dialog open={isAddPointsOpen} onOpenChange={setIsAddPointsOpen}>
