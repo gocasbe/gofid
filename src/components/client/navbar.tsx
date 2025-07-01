@@ -114,69 +114,45 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
                 <Image
                   src="/images/logoMaduka2.png"
                   alt="Logo"
-                  width={40}
-                  height={40}
+                  width={120}
+                  height={120}
                   className="object-contain"
                 />
               </div>
             </div>
 
-            {/* Barre de recherche - cachée sur mobile */}
-            {/* <div className="hidden md:block flex-grow max-w-2xl">
-              <form 
-                onSubmit={handleSearch}
-                className="relative"
-              >
-                <div className="relative">
-                  <Input
-                    ref={searchInputRef}
-                    placeholder="Rechercher..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onFocus={() => setIsSearchFocused(true)}
-                    onBlur={() => setIsSearchFocused(false)}
-                    className="pl-10 pr-8 h-12 rounded-full w-full bg-gray-50 border-gray-200 focus:border-orange-500 focus:ring-orange-500"
+            {/* Bouton carte de fidélité centré et responsive */}
+            <div className="flex justify-center items-center w-full">
+              <Link href="/carte" className="group">
+                <Button
+                  variant="ghost"
+                  size="lg"
+                  className="relative flex flex-row items-center gap-1 md:gap-2 px-2 py-1 md:px-4 md:py-2 rounded-xl bg-gradient-to-r from-orange-400 via-orange-300 to-yellow-200 shadow-md hover:scale-105 hover:shadow-lg transition-all duration-200 border border-orange-200 focus:ring-2 focus:ring-orange-500 min-w-0"
+                  aria-label="Accéder à ma carte de fidélité"
+                >
+                  {/* Icône de carte */}
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:h-6 md:w-6 text-white drop-shadow-md group-hover:text-orange-700 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <rect x="2" y="5" width="20" height="14" rx="3" fill="#fff7ed" stroke="#fb923c" />
+                    <rect x="2" y="9" width="20" height="2" fill="#fdba74" stroke="none" />
+                  </svg>
+                  {/* Miniature de la carte */}
+                  <Image
+                    src="/images/carteFideliteMadukasp.png"
+                    alt="Miniature carte de fidélité"
+                    width={32}
+                    height={20}
+                    className="object-contain rounded shadow-sm border border-orange-200 bg-white"
                   />
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5" style={{ color: colors.darkGray }} />
-                    <button
-                      type="button"
-                      onClick={clearSearch}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 hover:text-gray-600 dark-gray-text"
-                      title="Effacer la recherche"
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
-                </div>
-                
-                <AnimatePresence>
-                  {isSearchFocused && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="absolute top-full left-0 right-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 z-50 p-2"
-                    >
-                      <div className="text-sm p-2" style={{ color: colors.darkGray }}>
-                        Suggestions de recherche
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </form>
-            </div> */}
+                  <span className="text-[10px] md:text-xs font-semibold text-orange-900 group-hover:text-orange-700 transition-colors ml-1 md:ml-2 whitespace-nowrap">
+                    Ma carte
+                  </span>
+                </Button>
+              </Link>
+            </div>
 
             {/* Actions (recherche mobile, notifications et profil) */}
             <div className="flex items-center gap-2 md:gap-4">
-              {/* Bouton de recherche sur mobile */}
-              {/* <Button
-                variant="ghost"
-                size="icon"
-                className="md:hidden hover:bg-gray-100"
-                onClick={() => router.push('/search')}
-              >
-                <Search className="h-5 w-5" style={{ color: colors.darkGray }} />
-              </Button> */}
+             
 
               <div className="relative">
                 <Button

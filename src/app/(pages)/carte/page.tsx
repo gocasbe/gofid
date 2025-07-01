@@ -217,7 +217,7 @@ const calculateBadges = (points: number) => {
     badges.push({
       id: `badge-${i}`,
       nom: `Badge ${i}`,
-      montantRemise: 2.5, // Montant de remise par badge
+      montantRemise: 5, // Montant de remise par badge
       dateObtention: new Date().toISOString(),
       points: i * badgeThreshold
     });
@@ -357,7 +357,7 @@ if (loading) return <Loader message="Chargement de votre carte de fidélité..."
                   {index < (clientData.pointsActuels % 10) ? (
                     <div className="flex flex-col items-center justify-center">
                       <Check className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
-                      <span className="text-white text-[10px] sm:text-xs mt-1">10€</span>
+                      <span className="text-white text-[10px] sm:text-xs mt-1">20€</span>
                     </div>
                   ) : (
                     <span className="text-gray-400 text-xl sm:text-2xl">+</span>
@@ -371,10 +371,10 @@ if (loading) return <Loader message="Chargement de votre carte de fidélité..."
           <div className="bg-orange-50 border-l-4 border-orange-500 rounded-lg p-3 sm:p-4 text-center">
             <Gift className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-2 text-orange-500" />
             <p className="text-xs sm:text-sm text-gray-700 font-semibold">
-              Recevez un cachet par tranche d'achat de {program.montant_declenchement}€
+              Recevez un cachet par tranche d'achat de {program.montant_declenchement*2} €
             </p>
             <p className="text-[10px] sm:text-xs text-gray-500">
-              Une carte complétée donne droit à une remise de {2.5}€ sur votre prochain achat
+              Une carte complétée donne droit à une remise de {5}€ sur votre prochain achat
             </p>
           </div>
         </CardContent>
@@ -420,130 +420,3 @@ function handleError(err: unknown) {
 
 
 
-
-          // return (
-  //   <div className="max-w-4xl mx-auto p-6 space-y-6">
-  //     {/* Animation de nouveau badge */}
-  //     {showBadgeAnimation && newBadge && (
-  //       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-in fade-in duration-300">
-  //         <div className="bg-white rounded-2xl p-8 text-center shadow-2xl transform animate-in zoom-in duration-500">
-  //           <div className="mb-4">
-  //             <Crown className="w-16 h-16 text-yellow-500 mx-auto animate-bounce" />
-  //           </div>
-  //           <h3 className="text-2xl font-bold text-gray-800 mb-2">🎉 Félicitations !</h3>
-  //           <p className="text-gray-600 mb-4">Vous avez obtenu un nouveau badge !</p>
-  //           <div className={`bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}] text-white px-6 py-3 rounded-full font-bold`}>
-  //             {newBadge.montantRemise}€ de remise
-  //           </div>
-  //         </div>
-  //       </div>
-  //     )}
-
-  //     {/* En-tête avec informations client */}
-  //     <Card className={`bg-gradient-to-r from-[${colors.orange}]/5 to-[${colors.gray}]/5 border-0 shadow-lg`}>
-  //       <CardHeader>
-  //         <div className="flex items-center justify-between">
-  //           <div>
-  //             <CardTitle className="text-2xl font-bold" style={{ color: colors.darkGray }}>
-  //               Carte de Fidélité
-  //             </CardTitle>
-  //             <p className="mt-1" style={{ color: colors.gray }}>
-  //               {clientData.prenom} {clientData.nom}
-  //             </p>
-  //           </div>
-  //           <div className="text-right">
-  //             <div className="flex items-center gap-2" style={{ color: colors.orange }}>
-  //               <Star className="w-5 h-5 fill-current" />
-  //               <span className="text-xl font-bold">{clientData.pointsActuels}</span>
-  //               <span className="text-sm">/ {program.seuil_points} points</span>
-  //             </div>
-  //             <div className="text-sm mt-1" style={{ color: colors.gray }}>
-  //               {program.seuil_points - clientData.pointsActuels} points restants
-  //             </div>
-  //           </div>
-  //         </div>
-  //       </CardHeader>
-  //     </Card>
-
-  //     {/* Carte principale avec les cases */}
-  //     <Card className="shadow-xl border-0 bg-gradient-to-br from-white to-[${colors.orange}]/5">
-  //       <CardContent className="p-8">
-  //         {/* Barre de progression */}
-  //         <div className="mb-8">
-  //           <div className="flex items-center justify-between mb-2">
-  //             <span className="text-sm font-medium" style={{ color: colors.gray }}>Progression</span>
-  //             <span className="text-sm font-medium" style={{ color: colors.orange }}>
-  //               {Math.round(pourcentageProgression)}%
-  //             </span>
-  //           </div>
-  //           <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
-  //             <div 
-  //               className={`bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}] h-3 rounded-full transition-all duration-1000 ease-out relative`}
-  //               style={{ width: `${pourcentageProgression}%` }}
-  //             >
-  //               <div className="absolute inset-0 bg-white/20 animate-pulse rounded-full" />
-  //             </div>
-  //           </div>
-  //         </div>
-
-  //         {/* Grille des cases */}
-  //         <div className="grid grid-cols-5 gap-4 mb-8">
-  //           {genererCases()}
-  //         </div>
-
-  //         {/* Informations sur la récompense */}
-  //         <div className={`bg-gradient-to-r from-[${colors.orange}]/10 to-[${colors.orangeDark}]/10 rounded-xl p-6 text-center`}>
-  //           <Gift className="w-8 h-8 mx-auto mb-3" style={{ color: colors.orange }} />
-  //           <p className="font-medium mb-2" style={{ color: colors.darkGray }}>
-  //             Recevez un cachet par tranche d'achat de {program.montant_declenchement}€
-  //           </p>
-  //           <p className="text-sm" style={{ color: colors.gray }}>
-  //             Une carte complétée donne droit à une remise de {program.points_attribues}€ sur votre prochain achat
-  //           </p>
-  //         </div>
-  //       </CardContent>
-  //     </Card>
-
-     
-  //     {/* Historique des badges obtenus */}
-  //     <Card className="shadow-lg">
-  //       <CardHeader>
-  //         <CardTitle className="flex items-center gap-2">
-  //           <Award className="w-5 h-5" style={{ color: colors.orange }} />
-  //           <span style={{ color: colors.darkGray }}>Badges Obtenus ({clientData.badgesObtenus.length})</span>
-  //         </CardTitle>
-  //       </CardHeader>
-  //       <CardContent>
-  //         {clientData.badgesObtenus.length > 0 ? (
-  //           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-  //             {clientData.badgesObtenus.map((badge) => (
-  //               <div
-  //                 key={badge.id}
-  //                 className={`bg-gradient-to-br from-[${colors.orange}]/5 to-[${colors.orangeDark}]/5 border border-[${colors.orange}]/20 rounded-lg p-4 hover:shadow-md transition-shadow`}
-  //               >
-  //                 <div className="flex items-center gap-3 mb-2">
-  //                   <Sparkles className="w-5 h-5" style={{ color: colors.orange }} />
-  //                   <span className="font-semibold" style={{ color: colors.darkGray }}>{badge.nom}</span>
-  //                 </div>
-  //                 <div className="text-lg font-bold mb-1" style={{ color: colors.orange }}>
-  //                   {badge.montantRemise}€ de remise
-  //                 </div>
-  //                 <div className="text-sm" style={{ color: colors.gray }}>
-  //                   Obtenu le {new Date(badge.dateObtention).toLocaleDateString('fr-FR')}
-  //                 </div>
-  //               </div>
-  //             ))}
-  //           </div>
-  //         ) : (
-  //           <div className="text-center py-8" style={{ color: colors.gray }}>
-  //             <Award className="w-12 h-12 mx-auto mb-3 opacity-50" />
-  //             <p>Aucun badge obtenu pour le moment</p>
-  //             <p className="text-sm">Continuez à accumuler des points !</p>
-  //           </div>
-  //         )}
-  //       </CardContent>
-  //     </Card>
-
-    
-  //   </div>
-  // );
