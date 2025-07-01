@@ -36,6 +36,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
   const [showNotificationPanel, setShowNotificationPanel] = useState(false);
   const notifications = Array.isArray(notificationsData) ? notificationsData : [];
   const unreadCount = notifications.filter((n) => !n.lue).length;
+  const unreadCountNotif = notifications.filter((n) => !n.lue);
   const notificationPanelRef = useRef<HTMLDivElement>(null);
 
   // Ferme le menu mobile quand on change de page
@@ -177,7 +178,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
                       <Badge variant="secondary" className="font-normal" style={{ backgroundColor: colors.orange, color: 'white' }}>{unreadCount} </Badge>
                     </div>
                     <div className="max-h-[60vh] md:max-h-80 overflow-y-auto">
-                      {notifications.map((notif) => (
+                      {unreadCountNotif.map((notif) => (
                         <div
                           key={notif.id}
                           className="p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150 cursor-pointer"
