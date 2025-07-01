@@ -67,9 +67,21 @@ export default function QRScanner({
     };
   }, [isOpen]);
 
+  // const requestCameraPermission = async (): Promise<boolean> => {
+  //   try {
+  //     const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+  //     stream.getTracks().forEach((track) => track.stop());
+  //     return true;
+  //   } catch (err) {
+  //     console.warn("Permission refusée ou erreur :", err);
+  //     return false;
+  //   }
+  // };
   const requestCameraPermission = async (): Promise<boolean> => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } }, // Fix ici
+      });
       stream.getTracks().forEach((track) => track.stop());
       return true;
     } catch (err) {
@@ -77,6 +89,7 @@ export default function QRScanner({
       return false;
     }
   };
+  
 
   const startScanner = async () => {
     try {
