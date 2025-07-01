@@ -41,7 +41,6 @@ import axios from "axios";
 import { Transaction, TransactionResponse } from "@/types/types.interface";
 import QRDisplay from "@/components/QRDisplay";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useTransactionHistory, useUserById } from "@/services/user.api";
 import Loader from "@/components/loader/loader";
 import { motion } from "framer-motion";
 import { colors } from "@/utils/colors";
@@ -161,6 +160,7 @@ function QuickAction({
 }
 
 export default function DashboardPage() {
+
   useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
   // variables =======================================================
   const [points, setPoints] = useState<number | null>(null);

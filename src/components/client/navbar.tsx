@@ -13,12 +13,18 @@ import { Trash2, Eye, InfoIcon, AlertCircle, CheckCircle } from 'lucide-react';
 import { colors } from "@/utils/colors";
 import Image from "next/image";
 import styles from './navbar.module.css';
+import { useAuth } from "@/services/auth.apis";
+import { initializeOneSignal } from "@/services/onesignal.service";
 
 interface NavbarProps {
   onMobileMenuToggle: () => void;
 }
 
 export function Navbar({ onMobileMenuToggle }: NavbarProps) {
+// initialize notification
+useEffect(() => {
+  initializeOneSignal();
+}, []);
   const router = useRouter();
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
@@ -38,6 +44,14 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
   const unreadCount = notifications.filter((n) => !n.lue).length;
   const unreadCountNotif = notifications.filter((n) => !n.lue);
   const notificationPanelRef = useRef<HTMLDivElement>(null);
+
+
+  // recuperation des users infos=================================
+  const { mutate, data, isPending, isError: isErrorUser } = useAuth();
+ useEffect(() => {
+    mutate(); // déclenche la requête quand le composant est monté
+  }, []);
+  // const { toast } = useToast();
 
   // Ferme le menu mobile quand on change de page
   useEffect(() => {
@@ -111,7 +125,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
               </Button>
 
               {/* Logo - visible uniquement sur mobile */}
-              <div className="md:hidden" onClick={()=>router.push('/')}>
+             {data?.data?.user?.type_utilisateur === "CLIENT" ?( <div className="md:hidden" onClick={()=>router.push('/')}>
                 <Image
                   src="/images/logoMaduka2.png"
                   alt="Logo"
@@ -119,11 +133,19 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
                   height={120}
                   className="object-contain"
                 />
-              </div>
+              </div>):( <div className="md:hidden" onClick={()=>router.push('/')}>
+                <Image
+                  src="/images/logoMaduka2.png"
+                  alt="Logo"
+                  width={50}
+                  height={50}
+                  className="object-contain"
+                />
+              </div>)}
             </div>
 
             {/* Bouton carte de fidélité centré et responsive */}
-            <div className="flex justify-center items-center w-full">
+            {data?.data?.user?.type_utilisateur === "CLIENT" && <div className="flex justify-center items-center w-full">
               <Link href="/carte" className="group">
                 <Button
                   variant="ghost"
@@ -149,7 +171,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
                   </span>
                 </Button>
               </Link>
-            </div>
+            </div>}
 
             {/* Actions (recherche mobile, notifications et profil) */}
             <div className="flex items-center gap-2 md:gap-4">

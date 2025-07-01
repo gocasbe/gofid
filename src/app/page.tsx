@@ -9,10 +9,6 @@ import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { colors, orange } from '@/utils/colors';
-import { GofidLogoLongDark } from '@/components/Gofid-logo';
-import { initializeOneSignal } from '@/services/onesignal.service';
-
-
 
 // Animation variants
 const sectionVariants = {
@@ -23,11 +19,42 @@ const sectionVariants = {
 
 function LandingPageClient() {
 
-  useEffect(() => {
-    // Initialiser OneSignal quand l'application démarre
-    initializeOneSignal();
-  }, []);
+  // useEffect(() => {
+  //   // Initialiser OneSignal quand l'application démarre
+  //   // initializeOneSignal();
+  //   OneSignalInitializer()
+  // }, []);
+  // useEffect(() => {
+  //   OneSignal.init({
+  //     appId: "52fe795c-986f-4ea3-8c10-5dae2fa3d255",
+  //     notifyButton: {
+  //       enable: true,
+  //       prenotify: true,
+  //       showCredit: false,
+  //       text: {
+  //         'tip.state.unsubscribed': 'Recevez les notifications',
+  //         'tip.state.subscribed': "Vous êtes abonné aux notifications",
+  //         'tip.state.blocked': "Vous avez bloqué les notifications",
+  //         'message.prenotify': "Cliquez pour vous abonner aux notifications",
+  //         'message.action.subscribed': "Merci pour votre abonnement !",
+  //         "dialog.blocked.message": "",
+  //         "dialog.blocked.title": "",
+  //         "dialog.main.button.subscribe": "",
+  //         "dialog.main.button.unsubscribe": "",
+  //         "dialog.main.title": "",
+  //         "message.action.resubscribed": "",
+  //         "message.action.subscribing": "",
+  //         "message.action.unsubscribed": ""
+  //       }
+  //     },
+  //     // Permet d'autoriser l'utilisation de OneSignal sur localhost comme si c'était une origine sécurisée (HTTPS).
+  //     allowLocalhostAsSecureOrigin: true,
+  //   });
+  // }, []);
 
+  // useEffect(() => {
+  //   initializeOneSignal();
+  // }, []);
   
   const [isClient, setIsClient] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);

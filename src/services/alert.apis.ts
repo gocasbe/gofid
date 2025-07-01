@@ -17,11 +17,16 @@ export const useUserNotifications = () => {
   return useQuery<NotificationsResponse>({
     queryKey: ["notifications", "user"],
     queryFn: async () => {
-      const res = await axios.get(
-        `${API_URL}/api/notifications/user`,
-        axiosConfig()
-      );
-      return res.data;
+      try {
+        const res = await axios.get(
+          `${API_URL}/api/notifications/user`,
+          axiosConfig()
+        );
+        return res.data;
+      } catch (error) {
+        console.error("Erreur lors de la récupération des notifications utilisateur :", error);
+        throw error;
+      }
     },
   });
 };

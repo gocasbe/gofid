@@ -76,6 +76,7 @@ import {API_URL} from "@/lib/axios-config";
 import { useAdminDashboardStats, useMonthlyTransactions } from '@/services/adminStat.api';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import {ChartAreaTransactions as TransactionPerHourChart} from "@/components/dashboard/admin/TransactionPerHourChart";
+
 // Schema de validation pour le formulaire d'ajout de points
 const addPointsSchema = z.object({
   points: z.number().min(1, "Le nombre de points doit être supérieur à 0"),
