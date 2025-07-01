@@ -371,7 +371,7 @@ if (loading) return <Loader message="Chargement de votre carte de fidélité..."
           <div className="bg-orange-50 border-l-4 border-orange-500 rounded-lg p-3 sm:p-4 text-center">
             <Gift className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-2 text-orange-500" />
             <p className="text-xs sm:text-sm text-gray-700 font-semibold">
-              Recevez un cachet par tranche d'achat de {program.montant_declenchement*2} €
+              Recevez un cachet par tranche d'achat de {program.montant_declenchement} €
             </p>
             <p className="text-[10px] sm:text-xs text-gray-500">
               Une carte complétée donne droit à une remise de {5}€ sur votre prochain achat
