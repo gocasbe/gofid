@@ -9,6 +9,7 @@ import { motion } from "framer-motion";
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { colors, orange } from '@/utils/colors';
+import { usePwaInstallPrompt } from "@/hooks/usePwaInstallPrompt";
 
 // Animation variants
 const sectionVariants = {
@@ -62,6 +63,8 @@ function LandingPageClient() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const promptEvent = usePwaInstallPrompt();
+  const [hidden, setHidden] = useState(false);
 
   const handleNavigation = (href: string) => {
     setLoading(true);
@@ -79,6 +82,16 @@ function LandingPageClient() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const handleInstallClick = async () => {
+    if (promptEvent) {
+      await promptEvent.prompt();
+      const result = await promptEvent.userChoice;
+      if (result.outcome === "accepted") {
+        setHidden(true);
+      }
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white text-gray-900">
@@ -390,6 +403,16 @@ function LandingPageClient() {
           
         </div>
       </footer>
+
+      {promptEvent && !hidden && (
+        <button
+          onClick={handleInstallClick}
+          className="fixed bottom-6 right-6 z-50 px-4 py-2 rounded-full bg-orange-500 text-white shadow-lg hover:bg-orange-600 transition-all"
+          style={{ opacity: 0.85, fontSize: "1rem" }}
+        >
+          Installer l'application
+        </button>
+      )}
     </div>
   );
 }
