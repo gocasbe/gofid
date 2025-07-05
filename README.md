@@ -1,47 +1,133 @@
+# GOFID - Application de Fidélisation Client
 
+![GOFID Logo](public/images/logoMaduka.png)  
+GOFID est un système de fidélisation conçu pour les commerces souhaitant récompenser leurs clients et améliorer leur expérience d’achat.
 
-# Gofid
+## Installation de l'environnement
 
-Gofid est une application de fidélisation client conçue pour permettre aux supermarchés, restaurants et autres commerces de récompenser leurs clients. Les clients accumulent des points bonus pour chaque achat effectué. L'attribution des points est basée sur le montant des achats, qui est déterminé en scannant la facture. Cette solution vise à renforcer la fidélité des clients tout en offrant une expérience utilisateur simple et efficace.
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+### Prérequis
 
-## Getting Started
+Avant de commencer, assurez-vous d’avoir les outils suivants installés sur votre machine :
 
-First, run the development server:
+- Node.js version v20.19.0
+- npm 10.8.2
+- XAMPP (pour la gestion de MySQL)
+- Un éditeur de code: Visual Studio Code
+
+### Étapes d’installation
+
+#### 1. Installation du Frontend (Next.js)
+
+Commencez par cloner le projet :
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https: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@github.com/gocasbe/gofid.git
+cd gofid
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+#### 2. Installation du Backend (Node.js)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Ensuite, installez les dépendances côté serveur :
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+git clone https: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@github.com/gocasbe/gofid-server.git
+cd /serveur gofid
+npm install
+```
 
-## Learn More
+#### 3. Mise en place de la base de données
 
-To learn more about Next.js, take a look at the following resources:
+Sur Windows :
+1. Téléchargez et installez XAMPP depuis [apachefriends.org](https://www.apachefriends.org)
+2. Lancez Apache et MySQL via le panneau de contrôle XAMPP
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Sur Linux :
+Utilisez la commande suivante pour démarrer XAMPP :
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+sudo /opt/lampp/lampp start
+```
 
-## Deploy on Vercel
+## Configuration
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Créez une base de données nommée `GOFID` dans phpMyAdmin
+2. Ajoutez les fichiers `.env` dans les répertoires `backend` et `frontend` avec le contenu suivant :
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-  // "scripts": {
-  //   "dev": "next dev",
-  //   "build": "next build",
-  //   "start": "next start",
-  //   "lint": "next lint"
-  // },
+**backend/.env**
+
+```ini
+DB_HOST=localhost
+DB_USER=root
+DB_PASS=
+DB_NAME=GOFID
+PORT=5000
+```
+
+**frontend/.env**
+
+```ini
+NEXT_PUBLIC_API_URL=http://localhost:5000
+```
+
+## Lancement de l'application
+
+Voici les différentes commandes pour démarrer les services du projet :
+
+| Composant   | Commande         | Port  |
+|-------------|------------------|-------|
+| Backend     | `npm run dev`    | 5000  |
+| Frontend    | `npm run dev`    | 3000  |
+| MySQL       | XAMPP            | 3306  |
+
+## Structure du projet
+
+```
+gofid/
+├── frontend/
+│   ├── components/   # Composants React
+│   ├── pages/        # Pages Next.js
+│   └── public/       # Fichiers statiques
+├── backend/
+│   ├── models/       # Modèles Sequelize
+│   ├── routes/       # Routes de l’API
+│   └── migrations/   # Scripts de migration
+└── README.md
+```
+
+## Commandes utiles
+
+Voici quelques commandes pratiques à connaître :
+
+| Commande                        | Description                     |
+|--------------------------------|---------------------------------|
+| `npm run build`                | Génère la version de production |
+| `npx sequelize-cli db:migrate` | Exécute les migrations SQL      |
+| `npm run lint`                 | Analyse le code pour détecter les erreurs |
+
+## Déploiement
+
+Pour le déploiement, voici quelques recommandations :
+
+- Déployer le frontend sur Vercel
+- Héberger le backend sur une instance AWS EC2
+- Utiliser AWS RDS pour la base de données
+
+## Contribution
+
+Si vous souhaitez contribuer au projet :
+
+1. Créez une nouvelle branche :
+   ```bash
+   git checkout -b feature/nom-de-la-fonction
+   ```
+2. Effectuez vos modifications
+3. Poussez votre branche :
+   ```bash
+   git push origin feature/nom-de-la-fonction
+   ```
+4. Ouvrez une pull request sur GitHub
+
+## Support
+
+Pour toute question ou demande de support, vous pouvez nous contacter à l’adresse suivante : [dev-support@maduka.com](mailto:dev-support@maduka.com)

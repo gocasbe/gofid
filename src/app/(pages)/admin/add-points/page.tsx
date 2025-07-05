@@ -103,10 +103,18 @@ const formSku = useForm<AddPointsFormDataSku>({
         const storeRes = await axios.get(`${API_URL}/api/stores/user/${userData.id}`, axiosConfig());
         //if (Array.isArray(storeRes.data) && storeRes.data.length > 0) {
           setStoreData(storeRes.data);
-          console.log("Magasins de l'utilisateur:", storeRes.data);
-          setSelectedStoreId(storeRes.data[0]?.id?.toString() || "");
-          console.log("Magasins récupérés:", storeRes.data.map((store: Store) => store.id));
-       // }
+          // console.log("Magasins de l'utilisateur:", storeRes.data);
+          // setSelectedStoreId(storeRes.data[0]?.id?.toString() || "");
+          // console.log("Magasins récupérés:", storeRes.data.map((store: Store) => store.id));
+
+          if (storeRes.data.length > 0) {
+            setStoreData(storeRes.data);
+            const userStore = storeRes.data.find((store: Store) => store.admin_id === userData.id);
+          
+            const firstStoreId = userStore.id.toString();
+            setSelectedStoreId(firstStoreId);
+            // form.setValue('magasin_id', firstStoreId);
+        }
       } catch (err) {
         console.error("Erreur lors de la récupération des données:", err);
         if (axios.isAxiosError(err) && err.response?.data?.message) {

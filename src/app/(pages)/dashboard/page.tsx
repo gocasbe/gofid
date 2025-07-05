@@ -727,7 +727,7 @@ if (!user) {
                         {user?.type_utilisateur === "CLIENT" && (
                           <Card className="border-gray-100 overflow-hidden">
                             <div className={`h-1 bg-gradient-to-r from-[${colors.orange}] to-[${colors.orangeDark}] rounded-t-xl`} />
-                            <CardHeader>
+                            <CardHeader>      
                               <CardTitle className="text-lg" style={{ color: colors.darkGray }}>Mon QR Code</CardTitle>
                               <p className="text-sm" style={{ color: colors.gray }}>
                                 Présentez ce QR code lors de vos achats pour cumuler des points

@@ -29,6 +29,27 @@ interface AuthResponse {
     type_utilisateur: 'CLIENT' | 'ADMIN' | 'SUPER_ADMIN';
     photo_profil?: string;
     actif: boolean;
+    emailVerified: boolean;
+    emailVerificationToken?: string;
+    emailVerificationTokenExpires?: string;
+    sku: string;
+    onesignal_player_id?: string | null;
+    store_id?: number;
+    createdAt: string;
+    updatedAt: string;
+  };
+  store?: {
+    id: number;
+    nom: string;
+    adresse: string;
+    code_postal: string;
+    ville: string;
+    pays: string;
+    telephone: string;
+    email: string;
+    logo?: string;
+    admin_id: number;
+    actif: boolean;
     createdAt: string;
     updatedAt: string;
   };

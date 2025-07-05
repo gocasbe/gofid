@@ -66,8 +66,8 @@ export default function RemovePointsPage() {
   const [scannedQRData, setScannedQRData] = useState<QRCodeResponse['data'] | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [cameraPermission, setCameraPermission] = useState<'granted' | 'denied' | 'prompt'>('prompt');
-  const [storeData, setStoreData] = useState<Store[]>([]);
-  const [selectedStoreId, setSelectedStoreId] = useState<string>("");
+  const [storeData, setStoreData] = useState<Store | null>(null);
+  const [selectedStoreId, setSelectedStoreId] = useState<string|null>(null);
   const [error, setError] = useState<string | null>(null);
   const [userPoints, setUserPoints] = useState<number>(0);
 
@@ -93,6 +93,7 @@ export default function RemovePointsPage() {
     //   magasin:"",
     // }
   })
+  //fetchUserAndStores
   useEffect(() => {
     const fetchUserAndStores = async () => {
       try {
@@ -101,11 +102,14 @@ export default function RemovePointsPage() {
         localStorage.setItem("userId", userData.id);
 
         const storeRes = await axios.get(`${API_URL}/api/stores/user/${userData.id}`, axiosConfig());
-        setStoreData(storeRes.data);
+        
         if (storeRes.data.length > 0) {
-          const firstStoreId = storeRes.data[0].id.toString();
-          setSelectedStoreId(firstStoreId);
-          form.setValue('magasin_id', firstStoreId);
+          // Sélectionner le magasin dont l'admin_id correspond à l'utilisateur actuel
+          const userStore = storeRes.data.find((store: Store) => store.admin_id === userData.id);
+          setStoreData(userStore);
+          console.log("current store:",userStore, "/n id:", userStore.id);
+          setSelectedStoreId(userStore.id.toString());
+          form.setValue('magasin_id', userStore.id.toString());
         }
       } catch (err) {
         console.error("Erreur lors de la récupération des données:", err);
@@ -118,6 +122,8 @@ export default function RemovePointsPage() {
         }
       }
     };
+
+    
 
     fetchUserAndStores();
   }, []);
@@ -139,7 +145,7 @@ export default function RemovePointsPage() {
 
     checkCameraPermission();
   }, []);
-
+// VALIDER LE SCAN
   const handleQRScanSuccess = async (qrData: string) => {
     try {
       const qrDataJson = JSON.parse(qrData) as QRCodeResponse;
@@ -161,7 +167,7 @@ export default function RemovePointsPage() {
       setScannedQRData(null);
     }
   };
-
+// OUVRIR LE SCAN
   const handleOpenScanner = () => {
     if (cameraPermission === 'denied') {
       toast.error("Veuillez autoriser l'accès à la caméra dans les paramètres de votre navigateur");
@@ -169,7 +175,7 @@ export default function RemovePointsPage() {
     }
     setIsQRScannerOpen(true);
   };
-
+//ONSUBMIT FUNCTIONS
   const onSubmit = async (data: RemovePointsFormData) => {
     if (!scannedQRData) {
       toast.error("Veuillez d'abord scanner un QR code");
@@ -217,11 +223,12 @@ export default function RemovePointsPage() {
     //   return;
     // }
     setIsSubmitting(true);
+   selectedStoreId === null? setSelectedStoreId(storeData?.id.toString() || ''): console.log('.')
     try {
       await removePointsBySKU({
         sku: data.sku,
         points: data.points,
-        magasin_id: selectedStoreId,
+        magasin_id: selectedStoreId || storeData?.id || '',
         raison: 'Retrait de points'
       });
       
@@ -253,7 +260,7 @@ const removePointsBySKU = async (params: {
       {
         sku: params.sku,
         points: params.points,
-        magasin_id: params.magasin_id,
+        magasin_id: params.magasin_id || selectedStoreId,
         raison: params.raison || 'Retrait de points'
       },
       axiosConfig()
@@ -483,7 +490,8 @@ const removePointsBySKU = async (params: {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel style={{ color: colors.darkGray }}>Magasin</FormLabel>
-                      <Select
+                      <FormLabel style={{ color: colors.darkGray }}>{storeData?.nom}</FormLabel>
+                      {/* <Select
                         value={field.value}
                         onValueChange={(value) => {
                           field.onChange(value);
@@ -494,13 +502,13 @@ const removePointsBySKU = async (params: {
                           <SelectValue placeholder="Sélectionnez un magasin" />
                         </SelectTrigger>
                         <SelectContent>
-                          {storeData.map((store) => (
+                         
                             <SelectItem key={store.id} value={store.id.toString()}>
                               {store.nom}
                             </SelectItem>
                           ))}
                         </SelectContent>
-                      </Select>
+                      </Select> */}
                       <FormMessage />
                     </FormItem>
                   )}
