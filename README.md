@@ -8,18 +8,18 @@ GOFID est un système de fidélisation conçu pour les commerces souhaitant réc
 ### Prérequis
 
 Avant de commencer, assurez-vous d’avoir les outils suivants installés sur votre machine :
+- Node.js (v20+) : [Télécharger Node.js](https://nodejs.org/)
+- XAMPP (pour MySQL) : [Télécharger XAMPP](https://www.apachefriends.org/)
+- Git : [Télécharger Git](https://git-scm.com/)
+- VS Code (optionnel) : [Télécharger VS Code](https://code.visualstudio.com/)
 
-- Node.js version v20.19.0
-- npm 10.8.2
-- XAMPP (pour la gestion de MySQL)
-- Un éditeur de code: Visual Studio Code
 
 ### Étapes d’installation
 
 #### 1. Installation du Frontend (Next.js)
 
-Commencez par cloner le projet :
-
+Commencez par cloner le projet, ensuite, installez les dépendances:
+> Client
 ```bash
 git clone https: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@github.com/gocasbe/gofid.git
 cd gofid
@@ -28,7 +28,7 @@ npm install
 
 #### 2. Installation du Backend (Node.js)
 
-Ensuite, installez les dépendances côté serveur :
+> Serveur
 
 ```bash
 git clone https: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@github.com/gocasbe/gofid-server.git
