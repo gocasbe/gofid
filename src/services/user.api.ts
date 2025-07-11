@@ -106,30 +106,36 @@ export const useTransactionHistory = (id: string | null) => {
 };
 
 
-// interface UseTransactionsParams {
-//     clientId: string;
-//     magasinId?: string;
-// }
+// Recuperer les information du qrcode
+export interface QRCodeData {
+  data: {
+    userId: number;
+    hash: string;
+    nom: string;
+    email?: string;
+    timestamp: string;
+  };
+}
 
-// export const useTransactionHistory = ({ clientId, magasinId }: UseTransactionsParams) => {
-//     return useQuery<TransactionResponse>({
-//         queryKey: ['transactions', clientId, magasinId],
-//         queryFn: async () => {
-//             const params = new URLSearchParams();
-//             if (magasinId) {
-//                 params.append('magasin_id', magasinId);
-//             }
-
-//             const response = await axios.get(
-//                 `${API_URL}/api/transactions/history/${clientId}?${params}`,
-//                 {
-//                     headers: {
-//                         Authorization: `Bearer ${localStorage.getItem('token')}`
-//                     }
-//                 }
-//             );
-//             return response.data;
-//         },
-//         enabled: !!clientId
-//     });
-// };
+export const useUserQRCode = (userId: string | null | undefined) => {
+  return useQuery<QRCodeData | null>({
+    queryKey: ['user', userId, 'qrcode'],
+    queryFn: async () => {
+      if (!userId) return null;
+      const res = await axios.get(`${API_URL}/api/points/qrcode/${userId}`, axiosConfig());
+      if (res.data?.data) {
+        return {
+          data: {
+            userId: res.data.data.userId,
+            hash: res.data.data.hash,
+            nom: res.data.data.nom,
+            email: res.data.data.email || '',
+            timestamp: res.data.data.timestamp,
+          }
+        };
+      }
+      return null;
+    },
+    enabled: !!userId
+  });
+};

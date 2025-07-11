@@ -1,0 +1,16 @@
+// GEMINI_API_KEY1=AIzaSyCeHkdB6KIAtztkwkrWQMiZ-XNeOm13nDw
+// GEMINI_API_KEY=AIzaSyBXXJlq2DcQwLJg-d_EkqOi3h-kXJHQfqQ
+// OPENAI_API_KEY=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
+// # BACKEND_URL=https://server.maduka-sp.com
+// BACKEND_URL=http://localhost:5000
+// NEXT_PUBLIC_BACKEND_URL=http://localhost:5000
+// NEXT_PUBLIC_BACKEND_URL2=http://192.168.1.140:5000
+// NEXT_PUBLIC_ONESIGNAL_APP_ID=52fe795c-986f-4ea3-8c10-5dae2fa3d255
+// NEXT_PUBLIC_ONESIGNAL_SUBDOMAIN=gofid
+// NODE_ENV=development
+// ONESIGNAL_API_KEY=os_v2_app_kl7hsxeyn5hkhdaqlwxc7i6sku2zfh6ttvbuyk42zzi46zvbncl755tbgl7g4aoxveeykw3ffzhvykcfv52gydanwenwm5jm5gxpsvi
+
+
+
+// NEXT_PUBLIC_VAPID_PUBLIC_KEY=BBVe9yBfuo-XsYyeW0PtN3kIXmp5oB3a9fJYJSzKl16hU1eSMV-kHoA5KsQvrP4MAzxBTpR1S6fu87zq-FFDFUc
+// VAPID_PRIVATE_KEY=KisedSePFbIx7jth4UmeTFcLFuFkAA21i7PF0vHwCY4

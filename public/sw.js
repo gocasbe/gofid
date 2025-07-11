@@ -1,1 +1,125 @@
-if(!self.define){let e,i={};const s=(s,a)=>(s=new URL(s+".js",a).href,i[s]||new Promise((i=>{if("document"in self){const e=document.createElement("script");e.src=s,e.onload=i,document.head.appendChild(e)}else e=s,importScripts(s),i()})).then((()=>{let e=i[s];if(!e)throw new Error(`Module ${s} didn’t register its module`);return e})));self.define=(a,t)=>{const r=e||("document"in self?document.currentScript.src:"")||location.href;if(i[r])return;let n={};const c=e=>s(e,r),p={module:{uri:r},exports:n,require:c};i[r]=Promise.all(a.map((e=>p[e]||c(e)))).then((e=>(t(...e),n)))}}define(["./workbox-4754cb34"],(function(e){"use strict";importScripts(),self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"/_next/app-build-manifest.json",revision:"d5d6c87bbbdbafc4a4ae11b2180ce535"},{url:"/_next/static/chunks/0e5ce63c-aead0adc0ffcfa47.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/1262-f980f18945e4fe14.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/13633bf0-d2c0e755ae461efd.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/1713-c5cdd9aa409c73b6.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/1724.1b2686d985d8b8e1.js",revision:"1b2686d985d8b8e1"},{url:"/_next/static/chunks/2117-ffd38bea75c2f0d9.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/3145-8406ce009bc8a73f.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/3448-dc650362ae41b48e.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/3464-7970ecedb4def53f.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/4075-12db612d3c3d30ec.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/4368-a06ddcd5b2e32fe9.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/4438-45eef1e6daa9132f.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/4594-66757cee388fdd6c.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/4600-9e5b1a3e1c3efec5.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/4879-9d3aa52196f1f082.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/518b661d-fa54d2f6abda145e.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/5207-2d8a12aa29fe6cd2.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/5233-846a410cd411d7f6.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/5676-e0d9cd837362ad7a.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/6901-a349ce380385769d.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/6911-94db2bad154a7065.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/708-a3586251c520deca.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/7859-4bea736bd370f548.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/7882-d88983b889d3f95b.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/7cb1fa1f-e2a738e1ceae6d07.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/9027-a87004f288ddb657.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/9115-1523ff950a37475b.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/9203-5baa066efda4f581.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/9379-a2f47e2fb181952d.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/9766-1501206b9ab26231.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/99-6a28aa232a415299.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(auth)/forgot-password/page-ee5e0093130653a4.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(auth)/layout-cdb1fb9f61d85744.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(auth)/login/page-ac394ebf3f4b23c1.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(auth)/register-admin/page-b94055709f21f589.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(auth)/register/page-1866bb6a2b0ee79e.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(auth)/reset-password/page-0b1a5ae2af766018.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(auth)/verify-email/page-6a2c0824610169cb.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/admin/add-points/page-77256b7dc9b52b21.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/admin/dashboard/page-20f43172bf479bf3.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/admin/fidelite/page-262bb7fa1fc505db.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/admin/magasin/page-76247b9e46948d7a.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/admin/remove-points/page-440dca67527af72f.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/admin/users/page-9d6ba319f631de0e.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/contact/page-38ce47c7ebea0964.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/dashboard/page-b84459b48a5a590c.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/layout-d1f6a52f5e71b87b.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/logout/page-441761b7b98bf1b2.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/notifications/%5Bid%5D/page-d034a6843560ede8.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/notifications/page-e5aa02c72c3a5a78.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/parametres/page-8f916615a4e39842.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/profile/page-cdea721a3a4b6a08.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/rewards/history/page-9188a693c2bdcc0f.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/rewards/page-71a7d500e3da5653.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/scan/page-18ac9ece142317a2.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/scan/success/page-9dce328c3ef6abf5.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/search/page-3a6c943f8620a4a7.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/transactions/%5Bid%5D/page-402fc607c746ca18.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/(pages)/transactions/page-a97c11b4661f5ee4.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/_not-found/page-45ef3307f04bbac1.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/layout-5620d292505bb0c8.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/app/page-c3cfe7f36e0c92ca.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/fd9d1056-d1b47c2871e9b81d.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/framework-8e0e0f4a6b83a956.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/main-752d242c2a212f09.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/main-app-6266385f09ebf912.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/pages/_app-3c9ca398d360b709.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/pages/_error-cf5ca766ac8f493f.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/chunks/polyfills-42372ed130431b0a.js",revision:"846118c33b2c0e922d7b3a7676f81f6f"},{url:"/_next/static/chunks/webpack-057adcff673c6b63.js",revision:"jF41i7m8tR7OM5Ji0rpGr"},{url:"/_next/static/css/0acef4df005bbe6c.css",revision:"0acef4df005bbe6c"},{url:"/_next/static/css/9a6acd04324f303b.css",revision:"9a6acd04324f303b"},{url:"/_next/static/css/b3702cef203eef6d.css",revision:"b3702cef203eef6d"},{url:"/_next/static/jF41i7m8tR7OM5Ji0rpGr/_buildManifest.js",revision:"6310079bf1ae7bebeb6a2135896e4564"},{url:"/_next/static/jF41i7m8tR7OM5Ji0rpGr/_ssgManifest.js",revision:"b6652df95db52feb4daf4eca35380933"},{url:"/_next/static/media/cc27cf3ff100ea21-s.p.ttf",revision:"0a77e23a8fdbe6caefd53cb04c26fabc"},{url:"/file.svg",revision:"d09f95206c3fa0bb9bd9fefabfd0ea71"},{url:"/globe.svg",revision:"2aaafa6a49b6563925fe440891e32717"},{url:"/images/Linkd.svg",revision:"06be259998b61dcb3214ac0aeb08c7a7"},{url:"/images/carteFideliteMadukasp.png",revision:"187bf69c4a18f2579fa3006b6ea0a37c"},{url:"/images/default-profile.png",revision:"2d7e0945e2671280efb9c4b00934acc0"},{url:"/images/git.png",revision:"696586cb9a71d115bbd05b4f980ba48c"},{url:"/images/linkedin.png",revision:"c9dc3c1cec6bbe6afbcc9d4cb120ed9a"},{url:"/images/logo copy.svg",revision:"f087fda39091a3709ed1571c48e788cc"},{url:"/images/logo.png",revision:"62b4cbe1943119d4759b223bedede8df"},{url:"/images/logo.svg",revision:"f6e6f321d2e21dd17d075af9ca7ac21c"},{url:"/images/logoMaduka.png",revision:"98db0eeaed827e42059128759d6d8e82"},{url:"/images/logoMaduka2.png",revision:"bdb77db0455c26ed2b1ce176f891fb76"},{url:"/images/mail.svg",revision:"98b62ec001d939545e5c9abbcbfcd1bf"},{url:"/images/partners/partner-2.png",revision:"187bf69c4a18f2579fa3006b6ea0a37c"},{url:"/images/partners/partner-3.png",revision:"d41d8cd98f00b204e9800998ecf8427e"},{url:"/images/png2svg.zip",revision:"3e719d645b307f944085c6848dd7b82b"},{url:"/images/png2svg/Group 3.svg",revision:"c3a1194f3394d9d7ead92a301c016214"},{url:"/images/user/default-cover.png",revision:"4dc27e4394c3f5ed20af2905b7f0385e"},{url:"/images/user/default-profile.png",revision:"4028cf163f8c9c80001b343c8704e42b"},{url:"/manifest.json",revision:"0dedc64380f4666c53a004c367718ac1"},{url:"/next.svg",revision:"8e061864f388b47f33a1c3780831193e"},{url:"/vercel.svg",revision:"c0af2f507b369b085b35ef4bbe3bcf1e"},{url:"/window.svg",revision:"a2760511c65806022ad20adf74370ff3"}],{ignoreURLParametersMatching:[]}),e.cleanupOutdatedCaches(),e.registerRoute("/",new e.NetworkFirst({cacheName:"start-url",plugins:[{cacheWillUpdate:async({request:e,response:i,event:s,state:a})=>i&&"opaqueredirect"===i.type?new Response(i.body,{status:200,statusText:"OK",headers:i.headers}):i}]}),"GET"),e.registerRoute(/^https:\/\/fonts\.(?:gstatic)\.com\/.*/i,new e.CacheFirst({cacheName:"google-fonts-webfonts",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:31536e3})]}),"GET"),e.registerRoute(/^https:\/\/fonts\.(?:googleapis)\.com\/.*/i,new e.StaleWhileRevalidate({cacheName:"google-fonts-stylesheets",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:604800})]}),"GET"),e.registerRoute(/\.(?:eot|otf|ttc|ttf|woff|woff2|font.css)$/i,new e.StaleWhileRevalidate({cacheName:"static-font-assets",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:604800})]}),"GET"),e.registerRoute(/\.(?:jpg|jpeg|gif|png|svg|ico|webp)$/i,new e.StaleWhileRevalidate({cacheName:"static-image-assets",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\/_next\/image\?url=.+$/i,new e.StaleWhileRevalidate({cacheName:"next-image",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:mp3|wav|ogg)$/i,new e.CacheFirst({cacheName:"static-audio-assets",plugins:[new e.RangeRequestsPlugin,new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:mp4)$/i,new e.CacheFirst({cacheName:"static-video-assets",plugins:[new e.RangeRequestsPlugin,new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:js)$/i,new e.StaleWhileRevalidate({cacheName:"static-js-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:css|less)$/i,new e.StaleWhileRevalidate({cacheName:"static-style-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\/_next\/data\/.+\/.+\.json$/i,new e.StaleWhileRevalidate({cacheName:"next-data",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:json|xml|csv)$/i,new e.NetworkFirst({cacheName:"static-data-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute((({url:e})=>{if(!(self.origin===e.origin))return!1;const i=e.pathname;return!i.startsWith("/api/auth/")&&!!i.startsWith("/api/")}),new e.NetworkFirst({cacheName:"apis",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:16,maxAgeSeconds:86400})]}),"GET"),e.registerRoute((({url:e})=>{if(!(self.origin===e.origin))return!1;return!e.pathname.startsWith("/api/")}),new e.NetworkFirst({cacheName:"others",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute((({url:e})=>!(self.origin===e.origin)),new e.NetworkFirst({cacheName:"cross-origin",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:3600})]}),"GET")}));
+// Service Worker pour les notifications push
+console.log('Service Worker en cours de chargement...');
+
+self.addEventListener('install', function(event) {
+  console.log('Service Worker installé');
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', function(event) {
+  console.log('Service Worker activé');
+  event.waitUntil(self.clients.claim());
+});
+
+// Gestion des erreurs
+self.addEventListener('error', function(event) {
+  console.error('Erreur Service Worker:', event.error);
+});
+
+self.addEventListener('unhandledrejection', function(event) {
+  console.error('Promesse rejetée non gérée:', event.reason);
+});
+
+self.addEventListener('push', function (event) {
+  console.log('Push notification reçue:', event);
+  
+  if (event.data) {
+    try {
+      const data = event.data.json();
+      console.log('Données de notification:', data);
+      
+      const options = {
+        body: data.body || 'Nouvelle notification',
+        icon: data.icon || '/images/logoMaduka.png',
+        badge: '/images/logoMaduka.png',
+        vibrate: [100, 50, 100],
+        data: {
+          dateOfArrival: Date.now(),
+          primaryKey: '2',
+          url: data.url || '/',
+        },
+        actions: [
+          {
+            action: 'open',
+            title: 'Ouvrir',
+            icon: '/images/logoMaduka.png'
+          },
+          {
+            action: 'close',
+            title: 'Fermer'
+          }
+        ]
+      };
+      
+      event.waitUntil(
+        self.registration.showNotification(data.title || 'GoFid', options)
+      );
+    } catch (error) {
+      console.error('Erreur lors du traitement de la notification:', error);
+      // Notification de fallback
+      const options = {
+        body: 'Nouvelle notification de GoFid',
+        icon: '/images/logoMaduka.png',
+        badge: '/images/logoMaduka.png',
+        vibrate: [100, 50, 100],
+      };
+      
+      event.waitUntil(
+        self.registration.showNotification('GoFid', options)
+      );
+    }
+  } else {
+    // Notification par défaut si pas de données
+    const options = {
+      body: 'Nouvelle notification de GoFid',
+      icon: '/images/logoMaduka.png',
+      badge: '/images/logoMaduka.png',
+      vibrate: [100, 50, 100],
+    };
+    
+    event.waitUntil(
+      self.registration.showNotification('GoFid', options)
+    );
+  }
+});
+
+self.addEventListener('notificationclick', function (event) {
+  console.log('Notification cliquée:', event);
+  
+  event.notification.close();
+  
+  if (event.action === 'close') {
+    return;
+  }
+  
+  // Cette ligne détermine l'URL à ouvrir lorsque l'utilisateur clique sur la notification.
+  // Elle tente d'utiliser l'URL fournie dans les données de la notification (event.notification.data?.url).
+  // Si aucune URL n'est spécifiée, elle utilise la racine du site ('/') par défaut.
+  const urlToOpen = event.notification.data?.url || '/';
+  
+  event.waitUntil(
+    clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    }).then(function(clientList) {
+      // Vérifier si une fenêtre est déjà ouverte
+      for (let i = 0; i < clientList.length; i++) {
+        const client = clientList[i];
+        if (client.url.includes(self.location.origin) && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      
+      // Ouvrir une nouvelle fenêtre si aucune n'est ouverte
+      if (clients.openWindow) {
+        return clients.openWindow(urlToOpen);
+      }
+    }).catch(function(error) {
+      console.error('Erreur lors de l\'ouverture de la fenêtre:', error);
+    })
+  );
+});
+
+self.addEventListener('notificationclose', function(event) {
+  console.log('Notification fermée:', event);
+});

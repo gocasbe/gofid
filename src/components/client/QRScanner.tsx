@@ -67,16 +67,6 @@ export default function QRScanner({
     };
   }, [isOpen]);
 
-  // const requestCameraPermission = async (): Promise<boolean> => {
-  //   try {
-  //     const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-  //     stream.getTracks().forEach((track) => track.stop());
-  //     return true;
-  //   } catch (err) {
-  //     console.warn("Permission refusée ou erreur :", err);
-  //     return false;
-  //   }
-  // };
   const requestCameraPermission = async (): Promise<boolean> => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -121,10 +111,21 @@ export default function QRScanner({
       const scanner = new Html5Qrcode(scannerContainerId);
       scannerRef.current = scanner;
 
-      const cameraId = await getPreferredCamera();
+      // On cherche explicitement une caméra arrière
+      const devices = await Html5Qrcode.getCameras();
+      let cameraConfig: any = { facingMode: "environment" };
+      if (devices && devices.length > 0) {
+        const rearCamera = devices.find((device) =>
+          device.label.toLowerCase().includes("back") ||
+          device.label.toLowerCase().includes("rear")
+        );
+        if (rearCamera) {
+          cameraConfig = rearCamera.id;
+        }
+      }
 
       await scanner.start(
-        cameraId || { facingMode: "environment" },
+        cameraConfig,
         config,
         handleSuccessfulScan,
         (errorMessage) => {

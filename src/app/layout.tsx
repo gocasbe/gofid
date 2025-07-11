@@ -5,8 +5,8 @@ import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import Providers from "./provider";
 import "./globals.css";
-import PwaInstallPrompt from "@/components/PwaInstallPrompt";
-
+import PwaInstallPrompt from "@/components/PushNotification/PwaInstallPrompt";
+import { PushNotificationManager } from "@/components/PushNotification/PushNotificationManager";
 
 const Inter = localFont({
   src: "./fonts/Inter.ttf",
@@ -35,6 +35,10 @@ export default function RootLayout({
   return (
     <html lang="fr" className={Inter.className}>
       <head>
+      <meta name="apple-mobile-web-app-capable" content="yes" />
+      <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+      <meta name="apple-mobile-web-app-title" content="Gofid" />
+      <link rel="apple-touch-icon" href="/images/logoMaduka.png" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -45,6 +49,10 @@ export default function RootLayout({
       </head>
       <body>
         <Toaster position="bottom-right" />
+       
+          <PushNotificationManager />
+       
+    
         <PwaInstallPrompt />
         <Providers>{children}</Providers>
       </body>

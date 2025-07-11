@@ -380,3 +380,26 @@ export interface TransactionResponse {
     count: number;
     data: Transaction[];
 }
+
+export interface PushSubscription {
+  id: number;
+  utilisateur_id: number;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  user_agent?: string;
+  device_type?: 'mobile' | 'desktop' | 'tablet';
+  is_active: boolean;
+  created_at: Date;
+  updated_at: Date;
+  utilisateur?: UserN;
+}
+
+export interface CreatePushSubscriptionPayload {
+  utilisateur_id: number;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  user_agent?: string;
+  device_type?: 'mobile' | 'desktop' | 'tablet';
+}

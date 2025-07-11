@@ -6,7 +6,13 @@ import download from 'downloadjs';
 import { useRef } from 'react';
 import * as htmlToImage from 'html-to-image';
 import { colors } from '@/utils/colors';
-export default function QRDisplay({ userId }: { userId: string }) {
+
+interface QRDisplayProps {
+  userId: string;
+  size?: number; // taille optionnelle du QR code
+}
+
+export default function QRDisplay({ userId, size = 300 }: QRDisplayProps) {
   const qrRef = useRef<HTMLDivElement>(null);
 
   const downloadQR = () => {
@@ -29,6 +35,10 @@ export default function QRDisplay({ userId }: { userId: string }) {
       });
   };
 
+  // Calcul des tailles d'imageSettings proportionnelles à la taille du QR
+  const logoSize = Math.round(size * 0.17); // ~50/300 = 0.166
+  const dialogLogoSize = Math.round(size * 0.193); // ~58/300 = 0.193
+
   return (
     <div className="mt-6">
       <Dialog.Root>
@@ -41,17 +51,17 @@ export default function QRDisplay({ userId }: { userId: string }) {
             <div className="relative">
               <QRCodeCanvas 
                 value={userId}
-                size={300}
+                size={size}
                 color='#1E93D1'
                 level="H"
                 style={{
-                  padding: '12px',
-                  borderRadius: '12px',
+                  padding: `${Math.round(size * 0.04)}px`, // 12/300 = 0.04
+                  borderRadius: `${Math.round(size * 0.04)}px`,
                 }}
                 imageSettings={{
                   src: '/images/logoMaduka.png',
-                  height: 50,
-                  width: 50,
+                  height: logoSize,
+                  width: logoSize,
                   excavate: true,
                 }}
               />
@@ -70,17 +80,17 @@ export default function QRDisplay({ userId }: { userId: string }) {
               <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[#1E93D1] to-[#64B5F6]" />
               <QRCodeCanvas 
                 value={userId}
-                size={300}
+                size={size}
                 color='#1E93D1'
                 level="H"
                 style={{
-                  padding: '20px',
-                  borderRadius: '20px',
+                  padding: `${Math.round(size * 0.067)}px`, // 20/300 = 0.067
+                  borderRadius: `${Math.round(size * 0.067)}px`,
                 }}
                 imageSettings={{
                   src: '/images/logoMaduka.png',
-                  height: 58,
-                  width: 58,
+                  height: dialogLogoSize,
+                  width: dialogLogoSize,
                   excavate: true,
                   crossOrigin: "anonymous"
                 }}

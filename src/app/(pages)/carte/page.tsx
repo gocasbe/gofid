@@ -13,6 +13,7 @@ import { useAutoLogin } from '@/hooks/useAutoLogin';
 import { useRouter } from 'next/navigation';
 import { LoyaltyProgram, Store, Transaction, TransactionResponse, User } from '@/types/types.interface';
 import { useStores } from '@/services/store.apis';
+import QRDisplay from "@/components/QRDisplay";
 
 
 // Interface pour les données client
@@ -45,6 +46,8 @@ const LoyaltyCard = () => {
   const [showBadgeAnimation, setShowBadgeAnimation] = useState(false);
   const [newBadge, setNewBadge] = useState<Badge | null>(null);
   const [badges, setBadges] = useState<Badge[]>([]);
+  //const [qrCodeData, setQrCodeData] = useState<string | null>(null);
+  const [showQRModal, setShowQRModal] = useState(false);
 
 
  // useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
@@ -166,7 +169,12 @@ const LoyaltyCard = () => {
           axiosConfig()
         );
         
-       
+        // Récupérer les données QR code
+        const qrResponse = await axios.get(
+          `${API_URL}/api/users/${userData.id}/qr-code`,
+          axiosConfig()
+        );
+        setQRCodeData(qrResponse.data.qrCode);
 
         // Fetch les fichiers de l'API=========================================
   
@@ -309,21 +317,64 @@ if (loading) return <Loader message="Chargement de votre carte de fidélité..."
               <CardTitle className="text-xl sm:text-2xl font-bold text-gray-800">Carte de Fidélité</CardTitle>
               <p className="text-sm text-gray-500 mt-1">{clientData.prenom} {clientData.nom}</p>
             </div>
-            <div className="text-left sm:text-right">
-              <div className="flex items-center gap-1 text-orange-500">
-                <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
-                <span className="text-lg sm:text-xl font-bold">{clientData.pointsActuels % 10}</span>
-                <span className="text-xs sm:text-sm text-gray-500">/ 10 pts</span>
+            <div className="flex items-center gap-4">
+              <div className="text-left sm:text-right">
+                <div className="flex items-center gap-1 text-orange-500">
+                  <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                  <span className="text-lg sm:text-xl font-bold">{clientData.pointsActuels % 10}</span>
+                  <span className="text-xs sm:text-sm text-gray-500">/ 10 pts</span>
+                </div>
+                <p className="text-xs sm:text-sm text-gray-400">
+                  {10 - (clientData.pointsActuels % 10)} points restants </p>
+                <p className={`text-xs sm:text-sm text-gray-500 mt-1 text-[${colors.orange}]`} >
+                  {Math.floor(clientData.pointsActuels / 10)} badges obtenus
+                </p>
               </div>
-              <p className="text-xs sm:text-sm text-gray-400">
-                {10 - (clientData.pointsActuels % 10)} points restants </p>
-              <p className={`text-xs sm:text-sm text-gray-500 mt-1 text-[${colors.orange}]`} >
-                {Math.floor(clientData.pointsActuels / 10)} badges obtenus
-              </p>
+              {qrCodeData && (
+                <div className="hidden sm:block">
+                  <QRDisplay userId={JSON.stringify(qrCodeData)}  size={80} />
+                </div>
+              )}
             </div>
           </div>
+          {/* QR Code mobile */}
+          {qrCodeData && (
+            <div className="sm:hidden flex justify-end mt-4">
+              <button
+                onClick={() => setShowQRModal(true)}
+                className="p-2 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow"
+              >
+                <QRDisplay userId={JSON.stringify(qrCodeData)} size={60} />
+              </button>
+            </div>
+          )}
         </CardHeader>
       </Card>
+
+      {/* Modal QR Code pour mobile */}
+      {showQRModal && qrCodeData && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg p-6 max-w-sm w-full">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold text-gray-800">Votre QR Code</h3>
+              <button
+                onClick={() => setShowQRModal(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div className="flex justify-center">
+              <QRDisplay userId={JSON.stringify(qrCodeData)} size={200} />
+            </div>
+            <p className="text-center text-sm text-gray-600 mt-4">
+              Présentez ce QR code lors de vos achats
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Grille des cachets */}
       <Card className="shadow-xl border-0 bg-white rounded-xl">

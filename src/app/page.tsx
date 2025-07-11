@@ -93,6 +93,12 @@ function LandingPageClient() {
     }
   };
 
+  // Ajoute une fonction utilitaire pour détecter iOS
+  function isIOS() {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+    return /iphone|ipad|ipod/i.test(navigator.userAgent);
+  }
+
   return (
     <div className="min-h-screen bg-white text-gray-900">
       {loading && (
@@ -404,14 +410,27 @@ function LandingPageClient() {
         </div>
       </footer>
 
-      {promptEvent && !hidden && (
-        <button
-          onClick={handleInstallClick}
-          className="fixed bottom-6 right-6 z-50 px-4 py-2 rounded-full bg-orange-500 text-white shadow-lg hover:bg-orange-600 transition-all"
-          style={{ opacity: 0.85, fontSize: "1rem" }}
-        >
-          Installer l'application
-        </button>
+      {/* Bouton d'installation PWA ou instructions iOS */}
+      {isClient && !hidden && (
+        isIOS() ? (
+          <button
+            onClick={() => alert("Pour installer l'application sur iOS :\n1. Ouvrez le menu de partage de Safari (icône carré avec flèche).\n2. Sélectionnez 'Sur l'écran d'accueil'.\n3. Validez l'ajout.")}
+            className="fixed bottom-6 right-6 z-50 px-4 py-2 rounded-full bg-orange-500 text-white shadow-lg hover:bg-orange-600 transition-all"
+            style={{ opacity: 0.85, fontSize: '1rem' }}
+          >
+            Installer l'application (iOS)
+          </button>
+        ) : (
+          promptEvent && (
+            <button
+              onClick={handleInstallClick}
+              className="fixed bottom-6 right-6 z-50 px-4 py-2 rounded-full bg-orange-500 text-white shadow-lg hover:bg-orange-600 transition-all"
+              style={{ opacity: 0.85, fontSize: '1rem' }}
+            >
+              Installer l'application
+            </button>
+          )
+        )
       )}
     </div>
   );

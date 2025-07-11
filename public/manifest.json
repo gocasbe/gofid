@@ -3,8 +3,7 @@
   "short_name": "Gofid",
   "description": "Programme de fidélité innovant pour les commerces",
   "start_url": "/",
-  "display": "standalone",
-  "background_color": "#ffffff",
+  "display": "standalone", "background_color": "#ffffff",
   "theme_color": "#F25828",
   "orientation": "portrait",
   "icons": [
