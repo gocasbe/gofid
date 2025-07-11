@@ -27,6 +27,11 @@ export default function ContactPage() {
     });
     const [isLoading, setIsLoading] = useState(false);
 
+    // Détection iOS PWA
+    const isIOS = typeof window !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isInStandaloneMode = typeof window !== 'undefined' && ('standalone' in window.navigator) && (window.navigator.standalone);
+    const isIOSPWA = isIOS && isInStandaloneMode;
+
     // Fetch store data
     const { data: stores, isLoading: storesLoading, error: storesError } = useStores();
 
@@ -89,14 +94,16 @@ useEffect(() => {
             );
             const phoneNumber = (adminData?.telephone || '+32494116967').replace(/\+/g, '');
             const url = `https://wa.me/${phoneNumber}?text=${text}`;
-            window.open(url, '_blank'); 
-            
-            toast.success('Redirection vers WhatsApp...');
-            setFormData(prev => ({
-                ...prev,
-                sujet: '',
-                message: '',
-            }));
+            // Sur iOS PWA, on ne fait rien ici, le lien <a> s'en charge
+            if (!isIOSPWA) {
+              window.open(url, '_blank'); 
+              toast.success('Redirection vers WhatsApp...');
+              setFormData(prev => ({
+                  ...prev,
+                  sujet: '',
+                  message: '',
+              }));
+            }
         } catch (error) {
             toast.error('Erreur lors de l\'envoi du message');
         } finally {
@@ -190,6 +197,27 @@ useEffect(() => {
                                 </div>
 
                                 <div className="flex justify-end">
+                                  {isIOSPWA ? (
+                                    // Sur iOS PWA, utiliser un lien <a>
+                                    (() => {
+                                      const text = encodeURIComponent(
+                                        `Bonjour, je suis ${formData.nom}.\n${formData.email}\n${formData.message}\nSujet: ${formData.sujet}`
+                                      );
+                                      const phoneNumber = (adminData?.telephone || '+32494116967').replace(/\+/g, '');
+                                      const url = `https://wa.me/${phoneNumber}?text=${text}`;
+                                      return (
+                                        <a
+                                          href={url}
+                                          className="bg-[#F25828] hover:bg-[#F25828]/90 text-white gap-2 px-4 py-2 rounded-md flex items-center justify-center font-medium"
+                                          style={{ pointerEvents: (!formData.sujet.trim() || !formData.message.trim()) ? 'none' : 'auto', opacity: (!formData.sujet.trim() || !formData.message.trim()) ? 0.5 : 1 }}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                        >
+                                          Envoyer via WhatsApp
+                                        </a>
+                                      );
+                                    })()
+                                  ) : (
                                     <Button
                                         type="submit"
                                         disabled={isLoading}
@@ -197,6 +225,7 @@ useEffect(() => {
                                     >
                                         {isLoading ? 'Redirection...' : 'Envoyer via WhatsApp'}
                                     </Button>
+                                  )}
                                 </div>
                             </form>
                         </CardContent>

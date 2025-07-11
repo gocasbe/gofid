@@ -43,7 +43,7 @@ const navItems = [
   { name: "Scanner", href: "/scan", icon: Scan },
   { name: "Transactions", href: "/transactions", icon: History },
   { name: "Profil", href: "/profile", icon: User },
-  { name: "Contacter Admin", href: "/contact", icon: MessageCircle },
+  { name: "Contacter Admin", href: "/contact", icon: MessageCircle }, // Utilise l'icône MessageCircle pour WhatsApp
 ];
 
 const navItemsMobile = [

@@ -609,6 +609,24 @@ if (!user) {
             </Button>
           </div>
         </motion.div>
+
+         {/* Message de bienvenue avec animation */}
+         <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="bg-white p-6 rounded-xl shadow-sm border border-gray-100"
+        >
+          <div className="border-l-4 border-[#F25828] pl-4">
+            <p className="text-[#6C6D71] font-medium">
+              {user.type_utilisateur === "CLIENT"
+                ? "Merci de votre fidélité ! Continuez à accumuler des points en effectuant des transactions et profitez de nos récompenses exclusives."
+                : "Bienvenue sur le tableau de bord administrateur. Gérez les utilisateurs, suivez les transactions et optimisez les performances de la plateforme."}
+            </p>
+          </div>
+        </motion.div>
+
+        
         {/* affiche le qrcode de l'utilisateur ici en etant responsive */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -647,21 +665,7 @@ if (!user) {
 
 
        
-        {/* Message de bienvenue avec animation */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="bg-white p-6 rounded-xl shadow-sm border border-gray-100"
-        >
-          <div className="border-l-4 border-[#F25828] pl-4">
-            <p className="text-[#6C6D71] font-medium">
-              {user.type_utilisateur === "CLIENT"
-                ? "Merci de votre fidélité ! Continuez à accumuler des points en effectuant des transactions et profitez de nos récompenses exclusives."
-                : "Bienvenue sur le tableau de bord administrateur. Gérez les utilisateurs, suivez les transactions et optimisez les performances de la plateforme."}
-            </p>
-          </div>
-        </motion.div>
+       
 
         {/* Cartes de statistiques avec animation */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -859,6 +863,26 @@ if (!user) {
           </Card>
         </motion.div>
       </div>
+      
+      {/* Bouton WhatsApp flottant */}
+      <Link href="/contact" className="fixed bottom-6 right-6 z-50">
+        <motion.div
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.5, delay: 1 }}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+          className="bg-green-500 hover:bg-green-600 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
+        >
+          <Image 
+            src="/images/wa.png" 
+            alt="WhatsApp Contact" 
+            width={24} 
+            height={24}
+            className="w-6 h-6"
+          />
+        </motion.div>
+      </Link>
     </div>
   );
 }

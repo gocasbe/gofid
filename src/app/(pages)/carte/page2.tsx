@@ -1,3 +1,9 @@
+
+
+
+
+
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -14,8 +20,15 @@ import { useRouter } from 'next/navigation';
 import { LoyaltyProgram, Store, Transaction, TransactionResponse, User } from '@/types/types.interface';
 import { useStores } from '@/services/store.apis';
 import QRDisplay from "@/components/QRDisplay";
-
-
+interface QRCodeResponse {
+  data: {
+    userId: number;
+    hash: string;
+    nom: string;
+    email?: string;
+    timestamp: string;
+  }
+}
 // Interface pour les données client
 interface ClientData {
   id: string;
@@ -46,11 +59,9 @@ const LoyaltyCard = () => {
   const [showBadgeAnimation, setShowBadgeAnimation] = useState(false);
   const [newBadge, setNewBadge] = useState<Badge | null>(null);
   const [badges, setBadges] = useState<Badge[]>([]);
-  //const [qrCodeData, setQrCodeData] = useState<string | null>(null);
   const [showQRModal, setShowQRModal] = useState(false);
 
-
- // useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
+  // useAutoLogin(); // Vérifie automatiquement si l'utilisateur est connecté
   // variables =======================================================
   const [points, setPoints] = useState<number | null>(null);
   const [nbreTrans, setNbreTrans] = useState<number | null>(null);
@@ -63,7 +74,8 @@ const LoyaltyCard = () => {
   });
   const [isPageLoaded, setIsPageLoaded] = useState(false);
   const [selectedTab, setSelectedTab] = useState("overview");
-  const [qrCodeData, setQRCodeData] = useState<{ data: string } | null>(null);
+  // QR code data is now a string (the QR code value), not an object
+  const [qrCodeData, setQRCodeData] = useState<QRCodeResponse | null>(null);
   const progressValue = points ? (points / 1000) * 100 : 0;
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -81,8 +93,6 @@ const LoyaltyCard = () => {
     return () => clearTimeout(timer);
   }, []);
 
-
-
   // effet pour récupérer les informations utilisateur========================================
   useEffect(() => {
     const fetchUser = async () => {
@@ -96,7 +106,7 @@ const LoyaltyCard = () => {
 
         // Effectuer la requête GET vers /api/auth/me
         const response = await axios.get(
-          `${API_URL}/api/auth/me`,axiosConfig()
+          `${API_URL}/api/auth/me`, axiosConfig()
         );
 
         // Mettre à jour l'état avec les données utilisateur
@@ -104,7 +114,7 @@ const LoyaltyCard = () => {
         setStore(response.data.store)
         localStorage.setItem("userId", response.data.id)
         console.log("Informations utilisateur :", response.data.user);
-        console.log("StoreData:",response.data.store)
+        console.log("StoreData:", response.data.store)
       } catch (err) {
         console.error(
           "Erreur lors de la récupération des informations utilisateur:",
@@ -122,7 +132,7 @@ const LoyaltyCard = () => {
         }
       }
     };
-  
+
     fetchUser();
   }, []);
 
@@ -130,11 +140,11 @@ const LoyaltyCard = () => {
 
   useEffect(() => {
     if (!user?.id) return;
-    
+
     const fetchPoints = async () => {
       try {
         const response = await axios.get(
-          `${API_URL}/api/users/${user.id}/points`,axiosConfig()
+          `${API_URL}/api/users/${user.id}/points`, axiosConfig()
         );
         console.log("Points récupérés :", response.data.totalPoints);
         setPoints(response.data.totalPoints);
@@ -142,53 +152,41 @@ const LoyaltyCard = () => {
         console.error("Erreur lors de la récupération des points:", error);
       }
     };
-    
+
     fetchPoints();
   }, [user?.id]);
 
-
-
-  
-
-
-
-
-
-
-  // Effet pour récupérer les informations utilisateur et le programme de fidélité
+  // Effet pour récupérer les informations utilisateur, le programme de fidélité et le QR code
   useEffect(() => {
-    const fetchUserAndProgram = async () => {
+    const fetchUserAndProgramAndQR = async () => {
       try {
         // Récupérer les infos utilisateur
         const userResponse = await axios.get(`${API_URL}/api/auth/me`, axiosConfig());
         const userData = userResponse.data.user;
-        
+
         // Récupérer les points de l'utilisateur
         const pointsResponse = await axios.get(
           `${API_URL}/api/users/${userData.id}/points`,
           axiosConfig()
         );
-        
-        // // Récupérer les données QR code
-        // const qrResponse = await axios.get(
-        //   `${API_URL}/api/users/${userData.id}/qr-code`,
-        //   axiosConfig()
-        // );
-        // setQRCodeData(qrResponse.data.qrCode);
+
+        // Récupérer les données QR code
+        const qrResponse = await axios.get(
+          `${API_URL}/api/users/${userData.id}/qr-code`,
+          axiosConfig()
+        );
+        // On suppose que la réponse est { qrCode: string }
+        setQRCodeData(qrResponse.data.qrCode);
 
         // Fetch les fichiers de l'API=========================================
-  
+        setClientData({
+          id: userData.id,
+          nom: userData.nom,
+          prenom: userData.prenom,
+          pointsActuels: pointsResponse.data.totalPoints || 0,
+          badgesObtenus: [] // À implémenter si vous avez un endpoint pour les badges
+        });
 
-          setClientData({
-            id: userData.id,
-            nom: userData.nom,
-            prenom: userData.prenom,
-            pointsActuels: pointsResponse.data.totalPoints || 0,
-            badgesObtenus: [] // À implémenter si vous avez un endpoint pour les badges
-          });
-
-        
-        
       } catch (err) {
         console.error("Erreur lors de la récupération des données:", err);
         if (axios.isAxiosError(err) && err.response?.data?.message) {
@@ -201,48 +199,136 @@ const LoyaltyCard = () => {
       }
     };
 
-    fetchUserAndProgram();
+    fetchUserAndProgramAndQR();
   }, []);
 
-// Recuperation des magasins===================================
-const [store, setStore] = useState<Store | undefined>();
 
-//====================================================
+
+
+
+
+
+// // Effet pour récupérer le QR code de l'utilisateur
+
 useEffect(() => {
-  if (store?.loyaltyProgram) {
-    setProgram(store.loyaltyProgram);
-  }
-  console.log('Programm: ', store?.loyaltyProgram);
-}, [store]);
+  const fetchUserAndQRCode = async () => {
+    try {
+      // Récupération des données utilisateur
+      const userResponse = await axios.get(`${API_URL}/api/auth/me`, axiosConfig());
 
-// Fonction pour calculer les badges en fonction des points
-const calculateBadges = (points: number) => {
-  const badges: Badge[] = [];
-  const badgeThreshold = 10; // Un badge tous les 10 points
-  const numberOfBadges = Math.floor(points / badgeThreshold);
-  
-  for (let i = 1; i <= numberOfBadges; i++) {
-    badges.push({
-      id: `badge-${i}`,
-      nom: `Badge ${i}`,
-      montantRemise: 5, // Montant de remise par badge
-      dateObtention: new Date().toISOString(),
-      points: i * badgeThreshold
-    });
-  }
-  
-  return badges;
-};
+      const userData = userResponse.data?.user;
+      setUser(userData);
+     
+      localStorage.setItem('userId', userData?.id);
 
-// Mettre à jour les badges quand les points changent
-useEffect(() => {
-  if (clientData?.pointsActuels) {
-    const newBadges = calculateBadges(clientData.pointsActuels);
-    setBadges(newBadges);
-  }
-}, [clientData?.pointsActuels]);
+      // Récupération du QR code avec l'ID utilisateur
+      if (userData?.id) {
+        const qrResponse = await axios.get(`${API_URL}/api/points/qrcode/${userData.id}`, axiosConfig());
 
-if (loading) return <Loader message="Chargement de votre carte de fidélité..." />;
+        if (qrResponse.data?.data) {
+          const qrData = {
+            data: {
+              userId: qrResponse.data.data.userId,
+              hash: qrResponse.data.data.hash,
+              nom: qrResponse.data.data.nom,
+              email: qrResponse.data.data.email || '', // Assurez-vous que l'email est toujours une chaîne
+              timestamp: qrResponse.data.data.timestamp
+            }
+          };
+          setQRCodeData(qrData);
+          console.log("qrData.hash", qrData);
+        }
+      }
+    } catch (err) {
+      console.error('Erreur lors de la récupération des données:', err);
+      setError('Impossible de récupérer les données');
+      toast.error('Erreur lors du chargement des données');
+    } finally {
+      setIsLoading({
+        leaderboard: false,
+        scan: false,
+        rewards: false,
+        transactions: false,
+      });
+    }
+  };
+
+  // Initial fetch
+  fetchUserAndQRCode();
+
+  // Set up interval to fetch new QR code every 5 minutes
+  const interval = setInterval(() => {
+    if (user?.id) {
+      axios.get(`${API_URL}/api/points/qrcode/${user.id}`, axiosConfig())
+        .then(qrResponse => {
+          if (qrResponse.data?.data) {
+            const qrData = {
+              data: {
+                userId: qrResponse.data.data.userId,
+                hash: qrResponse.data.data.hash,
+                nom: qrResponse.data.data.nom,
+                email: qrResponse.data.data.email,
+                timestamp: qrResponse.data.data.timestamp
+              }
+            };
+            setQRCodeData(qrData);
+            console.log("qr data:qrResponse.data?.data")
+          }
+        })
+        .catch(err => {
+          console.error('Erreur lors du rafraîchissement du QR code:', err);
+        });
+    }
+  }, 5 * 60 * 1000); // 5 minutes in milliseconds
+
+  // Cleanup interval on component unmount
+  return () => clearInterval(interval);
+}, [user?.id]);
+
+
+
+
+
+
+  // Recuperation des magasins===================================
+  const [store, setStore] = useState<Store | undefined>();
+
+  //====================================================
+  useEffect(() => {
+    if (store?.loyaltyProgram) {
+      setProgram(store.loyaltyProgram);
+    }
+    console.log('Programm: ', store?.loyaltyProgram);
+  }, [store]);
+
+  // Fonction pour calculer les badges en fonction des points
+  const calculateBadges = (points: number) => {
+    const badges: Badge[] = [];
+    const badgeThreshold = 10; // Un badge tous les 10 points
+    const numberOfBadges = Math.floor(points / badgeThreshold);
+
+    for (let i = 1; i <= numberOfBadges; i++) {
+      badges.push({
+        id: `badge-${i}`,
+        nom: `Badge ${i}`,
+        montantRemise: 5, // Montant de remise par badge
+        dateObtention: new Date().toISOString(),
+        points: i * badgeThreshold
+      });
+    }
+
+    return badges;
+  };
+
+  // Mettre à jour les badges quand les points changent
+  useEffect(() => {
+    if (clientData?.pointsActuels) {
+      const newBadges = calculateBadges(clientData.pointsActuels);
+      setBadges(newBadges);
+    }
+  }, [clientData?.pointsActuels]);
+
+  if (loading) return <Loader message="Chargement de votre carte de fidélité..." />;
 
   if (error) {
     return (
@@ -288,8 +374,8 @@ if (loading) return <Loader message="Chargement de votre carte de fidélité..."
           key={i}
           className={`
             relative w-16 h-16 border-2 rounded-lg flex items-center justify-center font-bold text-lg transition-all duration-500
-            ${estRempli 
-              ? `bg-gradient-to-br from-[${colors.orange}] to-[${colors.orangeDark}] border-[${colors.orange}] text-white shadow-lg transform scale-105` 
+            ${estRempli
+              ? `bg-gradient-to-br from-[${colors.orange}] to-[${colors.orangeDark}] border-[${colors.orange}] text-white shadow-lg transform scale-105`
               : `bg-white border-[${colors.orange}]/30 text-[${colors.orange}]/30 hover:border-[${colors.orange}]/40`
             }
           `}
@@ -303,8 +389,6 @@ if (loading) return <Loader message="Chargement de votre carte de fidélité..."
     }
     return cases;
   };
-
-
 
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-6">
@@ -332,19 +416,20 @@ if (loading) return <Loader message="Chargement de votre carte de fidélité..."
               </div>
               {qrCodeData && (
                 <div className="hidden sm:block">
-                  <QRDisplay userId={JSON.stringify(qrCodeData)}  size={80} />
+                  {/* Affichage correct du QR code */}
+                  <QRDisplay userId={String(qrCodeData?.data?.userId)} size={80} />
                 </div>
               )}
             </div>
           </div>
           {/* QR Code mobile */}
           {qrCodeData && (
-            <div className="sm:hidden flex justify-end mt-4">
+            <div className="sm:hhidden flex justify-end mt-4">
               <button
                 onClick={() => setShowQRModal(true)}
                 className="p-2 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow"
               >
-                <QRDisplay userId={JSON.stringify(qrCodeData)} size={60} />
+                <QRDisplay userId={String(qrCodeData?.data?.userId)} size={60} />
               </button>
             </div>
           )}
@@ -367,7 +452,7 @@ if (loading) return <Loader message="Chargement de votre carte de fidélité..."
               </button>
             </div>
             <div className="flex justify-center">
-              <QRDisplay userId={JSON.stringify(qrCodeData)} size={200} />
+              <QRDisplay userId={String(qrCodeData?.data?.userId)} size={200} />
             </div>
             <p className="text-center text-sm text-gray-600 mt-4">
               Présentez ce QR code lors de vos achats
@@ -465,9 +550,6 @@ if (loading) return <Loader message="Chargement de votre carte de fidélité..."
 export default LoyaltyCard;
 
 function handleError(err: unknown) {
-            throw new Error('Function not implemented.');
-        }
-
-
-
+  throw new Error('Function not implemented.');
+}
 
