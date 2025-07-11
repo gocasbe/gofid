@@ -50,7 +50,7 @@ export default function RootLayout({
       <body>
         <Toaster position="bottom-right" />
        
-          <PushNotificationManager />
+          {/* <PushNotificationManager /> */}
        
     
         <PwaInstallPrompt />
