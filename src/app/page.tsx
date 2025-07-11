@@ -436,8 +436,8 @@ function LandingPageClient() {
   );
 }
 
-// Solution-specific features
-const retailFeatures = [
+// Solution-specific featuress
+const retailFeatures = [ 
   "Programme de fidélité personnalisable",
   "Cartes de fidélité digitales",
   "Analytics en temps réel"
