@@ -1,0 +1,36 @@
+name: CD — Gofid Frontend Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  # ──────────────────────────────────────────────────
+  # 1. DEPLOY sur Vercel (frontend Next.js uniquement)
+  # ──────────────────────────────────────────────────
+  deploy-vercel:
+    name: Deploy to Vercel
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://gofid.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to Vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: "--prod"
+          scope: ${{ secrets.VERCEL_ORG_ID }}
+
+# ──────────────────────────────────────────────────
+# Secrets à configurer dans GitHub → Settings → Secrets :
+#
+#   VERCEL_TOKEN           token Vercel (vercel.com/account/tokens)
+#   VERCEL_ORG_ID          dans vercel.com → Settings
+#   VERCEL_PROJECT_ID      dans vercel.com → ton projet → Settings
+# ──────────────────────────────────────────────────

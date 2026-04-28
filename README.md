@@ -1,7 +1,9 @@
-# GOFID - Application de Fidélisation Client
+# GOFID - Application Frontend de Fidélisation Client
 
 ![GOFID Logo](public/images/logoMaduka.png)  
-GOFID est un système de fidélisation conçu pour les commerces souhaitant récompenser leurs clients et améliorer leur expérience d’achat.
+GOFID est une **application frontend** de fidélisation conçue pour les commerces souhaitant récompenser leurs clients et améliorer leur expérience d'achat.
+
+> **Note**: Ce dépôt contient uniquement le frontend Next.js. Le backend doit être déployé séparément.
 
 ## Installation de l'environnement
 
@@ -9,89 +11,57 @@ GOFID est un système de fidélisation conçu pour les commerces souhaitant réc
 
 Avant de commencer, assurez-vous d’avoir les outils suivants installés sur votre machine :
 - Node.js (v20+) : [Télécharger Node.js](https://nodejs.org/)
-- XAMPP (pour MySQL) : [Télécharger XAMPP](https://www.apachefriends.org/)
 - Git : [Télécharger Git](https://git-scm.com/)
 - VS Code (optionnel) : [Télécharger VS Code](https://code.visualstudio.com/)
 
 
-### Étapes d’installation
+### Étapes d'installation
 
 #### 1. Installation du Frontend (Next.js)
 
 Commencez par cloner le projet, ensuite, installez les dépendances:
-> Client
+
+## Démarrage rapide
+
 ```bash
-git clone https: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@github.com/gocasbe/gofid.git
+# Cloner
+git clone https://github.com/gocasbe/gofid.git
 cd gofid
+
+# Variables d'environnement
+cp .env.example .env
+# Configurez NEXT_PUBLIC_API_URL avec l'URL de votre API backend
+
+# Avec Docker
+docker compose up
+
+# Sans Docker
 npm install
-```
-
-#### 2. Installation du Backend (Node.js)
-
-> Serveur
-
-```bash
-git clone https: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@github.com/gocasbe/gofid-server.git
-cd /serveur gofid
-npm install
-```
-
-#### 3. Mise en place de la base de données
-
-Sur Windows :
-1. Téléchargez et installez XAMPP depuis [apachefriends.org](https://www.apachefriends.org)
-2. Lancez Apache et MySQL via le panneau de contrôle XAMPP
-
-Sur Linux :
-Utilisez la commande suivante pour démarrer XAMPP :
-
-```bash
-sudo /opt/lampp/lampp start
+npm run dev
 ```
 
 ## Configuration
 
-1. Créez une base de données nommée `GOFID` dans phpMyAdmin
-2. Ajoutez les fichiers `.env` dans les répertoires `backend` et `frontend` avec le contenu suivant :
+1. Configurez le fichier `.env` à la racine du projet :
 
-**backend/.env**
-
-```ini
-DB_HOST=localhost
-DB_USER=root
-DB_PASS=
-DB_NAME=GOFID
-PORT=5000
-```
-
-**frontend/.env**
+**.env**
 
 ```ini
-NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_API_URL=http://localhost:5000  # URL de votre API backend
 ```
-
-## Lancement de l'application
-
-Voici les différentes commandes pour démarrer les services du projet :
-
-| Composant   | Commande         | Port  |
-|-------------|------------------|-------|
-| Backend     | `npm run dev`    | 5000  |
-| Frontend    | `npm run dev`    | 3000  |
-| MySQL       | XAMPP            | 3306  |
 
 ## Structure du projet
 
 ```
 gofid/
-├── frontend/
-│   ├── components/   # Composants React
-│   ├── pages/        # Pages Next.js
-│   └── public/       # Fichiers statiques
-├── backend/
-│   ├── models/       # Modèles Sequelize
-│   ├── routes/       # Routes de l’API
-│   └── migrations/   # Scripts de migration
+├── src/                 # Source code Next.js
+│   ├── components/      # Composants React
+│   ├── app/            # Pages Next.js App Router
+│   └── lib/            # Utilitaires et configurations
+├── public/             # Fichiers statiques
+├── .github/            # Workflows CI/CD
+├── Dockerfile          # Configuration Docker
+├── docker-compose.yml  # Développement local
 └── README.md
 ```
 
@@ -102,16 +72,22 @@ Voici quelques commandes pratiques à connaître :
 | Commande                        | Description                     |
 |--------------------------------|---------------------------------|
 | `npm run build`                | Génère la version de production |
-| `npx sequelize-cli db:migrate` | Exécute les migrations SQL      |
 | `npm run lint`                 | Analyse le code pour détecter les erreurs |
+| `npm run lint:fix`             | Corrige automatiquement les erreurs de linting |
+| `npm run type-check`           | Vérifie les types TypeScript |
+| `npm test`                     | Exécute les tests (quand configuré) |
 
 ## Déploiement
 
-Pour le déploiement, voici quelques recommandations :
+### Déploiement automatique (recommandé)
+- **Frontend**: Déployé automatiquement sur Vercel via GitHub Actions
 
-- Déployer le frontend sur Vercel
-- Héberger le backend sur une instance AWS EC2
-- Utiliser AWS RDS pour la base de données
+### Déploiement manuel
+- **Frontend**: Déployer sur Vercel, Netlify ou tout autre hébergeur compatible Next.js
+- **Docker**: Utiliser `docker build` et `docker run` pour déploiement conteneurisé
+
+### Variables d'environnement en production
+Configurez `NEXT_PUBLIC_API_URL` avec l'URL de votre API backend en production.
 
 ## Contribution
 

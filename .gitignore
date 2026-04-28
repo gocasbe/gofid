@@ -41,3 +41,16 @@ yarn-error.log*
 next-env.d.ts
 
 certificates
+
+# Fichiers à ne jamais committer
+.env
+.env.local
+.env.production
+
+# Archive — utiliser GitHub Releases à la place
+GofidNoc.zip
+*.zip
+
+# IDE
+.vscode/
+.idea/

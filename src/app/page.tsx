@@ -121,6 +121,8 @@ function LandingPageClient() {
               width={100}
               height={100}
               className="ml-0 md:w-[100px] md:h-[100px] w-[80px] h-[80px]"
+              loading="eager"
+              style={{ width: 'auto', height: 'auto' }}
             />
             {/* <span className="text-2xl font-bold" style={{ color: colors.orange }}>Maduka</span>
             <span className="text-2xl font-bold" style={{ color: colors.darkGray }}>SP</span> */}
@@ -188,7 +190,8 @@ function LandingPageClient() {
                     alt="Maduka SP Carte de Fidélité"
                     width={300}
                     height={100}
-                    className="relative z-1 w-full h-auto"
+                    loading="eager"
+                    style={{ width: 'auto', height: 'auto' }}
                   />
                 </div>
               </div>
@@ -368,7 +371,8 @@ function LandingPageClient() {
               alt="Logo"
               width={100}
               height={100}
-              className="ml-0"
+              loading="eager"
+              style={{ width: 'auto', height: 'auto' }}
             />
                 {/* <span className="text-2xl font-bold" style={{ color: colors.orange }}>Maduka</span>
                 <span className="text-2xl font-bold" style={{ color: colors.darkGray }}>SP</span> */}
