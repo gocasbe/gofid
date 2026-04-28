@@ -1,34 +1,29 @@
-// next.config.js
-const withPWA = require('next-pwa')({
+// next.config.mjs
+import withPWA from 'next-pwa';
+
+const pwaConfig = {
   dest: 'public',
   register: true,
   skipWaiting: true,
   // active uniquement en production
   //disable: process.env.NODE_ENV === 'development',
   disable: false,
-});
+};
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
   reactStrictMode: true,
   images: {
-    domains: ['img.freepik.com'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'img.freepik.com',
+      },
+    ],
   },
   env: {
-    BACKEND_URL: process.env.BACKEND_URL,
-    NEXT_PUBLIC_BACKEND_URL: process.env.NEXT_PUBLIC_BACKEND_URL,
-  },
-  webpack: (config, { isServer }) => {
-    if (isServer) {
-      config.externals.push('mysql2');
-    }
-    return config;
-  },
-  experimental: {
-    serverComponentsExternalPackages: ['mysql2'],
-    appDir: true,
-    serverActions: false,
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
   },
   // Configuration pour les fichiers statiques
   async rewrites() {
@@ -39,6 +34,8 @@ const nextConfig = {
       },
     ];
   },
+  // Turbopack configuration
+  turbopack: {},
 };
 
-module.exports = withPWA(nextConfig);
+export default withPWA(pwaConfig)(nextConfig);

@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# N'ignore pas le fichier .env.example, mais tous les autres fichiers .env.*
+!.env.example
 
 # vercel
 .vercel
@@ -41,3 +43,17 @@ yarn-error.log*
 next-env.d.ts
 
 certificates
+
+# Fichiers à ne jamais committer
+.env
+.env.local
+.env.production
+
+# Archive — utiliser GitHub Releases à la place
+GofidNoc.zip
+*.zip
+
+# IDE
+.vscode/
+.idea/
+.env*.local

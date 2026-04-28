@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { dirname } from "path";
 import { fileURLToPath } from "url";
 import { FlatCompat } from "@eslint/eslintrc";
@@ -11,21 +10,17 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     rules: {
-      // Désactive toutes les règles
-      "react/no-unescaped-entities": "off",
-      // Désactive les règles Next.js
-      "@next/next/no-html-link-for-pages": "off",
+      // Règles personnalisées pour le projet
       "@next/next/no-img-element": "off",
-      "@next/next/no-sync-scripts": "off",
-      // Désactive toutes les autres règles
-      "prettier/prettier": "off",
-      "react/react-in-jsx-scope": "off",
-      "react/prop-types": "off"
+      "react/no-unescaped-entities": "off",
+      "@typescript-eslint/no-unused-vars": "warn",
+      "@typescript-eslint/no-explicit-any": "warn",
+      "@typescript-eslint/ban-ts-comment": "warn",
+      "@typescript-eslint/no-unused-expressions": "warn",
     },
-    // Désactive tous les plugins
-    plugins: [],
   },
 ];
 

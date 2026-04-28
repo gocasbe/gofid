@@ -132,6 +132,7 @@ useEffect(() => {
                   width={120}
                   height={120}
                   className="object-contain"
+                  style={{ width: 'auto', height: 'auto' }}
                 />
               </div>):( <div className="md:hidden" onClick={()=>router.push('/')}>
                 <Image
@@ -140,6 +141,7 @@ useEffect(() => {
                   width={50}
                   height={50}
                   className="object-contain"
+                  style={{ width: 'auto', height: 'auto' }}
                 />
               </div>)}
             </div>

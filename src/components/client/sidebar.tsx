@@ -230,6 +230,7 @@ export function ClientSidebar({ isOpen, onClose }: ClientSidebarProps) {
                       width={120}
                       height={120}
                       className="ml-0"
+                      style={{ width: 'auto', height: 'auto' }}
                     />
                   </div>
                   <Button
@@ -298,7 +299,7 @@ export function ClientSidebar({ isOpen, onClose }: ClientSidebarProps) {
               alt="Logo"
               width={120}
               height={120}
-              className="ml-0"
+              style={{ width: 'auto', height: 'auto' }}
             />
           </motion.div>
           {/* <Button
