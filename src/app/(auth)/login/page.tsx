@@ -62,6 +62,10 @@ export default function LoginPage() {
     setLoading(true);
     //const apiUrl = API_URL + '/api/auth/login';
 // Si BACKEND_URL est undefined, ça donne "undefined/api/auth/login"
+
+console.log("API_URL:", API_URL);
+//console.log("URL complète:", `${API_URL}/api/auth/login`);
+
     try {
       const response = await axios.post(`${API_URL}/api/auth/login`,
         values,

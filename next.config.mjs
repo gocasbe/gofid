@@ -1,12 +1,15 @@
 // next.config.mjs
 import withPWA from 'next-pwa';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 const pwaConfig = {
   dest: 'public',
   register: true,
   skipWaiting: true,
-  // active uniquement en production
-  //disable: process.env.NODE_ENV === 'development',
   disable: false,
 };
 
@@ -25,7 +28,6 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
   },
-  // Configuration pour les fichiers statiques
   async rewrites() {
     return [
       {
@@ -34,8 +36,9 @@ const nextConfig = {
       },
     ];
   },
-  // Turbopack configuration
-  turbopack: {},
+  turbopack: {
+    root: __dirname,
+  },
 };
 
 export default withPWA(pwaConfig)(nextConfig);

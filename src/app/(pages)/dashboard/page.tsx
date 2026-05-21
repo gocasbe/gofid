@@ -40,6 +40,7 @@ import useAutoLogin from "@/hooks/usecheckLogin";
 import axios from "axios";
 import { Transaction, TransactionResponse } from "@/types/types.interface";
 import QRDisplay from "@/components/QRDisplay";
+import * as Dialog from '@radix-ui/react-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Loader from "@/components/loader/loader";
 import { motion } from "framer-motion";
@@ -180,6 +181,7 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [notifications, setNotifications] = useState(3); // Exemple de notifications
   const [showNotificationPanel, setShowNotificationPanel] = useState(false);
+ const [showQRModal, setShowQRModal] = useState(false);
 
   // Animation delay function
   const getAnimationDelay = (index: number) => {
@@ -461,6 +463,17 @@ export default function DashboardPage() {
     // Cleanup interval on component unmount
     return () => clearInterval(interval);
   }, [user?.id]);
+
+  // Effet pour ouvrir automatiquement le modal QR Code après connexion
+  useEffect(() => {
+    if (qrCodeData && user?.type_utilisateur === "CLIENT") {
+      // Ouvrir le modal après un court délai pour laisser l'animation de la page se terminer
+      const timer = setTimeout(() => {
+        setShowQRModal(true);
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, [qrCodeData, user?.type_utilisateur]);
 
   
 
@@ -883,6 +896,53 @@ if (!user) {
           />
         </motion.div>
       </Link>
+
+      {/* Modal plein écran pour le QR Code */}
+      <Dialog.Root open={showQRModal} onOpenChange={setShowQRModal}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 bg-black/80 z-50 backdrop-blur-sm" />
+          <Dialog.Content className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 bg-gradient-to-b from-[#F25828]/5 to-white">
+            <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl overflow-hidden">
+              <div className="h-2 bg-gradient-to-r from-[#F25828] to-[#2093d1]" />
+              <div className="p-8 text-center">
+                <Dialog.Title className="text-2xl font-bold mb-2" style={{ color: colors.darkGray }}>
+                  🎫 Ma Carte de Fidélité
+                </Dialog.Title>
+                <Dialog.Description className="text-sm mb-6" style={{ color: colors.gray }}>
+                  Présentez ce QR code lors de vos achats pour cumuler des points
+                </Dialog.Description>
+
+                {qrCodeData?.data?.hash && (
+                  <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mb-6">
+                    <QRDisplay 
+                      userId={JSON.stringify(qrCodeData)} 
+                      size={300}
+                      dialogSize={340}
+                    />
+                  </div>
+                )}
+
+                <div className="mb-6">
+                  <p className="text-lg font-bold" style={{ color: colors.darkGray }}>
+                    {user?.prenom} {user?.nom}
+                  </p>
+                  <p className="text-sm" style={{ color: colors.gray }}>
+                    Code mis à jour automatiquement toutes les 5 minutes
+                  </p>
+                </div>
+
+                <Dialog.Close asChild>
+                  <Button 
+                    className="w-full bg-[#F25828] hover:bg-[#F25828]/90 text-white font-medium py-3 px-6 rounded-lg transition-all duration-300"
+                  >
+                    Fermer
+                  </Button>
+                </Dialog.Close>
+              </div>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }
