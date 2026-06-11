@@ -2,11 +2,14 @@
 
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { Toaster } from "sonner";
 import Providers from "./provider";
 import "./globals.css";
 import PwaInstallPrompt from "@/components/PushNotification/PwaInstallPrompt";
-import { PushNotificationManager } from "@/components/PushNotification/PushNotificationManager";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import CookieConsentDialog from "@/components/CookieConsentDialog";
+import ThemeBootstrap from "@/components/ThemeBootstrap";
 
 const Inter = localFont({
   src: "./fonts/Inter.ttf",
@@ -35,6 +38,13 @@ export default function RootLayout({
   return (
     <html lang="fr" className={Inter.className}>
       <head>
+      <script
+        dangerouslySetInnerHTML={{
+          __html:
+            "try{var t=localStorage.getItem('gofid_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}",
+        }}
+      />
+      <Script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" strategy="afterInteractive" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-status-bar-style" content="default" />
       <meta name="apple-mobile-web-app-title" content="Gofid" />
@@ -54,6 +64,9 @@ export default function RootLayout({
        
     
         <PwaInstallPrompt />
+        <ServiceWorkerRegister />
+        <ThemeBootstrap />
+        <CookieConsentDialog />
         <Providers>{children}</Providers>
       </body>
     </html>

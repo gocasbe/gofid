@@ -27,9 +27,11 @@ export default function StoreDashboard() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [stores, setStores] = useState<Store[]>([])
   const [store, setStore] = useState<Store | null>(null)
   const [user, setUser] = useState<User | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const [createFormData, setCreateFormData] = useState<StoreCreateDTO>({
     nom: '',
     adresse: '',
@@ -47,17 +49,18 @@ export default function StoreDashboard() {
   useEffect(() => {
     const fetchUserAndStores = async () => {
       try {
-        const userResponse = await axios.get(`${API_URL}/api/auth/me`, axiosConfig())
+        setIsLoading(true)
+        const userResponse = await axios.get(`${API_URL}/api/auth/verify-token`, axiosConfig())
         const userData = userResponse.data.user
-        console.log("Current userData", userData);
-        console.log("Current userData.id", userData.id);
         setUser(userData)
 
-        console.log(`${API_URL}/api/stores/user/${userData.id}`)
         const storeRes = await axios.get(`${API_URL}/api/stores/user/${userData.id}`, axiosConfig())
-        console.log("Current storeRes", storeRes);
         if (Array.isArray(storeRes.data) && storeRes.data.length > 0) {
-          setStore(storeRes.data[0])
+          setStores(storeRes.data)
+          setStore(prev => prev ? storeRes.data.find((item: Store) => item.id === prev.id) || storeRes.data[0] : storeRes.data[0])
+        } else {
+          setStores([])
+          setStore(null)
         }
       } catch (err) {
         console.error("Erreur lors de la récupération des données:", err)
@@ -72,7 +75,7 @@ export default function StoreDashboard() {
     }
 
     fetchUserAndStores()
-  }, [createFormData])
+  }, [reloadKey])
   const updateStoreMutation = useUpdateStore()
   const deleteStoreMutation = useDeleteStore()
   const createStoreMutation = useCreateStore()
@@ -147,7 +150,7 @@ export default function StoreDashboard() {
         admin_id: user.id,
         actif: true
       })
-      setIsEditDialogOpen(!isEditDialogOpen);
+      setReloadKey(key => key + 1)
     } catch (error) {
       console.error('Erreur lors de la création:', error)
     }
@@ -159,7 +162,8 @@ export default function StoreDashboard() {
     if (!store?.id) return
     try {
       await deleteStoreMutation.mutateAsync(store.id)
-      router.push('/admin/dashboard')
+      setReloadKey(key => key + 1)
+      setStore(null)
     } catch (error) {
       console.error('Erreur lors de la suppression:', error)
     }
@@ -170,7 +174,7 @@ export default function StoreDashboard() {
   // if (error) {
   //   return (
   //     <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white p-4">
-  //       <motion.div 
+  //       <motion.div
   //         initial={{ opacity: 0, y: 20 }}
   //         animate={{ opacity: 1, y: 0 }}
   //         className="container mx-auto max-w-md"
@@ -191,7 +195,7 @@ export default function StoreDashboard() {
   if (!store) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white p-4">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="container mx-auto max-w-md"
@@ -208,7 +212,7 @@ export default function StoreDashboard() {
             <CardFooter className="flex justify-center">
               <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button 
+                  <Button
                     className="flex items-center gap-2"
                     style={{ backgroundColor: colors.orange, color: 'white' }}
                   >
@@ -235,7 +239,7 @@ export default function StoreDashboard() {
                     <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
                       Annuler
                     </Button>
-                    <Button 
+                    <Button
                       onClick={handleCreateStore}
                       style={{ backgroundColor: colors.orange }}
                     >
@@ -255,15 +259,15 @@ export default function StoreDashboard() {
     <div className="min-h-screen bg-gradient-to-b from-[#F25828]/5 via-white to-white">
       <div className="container mx-auto p-4 sm:p-6 space-y-6">
         {/* En-tête */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100"
         >
           <div className="flex items-center gap-4">
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               onClick={() => window.history.back()}
               className="p-2 hover:bg-gray-100 rounded-full"
             >
@@ -271,18 +275,56 @@ export default function StoreDashboard() {
             </Button>
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: colors.darkGray }}>
-                Gestion du Magasin
+                Gestion des magasins
               </h1>
               <p className="text-sm mt-1" style={{ color: colors.gray }}>
-                Gérez les informations de votre magasin
+                Gérez les magasins liés à votre compte
               </p>
             </div>
           </div>
           <div className="flex gap-2">
+            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  className="flex items-center gap-2"
+                  style={{ backgroundColor: colors.orange, color: 'white' }}
+                >
+                  <Plus className="h-4 w-4" />
+                  Créer
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[600px]">
+                <DialogHeader>
+                  <DialogTitle style={{ color: colors.darkGray }}>
+                    Créer un nouveau magasin
+                  </DialogTitle>
+                  <DialogDescription style={{ color: colors.gray }}>
+                    Remplissez les informations pour créer votre magasin.
+                  </DialogDescription>
+                </DialogHeader>
+                <StoreForm
+                  formData={createFormData}
+                  handleChange={handleCreateInputChange}
+                  setFormData={setCreateFormData}
+                  mode="create"
+                />
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+                    Annuler
+                  </Button>
+                  <Button
+                    onClick={handleCreateStore}
+                    style={{ backgroundColor: colors.orange }}
+                  >
+                    Créer le magasin
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
               <DialogTrigger asChild>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="flex items-center gap-2"
                   style={{ borderColor: colors.orange, color: colors.orange }}
                 >
@@ -309,7 +351,7 @@ export default function StoreDashboard() {
                   <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
                     Annuler
                   </Button>
-                  <Button 
+                  <Button
                     onClick={handleUpdateStore}
                     style={{ backgroundColor: colors.orange }}
                   >
@@ -321,8 +363,8 @@ export default function StoreDashboard() {
 
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="flex items-center gap-2"
                   style={{ borderColor: 'rgb(239 68 68)', color: 'rgb(239 68 68)' }}
                 >
@@ -342,7 +384,7 @@ export default function StoreDashboard() {
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Annuler</AlertDialogCancel>
-                  <AlertDialogAction 
+                  <AlertDialogAction
                     onClick={handleDeleteStore}
                     style={{ backgroundColor: 'rgb(239 68 68)' }}
                   >
@@ -353,6 +395,24 @@ export default function StoreDashboard() {
             </AlertDialog>
           </div>
         </motion.div>
+
+        {stores.length > 1 && (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {stores.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setStore(item)}
+                className={`rounded-lg border bg-white p-4 text-left shadow-sm transition hover:border-[#F25828] ${
+                  store?.id === item.id ? 'border-[#F25828]' : 'border-gray-100'
+                }`}
+              >
+                <p className="font-medium" style={{ color: colors.darkGray }}>{item.nom}</p>
+                <p className="mt-1 text-sm" style={{ color: colors.gray }}>{item.ville || item.adresse}</p>
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Informations du magasin */}
         <motion.div
@@ -405,9 +465,9 @@ export default function StoreDashboard() {
                 {store.site_web && (
                   <div className="flex items-center gap-2" style={{ color: colors.gray }}>
                     <Globe className="h-4 w-4" />
-                    <a 
-                      href={store.site_web} 
-                      target="_blank" 
+                    <a
+                      href={store.site_web}
+                      target="_blank"
                       rel="noopener noreferrer"
                       className="hover:text-[#F25828] transition-colors"
                     >

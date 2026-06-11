@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { CameraIcon, EditIcon } from './component/icons';
 // import { SocialAccounts as ImportedSocialAccounts } from './component/social-accounts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import QRDisplay from "@/components/QRDisplay";
 import { toast } from 'sonner';
 import { useUpdateUserInfo, useUpdatePassword } from '@/services/user.api';
@@ -16,8 +17,7 @@ import { API_URL, axiosConfig } from '@/lib/axios-config';
 import { mainColor } from '@/utils/colors';
 import { motion } from 'framer-motion';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Camera } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { colors } from '@/utils/colors';
@@ -36,15 +36,12 @@ interface QRCodeResponse {
 export default function ClientProfilePage() {
   const [editMode, setEditMode] = useState(false);
   const [data, setData] = useState<User | null>(null);
-  const [profilePreview, setProfilePreview] = useState<string>('');
-  const [profileFile, setProfileFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [qrCodeData, setQRCodeData] = useState<QRCodeResponse | null>(null);
   const [qrError, setError] = useState<string | null>(null);
   
 
   
-  const profileInputRef = useRef<HTMLInputElement>(null);
   // Récupération des données utilisateur et du QR code à l'ouverture de la page
   useEffect(() => {
     const fetchUserAndQRCode = async () => {
@@ -54,7 +51,6 @@ export default function ClientProfilePage() {
         console.log("userResponse", userResponse);
         const userData = userResponse.data?.user;
         setData(userData);
-        setProfilePreview(userData?.photo_profil || '');
         localStorage.setItem('userId', userData?.id);
 
         // Récupération du QR code avec l'ID utilisateur
@@ -122,26 +118,7 @@ export default function ClientProfilePage() {
   const {mutate:updatePassword, isPending:isPendingPassword, isSuccess:isSuccessPassword} = useUpdatePassword();
   
 
-  // Sauvegarde du profil avec upload si l'image est changée
   const handleSave = async () => {
-    let uploadedUrl = data?.photo_profil;
-
-    if (profileFile) {
-      const formData = new FormData();
-      formData.append('file', profileFile);
-
-      try {
-        const uploadRes = await axios.post(`${API_URL}/api/upload/post`, formData, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
-
-        uploadedUrl = uploadRes.data.url; // URL publique Drive
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      } catch (uploadErr) {
-        toast.error("Erreur lors du téléversement de l'image");
-        return;
-      }
-    }
     updateUserInfo(
       {
         id: typeof data?.id === 'string' ? parseInt(data.id, 10) : data?.id || 0,
@@ -149,14 +126,12 @@ export default function ClientProfilePage() {
           nom: data?.nom,
           prenom: data?.prenom,
           telephone: data?.telephone,
-          photo_profil: uploadedUrl,
         },
       },
       {
         onSuccess: () => {
           toast.success('Profil mis à jour avec succès');
           setEditMode(false);
-          setProfileFile(null);
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         onError: (error: any) => {
@@ -169,25 +144,13 @@ export default function ClientProfilePage() {
 
   // Gestion du changement d'image ou de texte
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, type, files } = e.target;
+    const { name } = e.target;
 
-    if (type === 'file' && files?.[0]) {
-      const file = files[0];
-      if (file.size > 2 * 1024 * 1024) {
-        toast.error("L'image dépasse 2 Mo");
-        return;
-      }
-
-      setProfileFile(file);
-      setProfilePreview(URL.createObjectURL(file));
-    } else {
-      const value = e.target.value;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      setData((prev: any) => ({
-        ...prev,
-        [name]: value,
-      }));
-    }
+    const value = e.target.value;
+    setData((prev: any) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
   
   if (isLoading) {
@@ -322,29 +285,13 @@ export default function ClientProfilePage() {
                 <CardContent className="flex flex-col items-center space-y-4">
                   <div className="relative">
                     <Avatar className={`w-32 h-32 border-4 border-[${colors.orange}/20]`}>
-                      <AvatarImage src={data?.photo_profil || ""} />
-                      <AvatarFallback>
-                        {data?.nom?.[0]?.toUpperCase() || "U"}
+                      <AvatarFallback className="bg-[#F25828]/10 text-3xl font-bold text-[#F25828]">
+                        {(data?.prenom?.[0] || data?.nom?.[0] || "U").toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    {editMode && (
-                      <label
-                        htmlFor="photo"
-                        className={`absolute bottom-0 right-0 p-2 bg-[${colors.orange}] text-white rounded-full cursor-pointer hover:bg-[${colors.orangeDark}]/90 transition-colors`}
-                      >
-                        <Camera size={20} />
-                        <input
-                          type="file"
-                          id="photo"
-                          accept="image/*"
-                          onChange={handleChange}
-                          className="hidden"
-                        />
-                      </label>
-                    )}
                   </div>
                   <p className="text-sm text-center" style={{ color: colors.gray }}>
-                    JPG, GIF ou PNG. Taille max. 2MB
+                    L'upload de photo est temporairement désactivé.
                   </p>
                 </CardContent>
               </Card>
@@ -495,9 +442,8 @@ function PasswordChangeForm({ userId }: { userId?: number }) {
     <form onSubmit={handlePasswordChange} className="space-y-4">
       <div>
         <Label className='mb-1' htmlFor="oldPassword">Ancien mot de passe</Label>
-        <Input
+        <PasswordInput
           id="oldPassword"
-          type="password"
           value={oldPassword}
           onChange={e => setOldPassword(e.target.value)}
           autoComplete="current-password"
@@ -505,9 +451,8 @@ function PasswordChangeForm({ userId }: { userId?: number }) {
       </div>
       <div>
         <Label className='mb-1' htmlFor="newPassword">Nouveau mot de passe</Label>
-        <Input
+        <PasswordInput
           id="newPassword"
-          type="password"
           value={newPassword}
           onChange={e => setNewPassword(e.target.value)}
           autoComplete="new-password"
@@ -515,9 +460,8 @@ function PasswordChangeForm({ userId }: { userId?: number }) {
       </div>
       <div>
         <Label className='mb-1' htmlFor="confirmPassword">Confirmer le nouveau mot de passe</Label>
-        <Input
+        <PasswordInput
           id="confirmPassword"
-          type="password"
           value={confirmPassword}
           onChange={e => setConfirmPassword(e.target.value)}
           autoComplete="new-password"

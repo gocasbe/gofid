@@ -7,14 +7,15 @@ import { Label } from '@/components/ui/label';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { motion } from 'framer-motion';
 import { colors } from '@/utils/colors';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import useAutoLogin from "@/hooks/usecheckLogin";
 import { useStores } from "@/services/store.apis";
 import { Store, User } from "@/types/types.interface";
-import { useAdminInfoById, useUserById } from '@/services/user.api';
+import { useAdminInfoById } from '@/services/user.api';
 import { useAuth } from '@/services/auth.apis';
 import Image from 'next/image';
+import { apiClient } from '@/lib/axios-config';
 export default function ContactPage() {
     useAutoLogin({ path: "/contact" });
     const [storeData, setStoreData] = useState<Store>();
@@ -89,21 +90,18 @@ useEffect(() => {
                 return;
             }
 
-            const text = encodeURIComponent(
-                `Bonjour, je suis ${formData.nom}.\n${formData.email}\n${formData.message}\nSujet: ${formData.sujet}`
-            );
-            const phoneNumber = (adminData?.telephone || '+32494116967').replace(/\+/g, '');
-            const url = `https://wa.me/${phoneNumber}?text=${text}`;
-            // Sur iOS PWA, on ne fait rien ici, le lien <a> s'en charge
-            if (!isIOSPWA) {
-              window.open(url, '_blank'); 
-              toast.success('Redirection vers WhatsApp...');
-              setFormData(prev => ({
-                  ...prev,
-                  sujet: '',
-                  message: '',
-              }));
-            }
+            await apiClient.post('/api/support/messages', {
+                sujet: formData.sujet,
+                message: formData.message,
+                store_id: storeData?.id,
+            });
+
+            toast.success('Message envoyé au support');
+            setFormData(prev => ({
+                ...prev,
+                sujet: '',
+                message: '',
+            }));
         } catch (error) {
             toast.error('Erreur lors de l\'envoi du message');
         } finally {
@@ -120,12 +118,12 @@ useEffect(() => {
                     transition={{ duration: 0.5 }}
                     className="flex flex-col items-center text-center bg-white p-6 rounded-xl shadow-sm border border-gray-100"
                 >
-                    <Image src={"/images/wa.png"} alt="WhatsApp" width={100} height={100} />
+                    <MessageCircle className="h-16 w-16 text-[#F25828]" />
                         <h1 className={`text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[${colors.orange}] to-[${colors.orange}] bg-clip-text text-transparent`}>
-                        Contactez-nous via WhatsApp
+                        Support GOFID
                     </h1>
                     <p className="text-sm mt-2" style={{ color: colors.darkGray }}>
-                        Nous vous répondrons dans les plus brefs délais
+                        Envoyez un message à votre magasin. WhatsApp reste disponible en secours.
                     </p>
                 </motion.div>
 
@@ -196,10 +194,8 @@ useEffect(() => {
                                     />
                                 </div>
 
-                                <div className="flex justify-end">
-                                  {isIOSPWA ? (
-                                    // Sur iOS PWA, utiliser un lien <a>
-                                    (() => {
+                                <div className="flex flex-col sm:flex-row justify-end gap-3">
+                                  {(() => {
                                       const text = encodeURIComponent(
                                         `Bonjour, je suis ${formData.nom}.\n${formData.email}\n${formData.message}\nSujet: ${formData.sujet}`
                                       );
@@ -208,26 +204,26 @@ useEffect(() => {
                                       return (
                                         <a
                                           href={url}
-                                          className="bg-[#F25828] hover:bg-[#F25828]/90 text-white gap-2 px-4 py-2 rounded-md flex items-center justify-center font-medium"
+                                          className="border border-green-600 text-green-700 hover:bg-green-50 gap-2 px-4 py-2 rounded-md flex items-center justify-center font-medium"
                                           style={{ pointerEvents: (!formData.sujet.trim() || !formData.message.trim()) ? 'none' : 'auto', opacity: (!formData.sujet.trim() || !formData.message.trim()) ? 0.5 : 1 }}
                                           target="_blank"
                                           rel="noopener noreferrer"
                                         >
-                                          Envoyer via WhatsApp
+                                          <Image src={"/images/wa.png"} alt="WhatsApp" width={18} height={18} />
+                                          WhatsApp
                                         </a>
                                       );
-                                    })()
-                                  ) : (
-                                    <Button
+                                    })()}
+                                  <Button
                                         type="submit"
                                         disabled={isLoading}
                                         className="bg-[#F25828] hover:bg-[#F25828]/90 text-white gap-2"
                                     >
-                                        {isLoading ? 'Redirection...' : 'Envoyer via WhatsApp'}
-                                    </Button>
-                                  )}
+                                      <Send className="h-4 w-4" />
+                                      {isLoading ? 'Envoi...' : 'Envoyer au support'}
+                                  </Button>
                                 </div>
-                            </form>
+                              </form>
                         </CardContent>
                     </Card>
                 </motion.div>

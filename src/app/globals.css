@@ -187,8 +187,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    overflow-x: hidden;
   }
 }
 @import "animate.css"
 /* // couleurs persona;lisee 101828 */
-

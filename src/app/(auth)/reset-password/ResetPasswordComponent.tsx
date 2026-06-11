@@ -6,13 +6,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { 
-  Form, 
-  FormControl, 
-  FormField, 
-  FormItem, 
-  FormLabel, 
-  FormMessage 
+import { PasswordInput } from '@/components/ui/password-input';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage
 } from '@/components/ui/form';
 import { toast } from 'sonner';
 import { Loader2, ArrowLeft } from 'lucide-react';
@@ -46,6 +47,7 @@ export default function ResetPasswordPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
+  const emailFromUrl = searchParams.get('email') || "";
 
   // Animation de chargement de la page
   useEffect(() => {
@@ -67,11 +69,17 @@ export default function ResetPasswordPage() {
   const form = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: {
-      email: "",
+      email: emailFromUrl,
       nouveau_mot_de_passe: "",
       confirmer_mot_de_passe: "",
     },
   });
+
+  useEffect(() => {
+    if (emailFromUrl) {
+      form.setValue("email", emailFromUrl);
+    }
+  }, [emailFromUrl, form]);
 
   // Soumission du formulaire
   const onSubmit = async (data: ResetPasswordFormData) => {
@@ -109,7 +117,7 @@ export default function ResetPasswordPage() {
     <div className="min-h-screen bg-white flex flex-col" style={{ backgroundImage: `linear-gradient(to bottom, ${colors.orange}10, ${colors.orange}05, white)` }}>
       {/* Header avec retour */}
       <div className="w-full p-4 flex items-center">
-        <button 
+        <button
           onClick={() => router.push('/login')}
           className="flex items-center text-gray-600 hover:text-gray-900 transition-colors"
         >
@@ -120,7 +128,7 @@ export default function ResetPasswordPage() {
 
       {/* Contenu principal */}
       <div className="flex-1 flex items-center justify-center px-6 py-12">
-        <div 
+        <div
           className={`w-full max-w-md transition-all duration-700 ${
             isPageLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
@@ -133,6 +141,7 @@ export default function ResetPasswordPage() {
                 width={150}
                 height={150}
                 className="ml-0"
+                priority
               />
             </div>
             <h1 className="text-3xl font-bold mb-2" style={{ color: colors.darkGray }}>
@@ -184,8 +193,7 @@ export default function ResetPasswordPage() {
                       <FormItem>
                         <FormLabel style={{ color: colors.darkGray }}>Nouveau mot de passe</FormLabel>
                         <FormControl>
-                          <Input
-                            type="password"
+                          <PasswordInput
                             placeholder="••••••••"
                             className="bg-gray-50 border-gray-200 focus:border-orange-500 focus:ring-orange-500"
                             {...field}
@@ -203,8 +211,7 @@ export default function ResetPasswordPage() {
                       <FormItem>
                         <FormLabel style={{ color: colors.darkGray }}>Confirmer le mot de passe</FormLabel>
                         <FormControl>
-                          <Input
-                            type="password"
+                          <PasswordInput
                             placeholder="••••••••"
                             className="bg-gray-50 border-gray-200 focus:border-orange-500 focus:ring-orange-500"
                             {...field}
@@ -261,4 +268,4 @@ export default function ResetPasswordPage() {
       </div>
     </div>
   );
-} 
+}

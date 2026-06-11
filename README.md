@@ -1,7 +1,8 @@
-# GOFID - Application Frontend de Fidélisation Client
+# GOFID - Frontend Web/PWA
 
-![GOFID Logo](public/images/logoMaduka.png)  
-GOFID est une **application frontend** de fidélisation conçue pour les commerces souhaitant récompenser leurs clients et améliorer leur expérience d'achat.
+GOFID est l’application Next.js utilisée par les clients, caissiers et
+administrateurs pour consulter les points, afficher le QR code, gérer les
+magasins, envoyer des promotions et contacter le support.
 
 > **Note**: Ce dépôt contient uniquement le frontend Next.js. Le backend doit être déployé séparément.
 
@@ -30,7 +31,7 @@ cd gofid
 
 # Variables d'environnement
 cp .env.example .env
-# Configurez NEXT_PUBLIC_API_URL avec l'URL de votre API backend
+# Configurez NEXT_PUBLIC_BACKEND_URL avec l'URL de votre API backend
 
 # Avec Docker
 docker compose up
@@ -47,8 +48,21 @@ npm run dev
 **.env**
 
 ```ini
-NEXT_PUBLIC_API_URL=http://localhost:5000  # URL de votre API backend
+NEXT_PUBLIC_BACKEND_URL=http://localhost:5000
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=
+NEXT_PUBLIC_ONESIGNAL_APP_ID=
 ```
+
+## Fonctionnalités Récentes
+
+- Session persistante via `/api/auth/verify-token`.
+- QR code client visible immédiatement sur le tableau de bord.
+- Notifications avec badge non lu, historique et marquage à l’ouverture.
+- Login Google web/PWA via `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+- Support interne depuis la page contact, avec WhatsApp en secours.
+- Gestion des magasins multi-magasin côté admin.
+- Liste clients mobile en cartes lisibles.
+- Upload avatar désactivé temporairement, remplacé par initiales.
 
 ## Structure du projet
 
@@ -87,7 +101,10 @@ Voici quelques commandes pratiques à connaître :
 - **Docker**: Utiliser `docker build` et `docker run` pour déploiement conteneurisé
 
 ### Variables d'environnement en production
-Configurez `NEXT_PUBLIC_API_URL` avec l'URL de votre API backend en production.
+Configurez `NEXT_PUBLIC_BACKEND_URL` avec l'URL de votre API backend en production.
+En développement, le service worker PWA n'est pas enregistré pour éviter les
+caches stales. En production, l'application enregistre `public/sw.js`, qui
+fournit les notifications push et une page hors ligne minimale.
 
 ## Contribution
 

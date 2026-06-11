@@ -12,6 +12,7 @@ import { API_URL, axiosConfig } from '@/lib/axios-config';
 interface ApiResponse<T> {
   message: string;
   data?: T;
+  store?: T;
   error?: string;
 }
 
@@ -89,7 +90,7 @@ export const useStoreById = (id: string | undefined) => {
     queryFn: async () => {
       try {
         const response = await axios.get<ApiResponse<Store>>(`${API_URL}/api/stores/${id}`, axiosConfig());
-        return response.data.data as Store;
+        return (response.data.store || response.data.data) as Store;
       } catch (error) {
         const axiosError = error as AxiosError<ApiResponse<null>>;
         const errorMessage = axiosError.response?.data?.message || `Erreur lors de la récupération du magasin ${id}`;
@@ -128,7 +129,7 @@ export const useCreateStore = () => {
         throw error;
       }
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.stores });
       toast.success('Succès', {
         description: 'Magasin créé avec succès',
@@ -136,7 +137,6 @@ export const useCreateStore = () => {
         position: 'top-right',
         icon: '✅',
       });
-      router.push(`/stores/${data.id}`);
     },
   });
 };
@@ -151,7 +151,7 @@ export const useUpdateStore = () => {
     mutationFn: async ({ id, data }) => {
       try {
         const response = await axios.put<ApiResponse<Store>>(`${API_URL}/api/stores/${id}`, data, axiosConfig());
-        return response.data.data as Store;
+        return (response.data.store || response.data.data) as Store;
       } catch (error) {
         const axiosError = error as AxiosError<ApiResponse<null>>;
         const errorMessage = axiosError.response?.data?.message || 'Erreur lors de la mise à jour du magasin';
@@ -206,7 +206,7 @@ export const useDeleteStore = () => {
         position: 'top-right',
         icon: '✅',
       });
-      router.push('/stores');
+      router.push('/admin/magasin');
     },
   });
 };

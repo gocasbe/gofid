@@ -37,13 +37,27 @@ import { colors } from "@/utils/colors";
 import Image from "next/image";
 
 // Définition des éléments de navigation
+const NAV_LABELS = {
+  dashboard: "Tableau de bord",
+  loyaltyCard: "Carte de fidélité",
+  scan: "Scanner",
+  transactions: "Transactions",
+  profile: "Profil",
+  contact: "Support",
+  loyaltyPrograms: "Programmes de fidélité",
+  clients: "Gestion des clients",
+  stores: "Gestion des magasins",
+  addPoints: "Ajouter points",
+  removePoints: "Retirer points",
+  notifications: "Notifications",
+};
+
 const navItems = [
-  { name: "Tableau de bord", href: "/dashboard", icon: Home },
-  {name:"Carte de fidelite", href:"/carte", icon: BadgeEuro},
-  { name: "Scanner", href: "/scan", icon: Scan },
-  { name: "Transactions", href: "/transactions", icon: History },
-  { name: "Profil", href: "/profile", icon: User },
-  { name: "Contacter Admin", href: "/contact", icon: MessageCircle }, // Utilise l'icône MessageCircle pour WhatsApp
+  { name: NAV_LABELS.dashboard, href: "/dashboard", icon: Home },
+  { name: NAV_LABELS.loyaltyCard, href: "/carte", icon: BadgeEuro },
+  { name: NAV_LABELS.transactions, href: "/transactions", icon: History },
+  { name: NAV_LABELS.profile, href: "/profile", icon: User },
+  { name: NAV_LABELS.contact, href: "/contact", icon: MessageCircle },
 ];
 
 const navItemsMobile = [
@@ -63,15 +77,21 @@ const navItemsMobileAdmin = [
 ];
 
 const adminItems = [
-  { name: "Tableau de bord", href: "/admin/dashboard", icon: Home },
-  { name: "Ajouter points", href: "/admin/add-points", icon: Gift },
-  { name: "Retirer points", href: "/admin/remove-points", icon: Award },
-  { name: "Transactions", href: "/transactions", icon: History },
-  { name: "Notifications", href: "/notifications", icon: Bell },
-  { name: "Programmes de fidélité", href: "/admin/fidelite", icon: Badge },
-  { name: "Gestion des utilisateurs", href: "/admin/users", icon: UserCog },
-  { name: "Gestion des magasins", href: "/admin/magasin", icon: Store },
-  { name: "Profil", href: "/profile", icon: User },
+  { name: NAV_LABELS.dashboard, href: "/admin/dashboard", icon: Home },
+  { name: NAV_LABELS.addPoints, href: "/admin/add-points", icon: Gift },
+  { name: NAV_LABELS.removePoints, href: "/admin/remove-points", icon: Award },
+  { name: NAV_LABELS.transactions, href: "/transactions", icon: History },
+  { name: NAV_LABELS.notifications, href: "/notifications", icon: Bell },
+  { name: NAV_LABELS.loyaltyPrograms, href: "/admin/fidelite", icon: Badge },
+  { name: NAV_LABELS.clients, href: "/admin/users", icon: UserCog },
+  { name: NAV_LABELS.stores, href: "/admin/magasin", icon: Store },
+  { name: NAV_LABELS.profile, href: "/profile", icon: User },
+];
+
+const cashierItems = [
+  { name: NAV_LABELS.addPoints, href: "/admin/add-points", icon: Gift },
+  { name: NAV_LABELS.transactions, href: "/transactions", icon: History },
+  { name: NAV_LABELS.profile, href: "/profile", icon: User },
 ];
 
 interface ClientSidebarProps {
@@ -147,7 +167,10 @@ export function ClientSidebar({ isOpen, onClose }: ClientSidebarProps) {
   };
 
   // Vérification si l'utilisateur est un admin
-  const isAdmin = data?.data?.user?.type_utilisateur === "ADMIN";
+  const role = data?.data?.user?.type_utilisateur;
+  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
+  const isCashier = role === "CAISSIER";
+  const items = isAdmin ? adminItems : isCashier ? cashierItems : navItems;
 
   // Détecter la taille de l'écran
   useEffect(() => {
@@ -170,6 +193,10 @@ export function ClientSidebar({ isOpen, onClose }: ClientSidebarProps) {
   }, [mutate]);
 
   const handleNavigation = (href: string) => {
+    if (pathname === href) {
+      onClose();
+      return;
+    }
     setLoading(true);
     onClose();
     router.push(href);
@@ -245,7 +272,7 @@ export function ClientSidebar({ isOpen, onClose }: ClientSidebarProps) {
 
                 <nav className="flex-1 overflow-y-auto p-4">
                   <div className="space-y-2">
-                    {(isAdmin ? adminItems : navItems).map((item) => (
+                    {items.map((item) => (
                       <Button
                         key={item.href}
                         variant="ghost"
@@ -318,7 +345,7 @@ export function ClientSidebar({ isOpen, onClose }: ClientSidebarProps) {
 
         <nav className="flex-1 overflow-y-auto p-4">
           <div className="space-y-2">
-            {(isAdmin ? adminItems : navItems).map((item) => (
+            {items.map((item) => (
               <Button
                 key={item.href}
                 variant="ghost"

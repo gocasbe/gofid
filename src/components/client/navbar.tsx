@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { useRouter, usePathname } from "next/navigation";
-import { useUserNotifications } from '@/services/alert.apis';
+import { useUnreadNotificationCount, useUpdateNotificationStatus, useUserNotifications } from '@/services/alert.apis';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2, Eye, InfoIcon, AlertCircle, CheckCircle } from 'lucide-react';
 import { colors } from "@/utils/colors";
@@ -24,6 +24,11 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
 // initialize notification
 useEffect(() => {
   initializeOneSignal();
+  const handleConsentUpdate = () => initializeOneSignal();
+  window.addEventListener("gofid-cookie-consent-updated", handleConsentUpdate);
+  return () => {
+    window.removeEventListener("gofid-cookie-consent-updated", handleConsentUpdate);
+  };
 }, []);
   const router = useRouter();
   const pathname = usePathname();
@@ -38,11 +43,13 @@ useEffect(() => {
     isError,
     refetch,
   } = useUserNotifications();
+  const { data: unreadData } = useUnreadNotificationCount();
+  const updateNotification = useUpdateNotificationStatus();
   
   const [showNotificationPanel, setShowNotificationPanel] = useState(false);
   const notifications = Array.isArray(notificationsData) ? notificationsData : [];
-  const unreadCount = notifications.filter((n) => !n.lue).length;
-  const unreadCountNotif = notifications.filter((n) => !n.lue);
+  const unreadCount = unreadData?.unread ?? notifications.filter((n) => !n.lue).length;
+  const visibleNotifications = notifications.slice(0, 6);
   const notificationPanelRef = useRef<HTMLDivElement>(null);
 
 
@@ -202,10 +209,24 @@ useEffect(() => {
                       <Badge variant="secondary" className="font-normal" style={{ backgroundColor: colors.orange, color: 'white' }}>{unreadCount} </Badge>
                     </div>
                     <div className="max-h-[60vh] md:max-h-80 overflow-y-auto">
-                      {unreadCountNotif.map((notif) => (
+                      {visibleNotifications.length === 0 && (
+                        <div className="p-4 text-center text-sm text-gray-500">
+                          Aucune notification pour le moment
+                        </div>
+                      )}
+                      {visibleNotifications.map((notif) => (
                         <div
                           key={notif.id}
-                          className="p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150 cursor-pointer"
+                          className={`p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150 cursor-pointer ${
+                            notif.lue ? "" : "bg-orange-50/40"
+                          }`}
+                          onClick={() => {
+                            if (!notif.lue) {
+                              updateNotification.mutate({ id: notif.id, lue: true });
+                            }
+                            router.push("/notifications");
+                            setShowNotificationPanel(false);
+                          }}
                         >
                           <div className="flex justify-between items-start">
                             <h4 className="font-medium text-sm" style={{ color: colors.darkGray }}>{notif.titre}</h4>

@@ -1,17 +1,3 @@
-//import axios from 'axios';
-
-export const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
-
-export const axiosConfig = () => {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('authToken') : null;
-  return {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    }
-  };
-};
-
 // Interfaces principales
 
 export interface User {
@@ -19,21 +5,22 @@ export interface User {
   nom: string;
   prenom: string;
   email: string;
-  type_utilisateur: 'CLIENT' | 'ADMIN' | 'SUPER_ADMIN';
+  type_utilisateur: "CLIENT" | "ADMIN" | "SUPER_ADMIN" | "CAISSIER";
   telephone?: string;
   photo_profil?: string;
   actif: boolean;
   sku?: string;
+  google_id?: string | null;
   createdAt: Date;
   updatedAt: Date;
   address?: string;
-  
+
   // Champs relationnels
   points?: {
     total: number;
     evolution: string; // ex: "12% vs mois dernier"
   };
-  
+
   transactions?: {
     total: number;
     nouvelles: string; // ex: "3 nouvelles cette semaine"
@@ -41,9 +28,8 @@ export interface User {
   };
 }
 
-
 // Types additionnels utiles
-export type UserRole = 'CLIENT' | 'ADMIN' | 'SUPER_ADMIN';
+export type UserRole = "CLIENT" | "ADMIN" | "SUPER_ADMIN" | "CAISSIER";
 
 export interface UserUpdateDTO {
   nom?: string;
@@ -61,8 +47,6 @@ export interface UserPasswordUpdate {
   nouveau_mot_de_passe: string;
   confirmation_mot_de_passe: string;
 }
-
-
 
 // export interface LoyaltyProgram {
 //   id: number;
@@ -143,7 +127,7 @@ export interface Invoice {
   numero_facture: string;
   date_emission: Date;
   montant_total: number;
-  statut: 'EN_ATTENTE' | 'VALIDEE' | 'ANNULEE';
+  statut: "EN_ATTENTE" | "VALIDEE" | "ANNULEE";
   points_gagnes?: number;
   createdAt: Date;
   updatedAt: Date;
@@ -170,7 +154,7 @@ export interface PointTransaction {
   magasin_id: number;
   facture_id?: number;
   points: number;
-  type: 'GAIN' | 'UTILISATION';
+  type: "GAIN" | "UTILISATION";
   description: string;
   createdAt: Date;
   updatedAt: Date;
@@ -179,16 +163,10 @@ export interface PointTransaction {
   invoice?: Invoice;
 }
 
-
-
-
 export interface DeleteResponse {
   message: string;
   success: boolean;
 }
-
-
-
 
 export interface Reward {
   id: number;
@@ -204,9 +182,6 @@ export interface Reward {
   updatedAt: Date;
   store?: Store;
 }
-
-
-
 
 export interface LoyaltyProgramCreateDTO {
   magasin_id: string;
@@ -268,7 +243,7 @@ export interface PaginationParams {
   page: number;
   limit: number;
   sortBy?: string;
-  sortOrder?: 'ASC' | 'DESC';
+  sortOrder?: "ASC" | "DESC";
 }
 
 export interface PaginatedResponse<T> {
@@ -279,7 +254,6 @@ export interface PaginatedResponse<T> {
   hasNext: boolean;
   hasPrevious: boolean;
 }
-
 
 // export interface Notification {
 //   id: number;
@@ -293,7 +267,14 @@ export interface PaginatedResponse<T> {
 //     nom: string;
 //   };
 // }
-export type NotificationType = 'SYSTEM' | 'STORE' | 'REWARD' | 'TRANSACTION';
+export type NotificationType =
+  | "SYSTEM"
+  | "STORE"
+  | "REWARD"
+  | "TRANSACTION"
+  | "PROMOTION"
+  | "POINTS"
+  | "FACTURE";
 
 export interface Notification {
   id: number;
@@ -344,14 +325,14 @@ export interface NotificationResponse {
 
 export interface NotificationsResponse {
   notifications: Notification[];
-  total?: number;  // Pour la pagination
+  total?: number; // Pour la pagination
   unread?: number; // Nombre de notifications non lues
 }
 
 // Types utilitaires
-export type TransactionType = 'GAIN' | 'UTILISATION';
-export type InvoiceStatus = 'EN_ATTENTE' | 'VALIDEE' | 'ANNULEE';
-export type StoreStatus = 'ACTIF' | 'INACTIF' | 'EN_ATTENTE';
+export type TransactionType = "GAIN" | "UTILISATION";
+export type InvoiceStatus = "EN_ATTENTE" | "VALIDEE" | "ANNULEE";
+export type StoreStatus = "ACTIF" | "INACTIF" | "EN_ATTENTE";
 
 export interface UpdateUserInfoPayload {
   id: number;
@@ -376,9 +357,9 @@ export interface Transaction {
 }
 
 export interface TransactionResponse {
-    success: boolean;
-    count: number;
-    data: Transaction[];
+  success: boolean;
+  count: number;
+  data: Transaction[];
 }
 
 export interface PushSubscription {
@@ -388,7 +369,7 @@ export interface PushSubscription {
   p256dh: string;
   auth: string;
   user_agent?: string;
-  device_type?: 'mobile' | 'desktop' | 'tablet';
+  device_type?: "mobile" | "desktop" | "tablet";
   is_active: boolean;
   created_at: Date;
   updated_at: Date;
@@ -401,5 +382,5 @@ export interface CreatePushSubscriptionPayload {
   p256dh: string;
   auth: string;
   user_agent?: string;
-  device_type?: 'mobile' | 'desktop' | 'tablet';
+  device_type?: "mobile" | "desktop" | "tablet";
 }

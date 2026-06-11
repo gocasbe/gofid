@@ -119,7 +119,7 @@ export default function ClientManagementPage() {
           icon: "✅",
           style: { backgroundColor: "green", color: "white" },
         });
-        router.push("/dashboard");
+        queryClient.invalidateQueries({ queryKey: ["users"] });
       },
       onError: (error: any) => {
         console.error("Erreur lors de la mise à jour du statut :", error);
@@ -291,13 +291,62 @@ const { data: usersWithPoints } = useQuery({
             </Select>
           </motion.div>
 
-        {/* Liste des clients */}
-{/* Liste des clients */}
+	        {/* Liste des clients */}
+        <div className="space-y-3 md:hidden">
+          {(usersWithPoints || []).map((user: any) => (
+            <Card key={user.id} className="border-gray-100 shadow-sm">
+              <CardContent className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Avatar className="h-10 w-10">
+                      <AvatarImage src={user.photo_profil || ''} />
+                      <AvatarFallback style={{ backgroundColor: `${colors.orange}20`, color: colors.orange }}>
+                        {user.prenom?.[0]}{user.nom?.[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-gray-800">{user.prenom} {user.nom}</p>
+                      <p className="truncate text-sm text-gray-500">{user.email}</p>
+                      <p className="text-sm text-gray-500">{user.telephone || '-'}</p>
+                    </div>
+                  </div>
+                  <Badge
+                    variant={user.actif ? "default" : "secondary"}
+                    style={{
+                      backgroundColor: user.actif ? `${colors.orange}20` : 'rgb(243 244 246)',
+                      color: user.actif ? colors.orange : colors.gray
+                    }}
+                  >
+                    {user.actif ? "Actif" : "Inactif"}
+                  </Badge>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                  <div className="rounded-md bg-gray-50 p-3">
+                    <p className="text-gray-500">Points</p>
+                    <p className="font-semibold text-orange-500">{user.points || 0}</p>
+                  </div>
+                  <div className="rounded-md bg-gray-50 p-3">
+                    <p className="text-gray-500">Transactions</p>
+                    <p className="font-semibold text-gray-800">{user.transactionCount || 0}</p>
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  className="mt-4 w-full"
+                  onClick={() => toggleUserStatus(user.id)}
+                >
+                  {user.actif ? "Désactiver" : "Activer"}
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
 <motion.div
   initial={{ opacity: 0, y: 20 }}
   animate={{ opacity: 1, y: 0 }}
   transition={{ duration: 0.5, delay: 0.2 }}
-  className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto max-w-full"
+  className="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto max-w-full"
 >
   <div className="min-w-[700px] w-full">
     <Table className="w-full">

@@ -1,14 +1,63 @@
-// Service Worker pour les notifications push
-console.log('Service Worker en cours de chargement...');
+// Service Worker GOFID: offline shell + notifications push.
+const CACHE_NAME = 'gofid-static-v2';
+const OFFLINE_URL = '/offline.html';
+const PRECACHE_URLS = [
+  OFFLINE_URL,
+  '/manifest.json',
+  '/images/logoMaduka.png',
+];
 
 self.addEventListener('install', function(event) {
-  console.log('Service Worker installé');
-  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(function(cache) {
+        return cache.addAll(PRECACHE_URLS);
+      })
+      .then(function() {
+        return self.skipWaiting();
+      })
+  );
 });
 
 self.addEventListener('activate', function(event) {
-  console.log('Service Worker activé');
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys()
+      .then(function(cacheNames) {
+        return Promise.all(
+          cacheNames
+            .filter(function(cacheName) {
+              return cacheName !== CACHE_NAME;
+            })
+            .map(function(cacheName) {
+              return caches.delete(cacheName);
+            })
+        );
+      })
+      .then(function() {
+        return self.clients.claim();
+      })
+  );
+});
+
+self.addEventListener('fetch', function(event) {
+  if (event.request.method !== 'GET') {
+    return;
+  }
+
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(function() {
+        return caches.match(OFFLINE_URL);
+      })
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(event.request).then(function(cachedResponse) {
+      return cachedResponse || fetch(event.request);
+    })
+  );
 });
 
 // Gestion des erreurs

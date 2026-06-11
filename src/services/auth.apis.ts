@@ -1,11 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-'use client'
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
-import { API_URL, axiosConfig } from '@/lib/axios-config';
-import { toast } from 'sonner';
+"use client";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
+import { API_URL, axiosConfig } from "@/lib/axios-config";
+import { toast } from "sonner";
+import { clearSession } from "@/lib/session";
 
-import { useRouter } from 'next/navigation';
+import { useRouter } from "next/navigation";
 interface LoginPayload {
   email: string;
   mot_de_passe: string;
@@ -17,7 +17,8 @@ interface RegisterPayload {
   email: string;
   mot_de_passe: string;
   telephone?: string;
-  type_utilisateur?: 'CLIENT' | 'ADMIN' | 'SUPER_ADMIN';
+  type_utilisateur?: "CLIENT";
+  gdpr_accepted: true;
 }
 interface AuthResponse {
   user: {
@@ -26,12 +27,14 @@ interface AuthResponse {
     prenom: string;
     email: string;
     telephone?: string;
-    type_utilisateur: 'CLIENT' | 'ADMIN' | 'SUPER_ADMIN';
+    type_utilisateur: "CLIENT" | "ADMIN" | "SUPER_ADMIN" | "CAISSIER";
     photo_profil?: string;
     actif: boolean;
     emailVerified: boolean;
     emailVerificationToken?: string;
     emailVerificationTokenExpires?: string;
+    gdpr_accepted: boolean;
+    gdpr_accepted_at?: string | null;
     sku: string;
     onesignal_player_id?: string | null;
     store_id?: number;
@@ -71,14 +74,12 @@ export const useRegister = () => {
 };
 // 🚪 Déconnexion
 export const useLogout = () => {
-   
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const router = useRouter();
-    const queryClient = useQueryClient();
+  const router = useRouter();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => {
       console.log("Déconnexion réussie");
-      
+
       return Promise.resolve("Déconnexion réussie");
     },
     onSuccess: () => {
@@ -87,19 +88,19 @@ export const useLogout = () => {
         duration: 3000,
         position: "top-right",
         icon: "🚪",
-        style: { backgroundColor: '#4caf50', color: 'white' },
+        style: { backgroundColor: "#4caf50", color: "white" },
       });
       queryClient.clear();
-      localStorage.removeItem('authToken');
-      router.push('/login');
-    }
+      clearSession();
+      router.push("/login");
+    },
   });
 };
 // 👤 Récupérer l'utilisateur connecté
 export const useAuth = () => {
   return useMutation({
     mutationFn: () =>
-      axios.get<AuthResponse>(`${API_URL}/api/auth/me`, axiosConfig()),
+      axios.get<AuthResponse>(`${API_URL}/api/auth/verify-token`, axiosConfig()),
   });
 };
 

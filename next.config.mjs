@@ -1,15 +1,3 @@
-// next.config.mjs
-import withPWA from 'next-pwa';
-
-const pwaConfig = {
-  dest: 'public',
-  register: true,
-  skipWaiting: true,
-  // active uniquement en production
-  //disable: process.env.NODE_ENV === 'development',
-  disable: false,
-};
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
@@ -38,4 +26,4 @@ const nextConfig = {
   turbopack: {},
 };
 
-export default withPWA(pwaConfig)(nextConfig);
+export default nextConfig;

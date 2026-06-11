@@ -1,33 +1,66 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   Notification,
-  CreateNotificationPayload,
   UpdateNotificationStatusPayload,
   NotificationResponse,
-  NotificationsResponse,
 } from "@/types/types.interface";
 import { API_URL, axiosConfig } from "@/lib/axios-config";
+import { getToken } from "@/lib/session";
 
 //const API_URL = process.env.BACKEND_URL;
 
 // Hook pour récupérer les notifications d'un utilisateur
 export const useUserNotifications = () => {
-  return useQuery<NotificationsResponse>({
+  const hasToken = Boolean(getToken());
+
+  return useQuery<Notification[]>({
     queryKey: ["notifications", "user"],
     queryFn: async () => {
+      if (!getToken()) {
+        return [];
+      }
+
       try {
         const res = await axios.get(
           `${API_URL}/api/notifications/user`,
           axiosConfig()
         );
-        return res.data;
+        return Array.isArray(res.data)
+          ? res.data
+          : Array.isArray(res.data?.notifications)
+            ? res.data.notifications
+            : [];
       } catch (error) {
         console.error("Erreur lors de la récupération des notifications utilisateur :", error);
         throw error;
       }
     },
+    enabled: hasToken,
+    refetchInterval: 30000,
+    retry: false,
+  });
+};
+
+export const useUnreadNotificationCount = () => {
+  const hasToken = Boolean(getToken());
+
+  return useQuery<{ unread: number }>({
+    queryKey: ["notifications", "user", "unread-count"],
+    queryFn: async () => {
+      if (!getToken()) {
+        return { unread: 0 };
+      }
+
+      const res = await axios.get(
+        `${API_URL}/api/notifications/user/unread-count`,
+        axiosConfig()
+      );
+      return { unread: Number(res.data?.unread || 0) };
+    },
+    enabled: hasToken,
+    refetchInterval: 30000,
+    retry: false,
   });
 };
 
@@ -72,4 +105,20 @@ export const useDeleteNotification = () => {
   });
 };
 
+export const useMarkAllNotificationsAsRead = () => {
+  const queryClient = useQueryClient();
 
+  return useMutation({
+    mutationFn: async () => {
+      const res = await axios.patch(
+        `${API_URL}/api/notifications/read-all`,
+        {},
+        axiosConfig()
+      );
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
+};

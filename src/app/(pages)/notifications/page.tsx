@@ -38,22 +38,6 @@ const notifications: Notification[] = Array.isArray(notificationsData) ? notific
     refetch();
   }, [updateStatus.isSuccess, deleteNotif.isSuccess]);
 
-  
-// Mark all notifications as read when entering the page
-  useEffect(() => {
-    if (notifications.length > 0) {
-      notifications.forEach(notification => {
-        if (!notification.lue) {
-          updateStatus.mutate({ id: notification.id, lue: true });
-        }
-      });
-    }
-  }, [notifications]);
-
-  useEffect(() => {
-    refetch();
-  }, [updateStatus.isSuccess, deleteNotif.isSuccess]);
-
 
 
   // const notifications = notificationsData?.notifications || [];
@@ -118,8 +102,9 @@ const notifications: Notification[] = Array.isArray(notificationsData) ? notific
                   exit={{ opacity: 0, height: 0, marginTop: 0 }}
                   transition={{ duration: 0.3 }}
                   className={`bg-white rounded-xl border shadow-sm overflow-hidden ${
-                    notification.lue ? 'border-gray-100' : 'border-[#F25828]/20'
+                    notification.lue ? 'border-gray-100' : 'border-[#F25828]/40 border-l-4'
                   }`}
+                  onClick={() => handleMarkAsRead(notification)}
                 >
                   <div className="p-4 sm:p-6">
                     <div className="flex items-start justify-between">
@@ -347,7 +332,6 @@ const notifications: Notification[] = Array.isArray(notificationsData) ? notific
     </div>
   );
 }
-
 
 
 

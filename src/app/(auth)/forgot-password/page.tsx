@@ -1,18 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { 
-  Form, 
-  FormControl, 
-  FormField, 
-  FormItem, 
-  FormLabel, 
-  FormMessage 
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage
 } from '@/components/ui/form';
 import { toast } from 'sonner';
 import { Loader2, ArrowLeft } from 'lucide-react';
@@ -33,16 +33,23 @@ type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 export default function ForgotPasswordPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [resetLink, setResetLink] = useState<string | null>(null);
+  const [emailStatus, setEmailStatus] = useState<string | null>(null);
   const [isPageLoaded, setIsPageLoaded] = useState(false);
+  const [challenge, setChallenge] = useState({ a: 0, b: 0, answer: "" });
   const router = useRouter();
 
   // Animation de chargement de la page
-  useState(() => {
+  useEffect(() => {
+    const a = Math.floor(Math.random() * 8) + 2;
+    const b = Math.floor(Math.random() * 8) + 2;
+    setChallenge({ a, b, answer: "" });
+
     const timer = setTimeout(() => {
       setIsPageLoaded(true);
     }, 100);
     return () => clearTimeout(timer);
-  });
+  }, []);
 
   // Initialisation du formulaire
   const form = useForm<ForgotPasswordFormData>({
@@ -54,15 +61,29 @@ export default function ForgotPasswordPage() {
 
   // Soumission du formulaire
   const onSubmit = async (data: ForgotPasswordFormData) => {
+    if (Number(challenge.answer) !== challenge.a + challenge.b) {
+      toast.error("Veuillez résoudre la vérification humaine.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const response = await axios.post(`${API_URL}/api/auth/request-password-reset`, {
         email: data.email,
       });
 
+      const localResetLink = response.data?.resetToken
+        ? `/reset-password?token=${encodeURIComponent(response.data.resetToken)}&email=${encodeURIComponent(data.email)}`
+        : response.data?.resetLink || null;
+
+      setResetLink(localResetLink);
+      setEmailStatus(response.data?.email_status || null);
       setEmailSent(true);
-      toast.success("Email envoyé", {
-        description: "Les instructions de réinitialisation ont été envoyées à votre adresse email.",
+      toast.success("Demande prise en compte", {
+        description:
+          response.data?.email_status === "sent"
+            ? "Les instructions de réinitialisation ont été envoyées à votre adresse email."
+            : "Un lien de réinitialisation local est disponible pour le développement.",
       });
     } catch (err: any) {
       const errorMsg = err.response?.data?.message || "Erreur lors de l'envoi de l'email";
@@ -76,7 +97,7 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen bg-white flex flex-col">
       {/* Header avec retour */}
       <div className="w-full p-4 flex items-center">
-        <button 
+        <button
           onClick={() => router.push('/login')}
           className="flex items-center text-gray-600 hover:text-gray-900 transition-colors"
         >
@@ -87,7 +108,7 @@ export default function ForgotPasswordPage() {
 
       {/* Contenu principal */}
       <div className="flex-1 flex items-center justify-center px-6 py-12">
-        <div 
+        <div
           className={`w-full max-w-md transition-all duration-700 ${
             isPageLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
@@ -100,6 +121,7 @@ export default function ForgotPasswordPage() {
                 width={150}
                 height={150}
                 className="ml-0"
+                priority
               />
             </div>
             <h1 className="text-3xl font-bold mb-2" style={{ color: colors.darkGray }}>
@@ -118,14 +140,33 @@ export default function ForgotPasswordPage() {
                     Email envoyé !
                   </h2>
                   <p className="text-green-600">
-                    Vérifiez votre boîte de réception et suivez les instructions pour réinitialiser votre mot de passe.
+                    {emailStatus === "sent"
+                      ? "Vérifiez votre boîte de réception et suivez les instructions pour réinitialiser votre mot de passe."
+                      : "L'email n'a pas été envoyé en local. Utilisez le lien de développement ci-dessous."}
                   </p>
                 </div>
+                {resetLink && (
+                  <div className="mb-6 rounded-lg border border-orange-200 bg-orange-50 p-4 text-left">
+                    <p className="mb-3 text-sm font-medium text-orange-900">
+                      Lien de réinitialisation local
+                    </p>
+                    <a
+                      href={resetLink}
+                      className="break-all text-sm font-semibold text-orange-700 hover:text-orange-900"
+                    >
+                      {resetLink}
+                    </a>
+                  </div>
+                )}
                 <Button
                   type="button"
                   className="w-full text-white hover:bg-orange-700 transition-colors"
                   style={{ backgroundColor: colors.orange }}
-                  onClick={() => setEmailSent(false)}
+                  onClick={() => {
+                    setEmailSent(false);
+                    setResetLink(null);
+                    setEmailStatus(null);
+                  }}
                 >
                   Renvoyer les instructions
                 </Button>
@@ -152,11 +193,29 @@ export default function ForgotPasswordPage() {
                     )}
                   />
 
+                  <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
+                    <label className="text-sm font-medium" style={{ color: colors.darkGray }}>
+                      Vérification humaine: {challenge.a ? `${challenge.a} + ${challenge.b}` : "..."} =
+                    </label>
+                    <Input
+                      inputMode="numeric"
+                      value={challenge.answer}
+                      onChange={(event) =>
+                        setChallenge((current) => ({
+                          ...current,
+                          answer: event.target.value,
+                        }))
+                      }
+                      className="bg-white"
+                      placeholder="Votre réponse"
+                    />
+                  </div>
+
                   <Button
                     type="submit"
                     className="w-full text-white hover:bg-orange-700 transition-colors"
                     style={{ backgroundColor: colors.orange }}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !challenge.a || Number(challenge.answer) !== challenge.a + challenge.b}
                   >
                     {isSubmitting ? (
                       <>
@@ -188,4 +247,4 @@ export default function ForgotPasswordPage() {
       </div>
     </div>
   );
-} 
+}

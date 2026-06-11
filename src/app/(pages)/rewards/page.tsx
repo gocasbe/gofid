@@ -6,6 +6,8 @@ import { useStore, useRewards, usePoints } from "@/store/use-store";
 import { Gift, Coffee, Percent, Utensils, Zap, BadgeCheck } from "lucide-react";
 import { toast } from "sonner";
 import useAutoLogin from "@/hooks/usecheckLogin";
+import { useEffect, useState } from "react";
+import { apiClient } from "@/lib/axios-config";
 const rewardData = [
   { 
     id: 'reward_001',
@@ -61,17 +63,71 @@ const rewardData = [
 
 export default function RewardsPage() {
   useAutoLogin({path: "/rewards"});
-  const points = usePoints();
+  const fallbackPoints = usePoints();
   const rewards = useRewards();
   const { redeemReward } = useStore();
+  const [points, setPoints] = useState(fallbackPoints);
+  const [apiRewards, setApiRewards] = useState<any[]>([]);
+  const [conversionText, setConversionText] = useState("100 points = récompense selon le magasin");
 
-  const handleRedeem = (rewardId: string) => {
-    redeemReward(rewardId);
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadRewards() {
+      try {
+        const session = await apiClient.get("/api/auth/verify-token");
+        const user = session.data.user;
+        const store = session.data.store;
+        const [pointsRes, rewardsRes] = await Promise.all([
+          apiClient.get(`/api/users/${user.id}/points`).catch(() => null),
+          store?.id ? apiClient.get(`/api/rewards/store/${store.id}`).catch(() => null) : Promise.resolve(null),
+        ]);
+
+        if (!mounted) return;
+        setPoints(Number(pointsRes?.data?.totalPoints || fallbackPoints || 0));
+        setApiRewards(Array.isArray(rewardsRes?.data?.rewards) ? rewardsRes.data.rewards : []);
+
+        const program = store?.loyaltyProgram;
+        if (program?.montant_declenchement && program?.points_attribues) {
+          setConversionText(
+            `${program.montant_declenchement} d'achat = ${program.points_attribues} point(s)`,
+          );
+        }
+      } catch {
+        setPoints(fallbackPoints || 0);
+      }
+    }
+
+    loadRewards();
+    return () => {
+      mounted = false;
+    };
+  }, [fallbackPoints]);
+
+  const handleRedeem = async (rewardId: string | number) => {
+    if (typeof rewardId === "number") {
+      await apiClient.post(`/api/rewards/${rewardId}/redeem`);
+      toast.success('Récompense échangée avec succès!');
+      return;
+    }
+    redeemReward(String(rewardId));
     toast.success('Récompense échangée avec succès!');
   };
 
-  // Fusionner les données statiques avec l'état du store
-  const availableRewards = rewardData.map(reward => {
+  const availableRewards = apiRewards.length
+    ? apiRewards.map((reward) => ({
+        id: reward.id,
+        name: reward.titre || reward.nom,
+        pointsCost: reward.points_requis,
+        description: reward.description,
+        icon: <Gift className="h-6 w-6" />,
+        bgColor: "bg-primary/5",
+        borderColor: "border-stroke",
+        iconColor: "text-primary",
+        available: reward.actif !== false,
+        claimed: false,
+      }))
+    : rewardData.map(reward => {
     const storeReward = rewards.find((r: { id: string; available: boolean; claimed: boolean }) => r.id === reward.id);
     return {
       ...reward,
@@ -89,6 +145,7 @@ export default function RewardsPage() {
             <div className="flex flex-col justify-content items-center">
               <h1 className="text-2xl sm:text-3xl font-bold text-dark">Récompenses disponibles</h1>
               <p className="text-stroke-dark/70 text-sm sm:text-base text-center">Échangez vos points contre des avantages exclusifs</p>
+              <p className="text-stroke-dark/70 text-sm sm:text-base text-center">{conversionText}</p>
             </div>
             <div className="flex items-center gap-4">
               <div className="bg-white px-4 sm:px-6 py-3 rounded-xl shadow-sm border border-stroke flex items-center gap-3">
